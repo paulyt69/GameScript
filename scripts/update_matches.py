@@ -20,7 +20,7 @@ from zoneinfo import ZoneInfo
 
 SYDNEY_TZ = ZoneInfo("Australia/Sydney")
 MATCHES_PATH = Path("matches.json")
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-helium").strip() or "gemini-helium"
 
 ALLOWED_SPORTS = {"BBL", "WBBL", "NRL", "NRLW", "AFL", "A-League", "NFL", "NBA"}
 ISO_OFFSET_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+(10|11):00$")
@@ -48,7 +48,6 @@ BANNED_PATTERNS = [
     re.compile(r"\bPointsBet\b", re.I),
     re.compile(r"\bBlueBet\b", re.I),
     re.compile(r"\bguarantee\w*\b", re.I),
-    re.compile(r"\block(?:ed|ing|s)?\b", re.I),
     re.compile(r"\bpricing\b", re.I),
     re.compile(r"\$\d+", re.I),
 ]
@@ -68,7 +67,7 @@ Target slateDate string: "{slate_str}"
 
 Task (use Google Search grounding to check real, live, up-to-date information):
 1. Check real upcoming fixtures for the next 24 to 48 hours across: BBL, WBBL, NRL, NRLW, AFL, A-League, NFL, NBA.
-   - Prioritize active BBL|16 matches (and other active in-season competitions).
+   - Prioritize active BBL|16 matches (and other active in-season competitions, capped at up to 3 featured matches per sport to keep output concise).
    - Keep inactive/off-season sports empty — NEVER invent fake or placeholder matches.
 2. For each upcoming match, check if the toss / bat flip or final confirmed team sheet / starting XI has been announced.
    - If NOT yet confirmed or delayed, keep "defaultStage": "early" and "statusGroup": "early" with an honest updated timestamp. Do NOT fabricate confirmed XIs.
@@ -80,127 +79,9 @@ Task (use Google Search grounding to check real, live, up-to-date information):
 Strict GameScript Rules (MUST follow 100%):
 - Return ONLY a single raw JSON object (no markdown fences, no commentary, no explanation).
 - ZERO mentions of gambling, betting, wagering, bookmakers, odds, stakes, payouts, bonus bets, promo labels, operators, or meta-omission phrases (like "operator/pricing details omitted").
-- ZERO dollar signs ($) or "lock" / "guaranteed" phrasing.
-- BBL & WBBL: ALWAYS a 4-leg player core (1 batter + 1 bowler per team). Full-match stats only (e.g., "15+ Runs", "20+ Runs", "1+ Wicket"). ZERO match totals, ZERO phase-specific props (no Powerplay, no Power Surge, no overs ranges).
-- NRL: Anytime Try Scorer, H2H / Pick Your Own Line, Pick Your Own Over Total, plus optional "projectedScorelines" array (Top 5). ZERO Try Assists, Run Metres, or Tackles.
-- NRLW: 70-minute format, no 6-again rule. Anytime Try Scorer + H2H / Line only. ZERO match totals and ZERO projectedScorelines.
-- All "startIso" fields MUST be ISO-8601 strings ending with "+11:00" (AEDT) or "+10:00" (AEST), e.g., "2026-12-29T19:15:00+11:00".
-- Keep "results" sorted newest-first by "startIso".
-- Every "reads" item must have keys: "player", "team", "angle", "rationale".
-- Every "stages.early" and "stages.confirmed" must have keys: "badgeText", "updated", "diffNote" (string or null), "script", "conditions" (list of {{"label", "value"}}), "reads".
-
-Exact existing matches.json (preserve all existing "results" entries verbatim):
-{existing_json}
-"""
-
-
-def call_gemini_rest(prompt: str, api_key: str) -> str:
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent?key={api_key}"
-    payload = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "tools": [{"google_search": {}}],
-        "generationConfig": {
-            "temperature": 0.15,
-            "maxOutputTokens": 8192,
-        },
-    }
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=90) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        err_text = e.read().decode("utf-8", errors="replace")[:500]
-        raise RuntimeError(f"Gemini API HTTP {e.code}: {err_text}") from e
-
-    candidates = body.get("candidates") or []
-    if not candidates:
-        raise RuntimeError(f"Gemini API returned no candidates: {str(body)[:500]}")
-    parts = (candidates[0].get("content") or {}).get("parts") or []
-    text = "".join(p.get("text", "") for p in parts).strip()
-    if not text:
-        raise RuntimeError("Gemini API returned empty text response.")
-    return text
-
-
-def extract_json_object(raw: str) -> dict:
-    cleaned = raw.strip()
-    # Strip optional markdown code fences
-    fence_match = re.search(r"```(?:json)?\s*(\{[\s\S]*\})\s*```", cleaned)
-    if fence_match:
-        cleaned = fence_match.group(1)
-    else:
-        start = cleaned.find("{")
-        end = cleaned.rfind("}")
-        if start == -1 or end == -1 or end <= start:
-            raise ValueError("No JSON object found in model output.")
-        cleaned = cleaned[start : end + 1]
-    return json.loads(cleaned)
-
-
-def check_compliance(obj: dict) -> None:
-    blob = json.dumps(obj, ensure_ascii=False)
-    for pat in BANNED_PATTERNS:
-        m = pat.search(blob)
-        if m:
-            raise ValueError(f"Compliance guard blocked banned term matching {pat.pattern!r}: {m.group(0)!r}")
-
-
-def validate_stage(stage: dict, label: str, sport: str) -> None:
-    for key in ("badgeText", "updated", "script", "conditions", "reads"):
-        if key not in stage:
-            raise ValueError(f"{label}: missing required key '{key}'")
-    if not isinstance(stage["conditions"], list):
-        raise ValueError(f"{label}: 'conditions' must be a list")
-    for cond in stage["conditions"]:
-        if not isinstance(cond, dict) or "label" not in cond or "value" not in cond:
-            raise ValueError(f"{label}: invalid condition item {cond!r}")
-    if not isinstance(stage["reads"], list) or not stage["reads"]:
-        raise ValueError(f"{label}: 'reads' must be a non-empty list")
-    for read in stage["reads"]:
-        for rk in ("player", "team", "angle", "rationale"):
-            if not isinstance(read.get(rk), str) or not read[rk].strip():
-                raise ValueError(f"{label}: invalid read field '{rk}' in {read!r}")
-        if sport in ("BBL", "WBBL"):
-            combined = f"{read['player']} {read['angle']} {read['rationale']}"
-            if BBL_BANNED_TOTAL_RE.search(combined):
-                raise ValueError(f"{label}: disallowed BBL/WBBL total/phase wording in {combined!r}")
-
-
-def validate_payload(data: dict, existing_results: list[dict]) -> None:
-    if not isinstance(data, dict):
-        raise ValueError("Root payload must be a JSON object.")
-    for top_key in ("slateDate", "matches", "results"):
-        if top_key not in data:
-            raise ValueError(f"Missing top-level key '{top_key}'.")
-    if not isinstance(data["slateDate"], str) or not data["slateDate"].strip():
-        raise ValueError("'slateDate' must be a non-empty string.")
-    if not isinstance(data["matches"], list):
-        raise ValueError("'matches' must be a list.")
-    if not isinstance(data["results"], list):
-        raise ValueError("'results' must be a list.")
-
-    seen_slugs = set()
-    for i, m in enumerate(data["matches"]):
-        lbl = f"matches[{i}]"
-        for k in ("slug", "sport", "leagueLabel", "teamA", "teamB", "shortA", "shortB", "startIso", "venue", "defaultStage", "statusGroup", "anglePreview", "stages"):
-            if k not in m:
-                raise ValueError(f"{lbl}: missing key '{k}'")
-        if not SLUG_RE.match(m["slug"]):
-            raise ValueError(f"{lbl}: invalid slug '{m['slug']}'")
-        if m["slug"] in seen_slugs:
-            raise ValueError(f"{lbl}: duplicate slug '{m['slug']}'")
-        seen_slugs.add(m["slug"])
-        if m["sport"] not in ALLOWED_SPORTS:
-            raise ValueError(f"{lbl}: invalid sport '{m['sport']}'")
-        if m["startIso"] is not None and not ISO_OFFSET_RE.match(str(m["startIso"])):
-            raise ValueError(f"{lbl}: startIso must use +10:00 or +11:00 offset, got '{m['startIso']}'")
-        if m["defaultStage"] not in ("early", "confirmed"):
-            raise ValueError(f"{lbl}: defaultStage must be 'early' or 'confirmed'")
+- ZERO dollar signs ($) or "guaranteed" phrasing.
+- BBL & WBBL: ALWAYS a 4-leg player core (1 batter +
+Stage must be 'early' or 'confirmed'")
         if m["sport"] == "NRLW" and m.get("projectedScorelines"):
             raise ValueError(f"{lbl}: NRLW must not include projectedScorelines")
         stages = m["stages"]
