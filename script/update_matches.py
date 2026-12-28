@@ -2,8 +2,11 @@
 """Hands-free updater for GameScript matches.json using Gemini REST API + Google Search grounding.
 
 Pure Python standard library (zero pip dependencies).
-Preserves previously verified `results` entries and strictly validates schema & copy
-before writing matches.json.
+Features:
+- Compact prompt (sends only existing result IDs/titles — never asks Gemini to re-echo old results).
+- Safe Python merge of `newResults` (deduped by `id`) + existing `results`, sorted newest-first.
+- Double-layer JSON parsing with one lightweight syntax-repair retry (`responseMimeType: application/json`).
+- Strict schema validation & copy compliance checks before writing matches.json.
 """
 
 from __future__ import annotations
@@ -52,13 +55,44 @@ BANNED_PATTERNS = [
     re.compile(r"\$\d+", re.I),
 ]
 
-BBL_BANNED_TOTAL_RE = re.compile(r"\b(match total|over\s+\d+\.?\d*\s*runs|under\s+\d+\.?\d*\s*runs|powerplay|power surge)\b", re.I)
+BBL_BANNED_TOTAL_RE = re.compile(
+    r"\b(match total|over\s+\d+\.?\d*\s*runs|under\s+\d+\.?\d*\s*runs|powerplay|power surge)\b",
+    re.I,
+)
+
+
+def summarize_existing_results(results: list[dict]) -> str:
+    if not results:
+        return "(none yet)"
+    lines = []
+    for r in results:
+        lines.append(
+            f"- {r.get('id')} | {r.get('startIso')} | {r.get('league')} | {r.get('match')}"
+        )
+    return "\n".join(lines)
+
+
+def summarize_existing_matches(matches: list[dict]) -> str:
+    if not matches:
+        return "(none currently active)"
+    lines = []
+    for m in matches:
+        reads_summary = ", ".join(
+            f"{rd.get('player')} ({rd.get('angle')})"
+            for rd in (m.get("stages", {}).get(m.get("defaultStage", "early"), {}).get("reads") or [])
+        )
+        lines.append(
+            f"- {m.get('slug')} | {m.get('startIso')} | {m.get('sport')} | "
+            f"{m.get('teamA')} vs {m.get('teamB')} | reads: {reads_summary}"
+        )
+    return "\n".join(lines)
 
 
 def build_prompt(now_syd: dt.datetime, existing: dict) -> str:
     slate_str = now_syd.strftime("%a %d %b %Y").replace(" 0", " ")
     time_str = now_syd.strftime("%Y-%m-%d %H:%M %Z (%z)")
-    existing_json = json.dumps(existing, ensure_ascii=False, indent=2)
+    existing_matches_summary = summarize_existing_matches(existing.get("matches", []))
+    existing_results_summary = summarize_existing_results(existing.get("results", []))
 
     return f"""You are the automated data updater for GameScript (gamescript.com.au), an independent Australian sports previews & player-stat reads website.
 
@@ -66,43 +100,69 @@ Current Sydney time: {time_str}
 Target slateDate string: "{slate_str}"
 
 Task (use Google Search grounding to check real, live, up-to-date information):
-1. Check real upcoming fixtures for the next 24 to 48 hours across: BBL, WBBL, NRL, NRLW, AFL, A-League, NFL, NBA (up to 3 featured matches per active sport to keep output concise).
-   - Prioritize active BBL|16 matches (and other active in-season competitions).
+1. Check real upcoming fixtures for the next 24 to 48 hours across: BBL, WBBL, NRL, NRLW, AFL, A-League, NFL, NBA.
+   - Keep UP TO 2 featured matches per active sport (e.g., BBL, NBA, NFL, A-League) to keep output concise, fast, and punchy.
    - Keep inactive/off-season sports empty — NEVER invent fake or placeholder matches.
-2. For each upcoming match, check if the toss / bat flip or final confirmed team sheet / starting XI has been announced.
+2. For each upcoming match, check if the toss / bat flip or final confirmed team sheet / starting XI / lineups have been announced.
    - If NOT yet confirmed or delayed, keep "defaultStage": "early" and "statusGroup": "early" with an honest updated timestamp. Do NOT fabricate confirmed XIs.
    - If clearly confirmed, set "defaultStage": "confirmed" and "statusGroup": "confirmed".
-3. Check if any previously active match from existing matches.json has FINISHED cleanly with verified player stats.
-   - Only append a completed result to "results" if the final match outcome and every single leg stat are clearly confirmed by search results.
-   - NEVER fabricate a hit/miss, NEVER backdate results, and NEVER remove or alter any existing entry in "results".
+3. Check if any previously active match listed below has FINISHED cleanly with verified player stats.
+   - Return ONLY newly completed, verified results inside "newResults" (usually []).
+   - Do NOT repeat any result ID already listed in "Already logged results".
+   - NEVER fabricate a hit/miss or backdate results.
 
-Strict GameScript Rules (MUST follow 100%):
-- Return ONLY a single raw JSON object (no markdown fences, no commentary, no explanation).
-- ZERO mentions of gambling, betting, wagering, bookmakers, odds, stakes, payouts, bonus bets, promo labels, operators, or meta-omission phrases (like "operator/pricing details omitted").
+Return ONLY a single valid JSON object with EXACTLY these 3 top-level keys (do NOT echo old results):
+{{
+  "slateDate": "{slate_str}",
+  "matches": [ ... ],
+  "newResults": [ ... ]
+}}
+
+Strict GameScript Rules:
+- Return ONLY raw JSON (no markdown fences, no commentary, no trailing commas).
+- Keep every "script" concise (1-2 punchy sentences) and every "rationale" short (1 brief sentence).
+- ZERO mentions of gambling, betting, wagering, bookmakers, odds, stakes, payouts, bonus bets, promo labels, operators, or meta-omission phrases.
 - ZERO dollar signs ($) or "guaranteed" phrasing.
 - BBL & WBBL: ALWAYS a 4-leg player core (1 batter + 1 bowler per team). Full-match stats only (e.g., "15+ Runs", "20+ Runs", "1+ Wicket"). ZERO match totals, ZERO phase-specific props (no Powerplay, no Power Surge, no overs ranges).
 - NRL: Anytime Try Scorer, H2H / Pick Your Own Line, Pick Your Own Over Total, plus optional "projectedScorelines" array (Top 5). ZERO Try Assists, Run Metres, or Tackles.
 - NRLW: 70-minute format, no 6-again rule. Anytime Try Scorer + H2H / Line only. ZERO match totals and ZERO projectedScorelines.
 - All "startIso" fields MUST be ISO-8601 strings ending with "+11:00" (AEDT) or "+10:00" (AEST), e.g., "2026-12-29T19:15:00+11:00".
-- Keep "results" sorted newest-first by "startIso".
-- Every "reads" item must have keys: "player", "team", "angle", "rationale".
-- Every "stages.early" and "stages.confirmed" must have keys: "badgeText", "updated", "diffNote" (string or null), "script", "conditions" (list of {{"label", "value"}}), "reads".
+- Match schema keys: "slug", "sport", "leagueLabel", "teamA", "teamB", "shortA", "shortB", "startIso", "venue", "defaultStage", "statusGroup", "isSample" (false), "anglePreview", "stages" (with "early" and "confirmed").
+- Each stage keys: "badgeText", "updated", "diffNote" (string or null), "script", "conditions" (list of 2-4 {{"label", "value"}}), "reads" (list of {{"player", "team", "angle", "rationale"}}).
+- newResults item keys: "id", "startIso", "league", "match", "venue", "hits", "legCount", "outcome" ("Hit" or "1 Leg Short" etc.), "note", "legs" (list of {{"text", "hit": true/false}}).
 
-Exact existing matches.json (preserve all existing "results" entries verbatim):
-{existing_json}
+Currently active matches (check if any have finished or had confirmed teams):
+{existing_matches_summary}
+
+Already logged results (DO NOT re-return or duplicate these):
+{existing_results_summary}
 """
 
 
-def call_gemini_rest(prompt: str, api_key: str) -> str:
+def call_gemini_rest(
+    prompt: str,
+    api_key: str,
+    *,
+    use_search: bool = True,
+    temperature: float = 0.15,
+    json_mode: bool = False,
+    timeout: int = 90,
+) -> str:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent?key={api_key}"
-    payload = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "tools": [{"google_search": {}}],
-        "generationConfig": {
-            "temperature": 0.15,
-            "maxOutputTokens": 16384,
-        },
+    gen_config: dict = {
+        "temperature": temperature,
+        "maxOutputTokens": 16384,
     }
+    if json_mode:
+        gen_config["responseMimeType"] = "application/json"
+
+    payload: dict = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": gen_config,
+    }
+    if use_search:
+        payload["tools"] = [{"google_search": {}}]
+
     req = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
@@ -110,7 +170,7 @@ def call_gemini_rest(prompt: str, api_key: str) -> str:
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=90) as resp:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
             body = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         err_text = e.read().decode("utf-8", errors="replace")[:500]
@@ -126,19 +186,68 @@ def call_gemini_rest(prompt: str, api_key: str) -> str:
     return text
 
 
-def extract_json_object(raw: str) -> dict:
+def extract_json_text(raw: str) -> str:
     cleaned = raw.strip()
-    # Strip optional markdown code fences
     fence_match = re.search(r"```(?:json)?\s*(\{[\s\S]*\})\s*```", cleaned)
     if fence_match:
-        cleaned = fence_match.group(1)
-    else:
-        start = cleaned.find("{")
-        end = cleaned.rfind("}")
-        if start == -1 or end == -1 or end <= start:
-            raise ValueError("No JSON object found in model output.")
-        cleaned = cleaned[start : end + 1]
-    return json.loads(cleaned)
+        return fence_match.group(1).strip()
+    start = cleaned.find("{")
+    end = cleaned.rfind("}")
+    if start == -1 or end == -1 or end <= start:
+        raise ValueError("No JSON object found in model output.")
+    return cleaned[start : end + 1]
+
+
+def parse_json_with_repair(raw_text: str, api_key: str) -> dict:
+    candidate_str = extract_json_text(raw_text)
+    try:
+        return json.loads(candidate_str)
+    except json.JSONDecodeError as err:
+        lo = max(0, err.pos - 160)
+        hi = min(len(candidate_str), err.pos + 160)
+        snippet = candidate_str[lo:hi].replace("\n", "\\n")
+        print(
+            f"JSON parse failed ({err.msg} at line {err.lineno} col {err.colno}): ...{snippet}...",
+            file=sys.stderr,
+            flush=True,
+        )
+        print("Attempting one lightweight JSON syntax-repair call...", flush=True)
+        repair_prompt = (
+            "Fix the JSON syntax error in the following text and return ONLY valid JSON. "
+            "Do not add commentary, markdown fences, or alter factual content.\n\n"
+            f"Error: {err.msg} at line {err.lineno}, column {err.colno}\n\n"
+            f"Broken JSON:\n{candidate_str}"
+        )
+        repaired_raw = call_gemini_rest(
+            repair_prompt,
+            api_key,
+            use_search=False,
+            temperature=0.0,
+            json_mode=True,
+            timeout=60,
+        )
+        repaired_str = extract_json_text(repaired_raw)
+        return json.loads(repaired_str)
+
+
+def parse_iso_timestamp(iso_str: str) -> dt.datetime:
+    return dt.datetime.fromisoformat(iso_str)
+
+
+def merge_results(existing_results: list[dict], new_results: list[dict]) -> list[dict]:
+    """Merge newResults (deduped by id) into existing_results, preserving all prior entries sorted newest-first."""
+    by_id: dict[str, dict] = {}
+    for item in existing_results:
+        item_id = item.get("id")
+        if item_id:
+            by_id[item_id] = item
+    for item in new_results:
+        item_id = item.get("id")
+        if item_id and item_id not in by_id:
+            by_id[item_id] = item
+    merged = list(by_id.values())
+    merged.sort(key=lambda r: parse_iso_timestamp(str(r["startIso"])), reverse=True)
+    return merged
 
 
 def check_compliance(obj: dict) -> None:
@@ -170,6 +279,23 @@ def validate_stage(stage: dict, label: str, sport: str) -> None:
                 raise ValueError(f"{label}: disallowed BBL/WBBL total/phase wording in {combined!r}")
 
 
+def validate_result_item(r: dict, lbl: str) -> None:
+    for k in ("id", "startIso", "league", "match", "venue", "hits", "legCount", "outcome", "note", "legs"):
+        if k not in r:
+            raise ValueError(f"{lbl}: missing key '{k}'")
+    if r["league"] not in ALLOWED_SPORTS:
+        raise ValueError(f"{lbl}: invalid league '{r['league']}'")
+    if not ISO_OFFSET_RE.match(str(r["startIso"])):
+        raise ValueError(f"{lbl}: startIso must use +10:00 or +11:00 offset, got '{r['startIso']}'")
+    if not isinstance(r["legs"], list) or not r["legs"]:
+        raise ValueError(f"{lbl}: 'legs' must be a non-empty list")
+    calc_hits = sum(1 for leg in r["legs"] if leg.get("hit") is True)
+    if calc_hits != r["hits"] or len(r["legs"]) != r["legCount"]:
+        raise ValueError(
+            f"{lbl}: leg math mismatch (declared {r['hits']}/{r['legCount']}, actual {calc_hits}/{len(r['legs'])})"
+        )
+
+
 def validate_payload(data: dict, existing_results: list[dict]) -> None:
     if not isinstance(data, dict):
         raise ValueError("Root payload must be a JSON object.")
@@ -186,7 +312,21 @@ def validate_payload(data: dict, existing_results: list[dict]) -> None:
     seen_slugs = set()
     for i, m in enumerate(data["matches"]):
         lbl = f"matches[{i}]"
-        for k in ("slug", "sport", "leagueLabel", "teamA", "teamB", "shortA", "shortB", "startIso", "venue", "defaultStage", "statusGroup", "anglePreview", "stages"):
+        for k in (
+            "slug",
+            "sport",
+            "leagueLabel",
+            "teamA",
+            "teamB",
+            "shortA",
+            "shortB",
+            "startIso",
+            "venue",
+            "defaultStage",
+            "statusGroup",
+            "anglePreview",
+            "stages",
+        ):
             if k not in m:
                 raise ValueError(f"{lbl}: missing key '{k}'")
         if not SLUG_RE.match(m["slug"]):
@@ -212,23 +352,10 @@ def validate_payload(data: dict, existing_results: list[dict]) -> None:
     new_ids = set()
     for i, r in enumerate(data["results"]):
         lbl = f"results[{i}]"
-        for k in ("id", "startIso", "league", "match", "venue", "hits", "legCount", "outcome", "note", "legs"):
-            if k not in r:
-                raise ValueError(f"{lbl}: missing key '{k}'")
+        validate_result_item(r, lbl)
         if r["id"] in new_ids:
             raise ValueError(f"{lbl}: duplicate result id '{r['id']}'")
         new_ids.add(r["id"])
-        if r["league"] not in ALLOWED_SPORTS:
-            raise ValueError(f"{lbl}: invalid league '{r['league']}'")
-        if not ISO_OFFSET_RE.match(str(r["startIso"])):
-            raise ValueError(f"{lbl}: startIso must use +10:00 or +11:00 offset, got '{r['startIso']}'")
-        if not isinstance(r["legs"], list) or not r["legs"]:
-            raise ValueError(f"{lbl}: 'legs' must be a non-empty list")
-        calc_hits = sum(1 for leg in r["legs"] if leg.get("hit") is True)
-        if calc_hits != r["hits"] or len(r["legs"]) != r["legCount"]:
-            raise ValueError(
-                f"{lbl}: leg math mismatch (declared {r['hits']}/{r['legCount']}, actual {calc_hits}/{len(r['legs'])})"
-            )
 
     missing = existing_ids - new_ids
     if missing:
@@ -239,12 +366,11 @@ def validate_payload(data: dict, existing_results: list[dict]) -> None:
 
 def main() -> int:
     if not MATCHES_PATH.exists():
-        print(f"ERROR: {MATCHES_PATH} not found.", file=sys.stderr)
+        print(f"ERROR: {MATCHES_PATH} not found.", file=sys.stderr, flush=True)
         return 1
 
     existing = json.loads(MATCHES_PATH.read_text(encoding="utf-8"))
 
-    # Optional --validate-only flag for local dry runs
     if "--validate-only" in sys.argv:
         validate_payload(existing, existing.get("results", []))
         print(
@@ -255,16 +381,37 @@ def main() -> int:
 
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
-        print("ERROR: GEMINI_API_KEY environment variable is not set.", file=sys.stderr)
+        print("ERROR: GEMINI_API_KEY environment variable is not set.", file=sys.stderr, flush=True)
         return 1
 
     now_syd = dt.datetime.now(SYDNEY_TZ)
-    print(f"Running GameScript update for {now_syd.isoformat()} using model={MODEL}")
+    print(f"Running GameScript update for {now_syd.isoformat()} using model={MODEL}", flush=True)
 
     prompt = build_prompt(now_syd, existing)
     try:
-        raw_text = call_gemini_rest(prompt, api_key)
-        candidate = extract_json_object(raw_text)
+        raw_text = call_gemini_rest(prompt, api_key, use_search=True, temperature=0.15)
+        model_delta = parse_json_with_repair(raw_text, api_key)
+
+        if not isinstance(model_delta, dict):
+            raise ValueError("Model output must be a JSON object.")
+        if "slateDate" not in model_delta or "matches" not in model_delta:
+            raise ValueError("Model output missing 'slateDate' or 'matches'.")
+
+        new_results_raw = model_delta.get("newResults", [])
+        if new_results_raw is None:
+            new_results_raw = []
+        if not isinstance(new_results_raw, list):
+            raise ValueError("'newResults' must be a list.")
+
+        for i, nr in enumerate(new_results_raw):
+            validate_result_item(nr, f"newResults[{i}]")
+
+        merged_results = merge_results(existing.get("results", []), new_results_raw)
+        candidate = {
+            "slateDate": model_delta["slateDate"],
+            "matches": model_delta["matches"],
+            "results": merged_results,
+        }
         validate_payload(candidate, existing.get("results", []))
     except Exception as exc:
         print(f"UPDATE ABORTED (existing matches.json preserved): {exc}", file=sys.stderr, flush=True)
@@ -273,13 +420,15 @@ def main() -> int:
     new_json = json.dumps(candidate, indent=2, ensure_ascii=False) + "\n"
     old_json = MATCHES_PATH.read_text(encoding="utf-8")
     if new_json == old_json:
-        print("No changes detected in matches.json.")
+        print("No changes detected in matches.json.", flush=True)
         return 0
 
     MATCHES_PATH.write_text(new_json, encoding="utf-8")
     print(
         f"Updated matches.json: slateDate={candidate['slateDate']!r}, "
-        f"matches={len(candidate['matches'])}, results={len(candidate['results'])}"
+        f"matches={len(candidate['matches'])}, results={len(candidate['results'])} "
+        f"(+{len(candidate['results']) - len(existing.get('results', []))} new)",
+        flush=True,
     )
     return 0
 
