@@ -26,6 +26,17 @@ MATCHES_PATH = Path("matches.json")
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-helium").strip() or "gemini-helium"
 
 ALLOWED_SPORTS = {"BBL", "WBBL", "NRL", "NRLW", "AFL", "A-League", "NFL", "NBA"}
+SPORT_CASE_MAP = {
+    "bbl": "BBL",
+    "wbbl": "WBBL",
+    "nrl": "NRL",
+    "nrlw": "NRLW",
+    "afl": "AFL",
+    "a-league": "A-League",
+    "aleague": "A-League",
+    "nfl": "NFL",
+    "nba": "NBA",
+}
 ISO_OFFSET_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+(10|11):00$")
 SLUG_RE = re.compile(r"^[a-z0-9-]+$")
 
@@ -126,6 +137,8 @@ Strict GameScript Rules:
 - BBL & WBBL: ALWAYS a 4-leg player core (1 batter + 1 bowler per team). Full-match stats only (e.g., "15+ Runs", "20+ Runs", "1+ Wicket"). ZERO match totals, ZERO phase-specific props (no Powerplay, no Power Surge, no overs ranges).
 - NRL: Anytime Try Scorer, H2H / Pick Your Own Line, Pick Your Own Over Total, plus optional "projectedScorelines" array (Top 5). ZERO Try Assists, Run Metres, or Tackles.
 - NRLW: 70-minute format, no 6-again rule. Anytime Try Scorer + H2H / Line only. ZERO match totals and ZERO projectedScorelines.
+- "sport" and "league" MUST use exact case: "BBL", "WBBL", "NRL", "NRLW", "AFL", "A-League", "NFL", "NBA".
+- For "stages.confirmed", "diffNote" MUST be a single punchy, mobile-first "What changed?" sentence (e.g., "Smith is opening after the toss, so his projected runs moved up." or "No late XI changes — core 4-leg read holds unchanged."). Do not prefix it with "Post-Toss Update:".
 - All "startIso" fields MUST be ISO-8601 strings ending with "+11:00" (AEDT) or "+10:00" (AEST), e.g., "2026-12-29T19:15:00+11:00".
 - Match schema keys: "slug", "sport", "leagueLabel", "teamA", "teamB", "shortA", "shortB", "startIso", "venue", "defaultStage", "statusGroup", "isSample" (false), "anglePreview", "stages" (with "early" and "confirmed").
 - Each stage keys: "badgeText", "updated", "diffNote" (string or null), "script", "conditions" (list of 2-4 {{"label", "value"}}), "reads" (list of {{"player", "team", "angle", "rationale"}}).
@@ -279,6 +292,40 @@ def validate_stage(stage: dict, label: str, sport: str) -> None:
                 raise ValueError(f"{label}: disallowed BBL/WBBL total/phase wording in {combined!r}")
 
 
+def normalize_sport(val: object) -> object:
+    if not isinstance(val, str):
+        return val
+    key = val.strip().lower()
+    return SPORT_CASE_MAP.get(key, val.strip())
+
+
+def normalize_match(m: dict) -> None:
+    if not isinstance(m, dict):
+        return
+    if "sport" in m:
+        m["sport"] = normalize_sport(m["sport"])
+    if isinstance(m.get("defaultStage"), str):
+        m["defaultStage"] = m["defaultStage"].strip().lower()
+    if isinstance(m.get("statusGroup"), str):
+        m["statusGroup"] = m["statusGroup"].strip().lower()
+
+
+def normalize_result(r: dict) -> None:
+    if not isinstance(r, dict):
+        return
+    if "league" in r:
+        r["league"] = normalize_sport(r["league"])
+
+
+def normalize_payload(data: dict) -> None:
+    if not isinstance(data, dict):
+        return
+    for m in data.get("matches") or []:
+        normalize_match(m)
+    for r in data.get("results") or []:
+        normalize_result(r)
+
+
 def validate_result_item(r: dict, lbl: str) -> None:
     for k in ("id", "startIso", "league", "match", "venue", "hits", "legCount", "outcome", "note", "legs"):
         if k not in r:
@@ -299,6 +346,7 @@ def validate_result_item(r: dict, lbl: str) -> None:
 def validate_payload(data: dict, existing_results: list[dict]) -> None:
     if not isinstance(data, dict):
         raise ValueError("Root payload must be a JSON object.")
+    normalize_payload(data)
     for top_key in ("slateDate", "matches", "results"):
         if top_key not in data:
             raise ValueError(f"Missing top-level key '{top_key}'.")
@@ -404,6 +452,7 @@ def main() -> int:
             raise ValueError("'newResults' must be a list.")
 
         for i, nr in enumerate(new_results_raw):
+            normalize_result(nr)
             validate_result_item(nr, f"newResults[{i}]")
 
         merged_results = merge_results(existing.get("results", []), new_results_raw)
