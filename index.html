@@ -1,0 +1,3208 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="GameScript — Mobile-first Australian sports previews, game scripts, and correlated player-stat reads. One clean URL per match." />
+  <meta name="theme-color" content="#090d16" />
+  <title>GameScript — Sports Previews &amp; Correlated Reads</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --bg-elevated: #0f1626;
+      --card: #121b2e;
+      --card-hover: #17223a;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.24);
+      --text: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --muted: #8b9bb4;
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --emerald-soft: rgba(16, 185, 129, 0.12);
+      --emerald-border: rgba(16, 185, 129, 0.34);
+      --teal: #14b8a6;
+      --teal-soft: rgba(20, 184, 166, 0.12);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(245, 158, 11, 0.32);
+      --slate-soft: rgba(148, 163, 184, 0.1);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --radius-xs: 8px;
+      --shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+      --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse 80% 420px at 50% -120px, rgba(16, 185, 129, 0.14), transparent 70%),
+        radial-gradient(ellipse 50% 300px at 90% 10%, rgba(20, 184, 166, 0.08), transparent 65%),
+        var(--bg);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.5;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Sticky Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 13, 22, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 12px 16px 0;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.125rem;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #10b981, #0f766e);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-text span {
+      color: var(--emerald-bright);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+
+    .age-pill {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 3px 7px;
+      border-radius: 999px;
+      line-height: 1.2;
+    }
+
+    .tip-links {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin: 14px 0 10px;
+    }
+
+    .tip-link-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 11px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tip-link-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .tip-link-coffee {
+      background: var(--emerald-bright);
+      color: #062118;
+    }
+
+    .tip-link-paypal {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+
+    .tip-link-paypal:hover {
+      border-color: var(--emerald-border);
+    }
+
+    .support-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .support-btn:hover {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: var(--emerald-border);
+      color: var(--text);
+    }
+
+    .support-label-desktop {
+      display: none;
+    }
+
+    @media (min-width: 480px) {
+      .support-label-desktop {
+        display: inline;
+      }
+    }
+
+    /* Sport Filter Tabs */
+    .tabs-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 0 0 11px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tabs-wrap::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      flex-shrink: 0;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      color: #062118;
+      background: var(--emerald-bright);
+      border-color: var(--emerald-bright);
+      font-weight: 700;
+    }
+
+    /* Main Content Container */
+    .main {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+      flex: 1;
+    }
+
+    .view-enter {
+      animation: fadeSlide 0.22s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Status Banner */
+    .status-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(20, 184, 166, 0.06));
+      border: 1px solid var(--emerald-border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald-bright);
+      margin-top: 6px;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.18);
+    }
+
+    .status-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .status-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .tz-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(9, 13, 22, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .tz-opt {
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 9px;
+      border-radius: 999px;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .tz-opt.active {
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-bright);
+    }
+
+    .status-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .status-chip {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--emerald-bright);
+      background: rgba(9, 13, 22, 0.55);
+      border: 1px solid var(--emerald-border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Section Headers */
+    .section-group {
+      margin-bottom: 24px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .section-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      line-height: 1.25;
+    }
+
+    .section-count {
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--slate-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0;
+      text-transform: none;
+      flex-shrink: 0;
+    }
+
+    .section-note {
+      font-size: 0.73rem;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Match Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 680px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .match-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+      position: relative;
+      width: 100%;
+    }
+
+    .match-card:hover {
+      background: var(--card-hover);
+      border-color: var(--emerald-border);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(2, 6, 23, 0.35);
+    }
+
+    .match-card:active {
+      transform: scale(0.99);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .league-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .league-pill {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .sample-tag {
+      font-size: 0.64rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(148, 163, 184, 0.08);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .stage-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .stage-confirmed {
+      color: var(--emerald-bright);
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .stage-early {
+      color: #fbbf24;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+    }
+
+    .stage-offseason {
+      color: #94a3b8;
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .matchup {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .teams-line {
+      font-size: 1.03rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.28;
+    }
+
+    .teams-vs {
+      color: var(--muted);
+      font-weight: 600;
+      margin: 0 5px;
+      font-size: 0.88rem;
+    }
+
+    .meta-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .angle-preview {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      background: rgba(9, 13, 22, 0.45);
+      border: 1px solid rgba(148, 163, 184, 0.09);
+      border-radius: var(--radius-xs);
+      padding: 9px 11px;
+      line-height: 1.42;
+    }
+
+    .angle-preview strong {
+      color: var(--emerald-bright);
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      padding-top: 2px;
+      margin-top: auto;
+    }
+
+    .card-cta {
+      color: var(--emerald-bright);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 700;
+    }
+
+    /* Pre-Launch Testing Results */
+    .results-section {
+      margin-top: 28px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+    }
+
+    .results-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .results-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .results-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    .results-summary-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--emerald-bright);
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .result-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .result-card:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .result-toggle {
+      width: 100%;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      transition: background 0.15s ease;
+    }
+
+    .result-toggle:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .result-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .result-match-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .result-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .result-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .hit-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #062118;
+      background: var(--emerald-bright);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .chevron {
+      color: var(--muted);
+      transition: transform 0.18s ease;
+      display: inline-flex;
+    }
+
+    .result-card.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    .result-legs {
+      display: none;
+      border-top: 1px solid var(--border);
+      padding: 10px 14px 12px;
+      background: rgba(9, 13, 22, 0.4);
+    }
+
+    .result-card.open .result-legs {
+      display: block;
+    }
+
+    .result-leg-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .result-leg-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .check-icon {
+      color: var(--emerald-bright);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .miss-icon {
+      color: #f87171;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .miss-badge {
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.34);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .result-leg-row.missed {
+      color: var(--muted);
+    }
+
+    .results-footnote {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      line-height: 1.45;
+    }
+
+    /* Match Detail View */
+    .detail-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 999px;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .back-btn:hover {
+      border-color: var(--emerald-border);
+      color: var(--text);
+    }
+
+    .share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--emerald-bright);
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      transition: background 0.15s ease;
+    }
+
+    .share-btn:hover {
+      background: rgba(16, 185, 129, 0.2);
+    }
+
+    .detail-hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .detail-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .detail-matchup {
+      font-size: 1.38rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.22;
+      color: var(--text);
+    }
+
+    .detail-matchup .teams-vs {
+      font-size: 1.05rem;
+    }
+
+    .detail-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .route-preview {
+      margin-top: 12px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: rgba(9, 13, 22, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+      padding: 5px 10px;
+      border-radius: 7px;
+      display: inline-block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Callout Banners (NRLW / WBBL) */
+    .notice-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.81rem;
+      line-height: 1.45;
+    }
+
+    .notice-teal {
+      background: var(--teal-soft);
+      border: 1px solid rgba(20, 184, 166, 0.34);
+      color: #ccfbf1;
+    }
+
+    .notice-amber {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #fef3c7;
+    }
+
+    .notice-banner strong {
+      display: block;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    /* Stage Toggle */
+    .stage-switcher-wrap {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .stage-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(9, 13, 22, 0.7);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .stage-opt {
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--muted);
+      transition: all 0.16s ease;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .stage-opt small {
+      display: block;
+      font-size: 0.67rem;
+      font-weight: 500;
+      margin-top: 2px;
+      opacity: 0.82;
+    }
+
+    .stage-opt.active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(20, 184, 166, 0.18));
+      border: 1px solid var(--emerald-border);
+      color: var(--text);
+    }
+
+    .stage-updated-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 10px;
+      padding: 0 4px;
+    }
+
+    .stage-diff-box {
+      margin-top: 10px;
+      font-size: 0.77rem;
+      color: var(--emerald-bright);
+      background: rgba(16, 185, 129, 0.08);
+      border-left: 3px solid var(--emerald-bright);
+      border-radius: 0 8px 8px 0;
+      padding: 8px 11px;
+      line-height: 1.4;
+    }
+
+    /* Detail Panels */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .panel-title-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--slate-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .script-text {
+      font-size: 0.89rem;
+      color: var(--text-secondary);
+      line-height: 1.62;
+    }
+
+    .conditions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 520px) {
+      .conditions-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .cond-chip {
+      background: rgba(9, 13, 22, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .cond-label {
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .cond-value {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+
+    /* Correlated Player Reads List */
+    .reads-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .read-row {
+      background: rgba(9, 13, 22, 0.5);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 12px;
+      padding: 12px 13px;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+
+    .read-index {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-bright);
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .read-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .read-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .read-player {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .read-team {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-left: 5px;
+    }
+
+    .read-angle {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--emerald-bright);
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .read-rationale {
+      font-size: 0.81rem;
+      color: var(--text-secondary);
+      margin-top: 5px;
+      line-height: 1.48;
+    }
+
+    /* NRL Projected Scorelines Reveal Card */
+    .scorelines-card {
+      background: linear-gradient(135deg, rgba(17, 24, 39, 0.95), rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .reveal-btn {
+      width: 100%;
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #062118;
+      background: var(--emerald-bright);
+      padding: 11px 16px;
+      border-radius: 11px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .reveal-btn:hover {
+      opacity: 0.92;
+    }
+
+    .reveal-btn.secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    .scorelines-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .scoreline-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(9, 13, 22, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .scoreline-rank {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--muted);
+      width: 22px;
+      flex-shrink: 0;
+    }
+
+    .scoreline-score {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      flex: 1;
+    }
+
+    .scoreline-note {
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: block;
+      font-weight: 500;
+    }
+
+    .scoreline-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--emerald-bright);
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .footer-support-block {
+      background: rgba(17, 24, 39, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .footer-support-copy {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .footer-tip-buttons {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    @media (min-width: 480px) {
+      .footer-tip-buttons {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .footer-tip-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 14px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    .footer-tip-btn:hover {
+      opacity: 0.93;
+      transform: translateY(-1px);
+    }
+
+    .footer-tip-coffee {
+      background: var(--emerald-bright);
+      color: #062118;
+    }
+
+    .footer-tip-paypal {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+
+    .footer-tip-paypal:hover {
+      border-color: var(--emerald-border);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: #070a12;
+      padding: 24px 16px 34px;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .footer-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .footer-brand {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .footer-brand span {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.78rem;
+      margin-left: 6px;
+    }
+
+    .footer-support-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-strong);
+      padding: 7px 12px;
+      border-radius: 999px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .footer-support-btn:hover {
+      border-color: var(--emerald-border);
+      background: var(--emerald-soft);
+    }
+
+    .compliance-box {
+      background: rgba(17, 24, 39, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .compliance-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    .compliance-box a {
+      color: var(--emerald-bright);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.76);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      max-width: 420px;
+      width: 100%;
+      padding: 22px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      animation: fadeSlide 0.18s ease-out;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+    }
+
+    .modal-body {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.58;
+    }
+
+
+    .modal-ok-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: var(--emerald-bright);
+      color: #062118;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #10b981;
+      color: #052e16;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 70;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <a href="#/" class="brand" id="brandHomeLink" aria-label="GameScript home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#062118" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="4 17 10 11 14 15 20 7"></polyline>
+              <circle cx="20" cy="7" r="1.6" fill="#062118"></circle>
+            </svg>
+          </span>
+          <span class="brand-text">Game<span>Script</span></span>
+        </a>
+        <div class="topbar-actions">
+          <span class="age-pill">18+</span>
+          <button type="button" class="support-btn" id="openSupportTop" aria-label="Support GameScript">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
+              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+              <line x1="6" y1="2" x2="6" y2="4"></line>
+              <line x1="10" y1="2" x2="10" y2="4"></line>
+              <line x1="14" y1="2" x2="14" y2="4"></line>
+            </svg>
+            <span class="support-label-desktop">Support</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="tabs-wrap" id="sportTabs" aria-label="Filter matches by sport"></nav>
+    </div>
+  </header>
+
+  <main class="main" id="appRoot"></main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-support-block" id="support">
+        <p class="footer-support-copy">If you found this useful, feel free to support the project:</p>
+        <div class="footer-tip-buttons">
+          <a href="https://buymeacoffee.com/AustraliaVotes" target="_blank" rel="noopener noreferrer" class="footer-tip-btn footer-tip-coffee">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
+              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+              <line x1="6" y1="2" x2="6" y2="4"></line>
+              <line x1="10" y1="2" x2="10" y2="4"></line>
+              <line x1="14" y1="2" x2="14" y2="4"></line>
+            </svg>
+            Buy Us a Coffee
+          </a>
+          <a href="https://paypal.me/paulyt86" target="_blank" rel="noopener noreferrer" class="footer-tip-btn footer-tip-paypal">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+              <line x1="2" y1="10" x2="22" y2="10"></line>
+            </svg>
+            Tip via PayPal
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-top">
+        <div class="footer-brand">
+          GameScript <span>gamescript.com.au &middot; gamescript.au (pre-launch v1)</span>
+        </div>
+      </div>
+
+      <div class="compliance-box">
+        <div class="compliance-head">
+          <span>18+ &middot; GameScript &mdash; Sports Analysis Only</span>
+        </div>
+        <p>
+          GameScript provides independent sports previews, match context, and player-stat reads for informational and entertainment purposes only. Supported optionally by reader tips &mdash; no subscriptions or paywalls.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Link copied</div>
+
+  <script>
+    (function () {
+      const SPORTS = ["All", "BBL", "WBBL", "NRL", "NRLW", "AFL", "A-League", "NFL", "NBA"];
+
+      const PRE_LAUNCH_RESULTS = [
+        {
+          id: "test-bbl-1",
+          startIso: "2026-12-27T19:15:00+11:00",
+          league: "BBL",
+          match: "Sydney Thunder vs Melbourne Renegades",
+          venue: "BBL|16",
+          hits: 5,
+          legCount: 5,
+          outcome: "Hit",
+          note: "Pre-launch testing log (5/5 legs hit).",
+          legs: [
+            { text: "Tom Rogers (MRn) — 1+ Wicket", hit: true },
+            { text: "Daniel Sams (STh) — 1+ Wicket", hit: true },
+            { text: "Mustafizur Rahman (MRn) — 1+ Wicket", hit: true },
+            { text: "Cameron Bancroft (STh) — 15+ Runs", hit: true },
+            { text: "Jonny Bairstow (MRn) — 15+ Runs", hit: true }
+          ]
+        },
+        {
+          id: "test-bbl-2",
+          startIso: "2026-12-26T21:15:00+11:00",
+          league: "BBL",
+          match: "Perth Scorchers vs Melbourne Stars",
+          venue: "BBL|16",
+          hits: 5,
+          legCount: 5,
+          outcome: "Hit",
+          note: "Pre-launch testing log (5/5 legs hit).",
+          legs: [
+            { text: "Jhye Richardson (Per) — 1+ Wicket", hit: true },
+            { text: "Lance Morris (Per) — 1+ Wicket", hit: true },
+            { text: "Mitch Marsh (Per) — 20+ Runs", hit: true },
+            { text: "Cooper Connolly (Per) — 15+ Runs", hit: true },
+            { text: "Finn Allen (MSt) — 15+ Runs", hit: true }
+          ]
+        },
+        {
+          id: "test-bbl-3",
+          startIso: "2026-12-26T18:05:00+11:00",
+          league: "BBL",
+          match: "Sydney Sixers vs Brisbane Heat",
+          venue: "BBL|16",
+          hits: 4,
+          legCount: 4,
+          outcome: "Hit",
+          note: "Pre-launch testing log (4/4 legs hit).",
+          legs: [
+            { text: "Josh Philippe (SyS) — 20+ Runs", hit: true },
+            { text: "Nathan McSweeney (Bri) — 15+ Runs", hit: true },
+            { text: "Spencer Johnson (Bri) — 1+ Wicket", hit: true },
+            { text: "Ben Dwarshuis (SyS) — 1+ Wicket", hit: true }
+          ]
+        },
+        {
+          id: "test-bbl-4",
+          startIso: "2026-12-21T19:15:00+11:00",
+          league: "BBL",
+          match: "Melbourne Stars vs Brisbane Heat",
+          venue: "BBL|16",
+          hits: 5,
+          legCount: 6,
+          outcome: "1 Leg Short",
+          note: "Pre-launch testing log (5/6 legs hit).",
+          legs: [
+            { text: "Craig Overton (MSt) — 1+ Wicket", hit: true },
+            { text: "Spencer Johnson (Bri) — 1+ Wicket", hit: true },
+            { text: "Nathan McSweeney (Bri) — 15+ Runs", hit: true },
+            { text: "Mac Wright (MSt) — 15+ Runs", hit: true },
+            { text: "Sam Harper (MSt) — 1+ Four", hit: true },
+            { text: "Usman Khawaja (Bri) — 1+ Four", hit: false }
+          ]
+        },
+        {
+          id: "test-bbl-5",
+          startIso: "2026-12-19T19:15:00+11:00",
+          league: "BBL",
+          match: "Sydney Thunder vs Sydney Sixers",
+          venue: "BBL|16",
+          hits: 3,
+          legCount: 4,
+          outcome: "1 Leg Short",
+          note: "Pre-launch testing log (3/4 legs hit).",
+          legs: [
+            { text: "David Warner (STh) — 20+ Runs", hit: true },
+            { text: "Josh Philippe (SyS) — 20+ Runs", hit: true },
+            { text: "Daniel Sams (STh) — 1+ Wicket", hit: false },
+            { text: "Ben Dwarshuis (SyS) — 1+ Wicket", hit: true }
+          ]
+        },
+        {
+          id: "test-bbl-6",
+          startIso: "2026-12-18T19:15:00+11:00",
+          league: "BBL",
+          match: "Melbourne Stars vs Adelaide Strikers",
+          venue: "BBL|16",
+          hits: 4,
+          legCount: 4,
+          outcome: "Hit",
+          note: "Pre-launch testing log (4/4 legs hit).",
+          legs: [
+            { text: "Matt Short (Ade) — 20+ Runs", hit: true },
+            { text: "Sam Harper (MSt) — 20+ Runs", hit: true },
+            { text: "Haris Rauf (Ade) — 1+ Wicket", hit: true },
+            { text: "Jamie Overton (MSt) — 1+ Wicket", hit: true }
+          ]
+        },
+        {
+          id: "test-bbl-7",
+          startIso: "2026-12-16T19:15:00+11:00",
+          league: "BBL",
+          match: "Sydney Thunder vs Adelaide Strikers",
+          venue: "BBL|16",
+          hits: 5,
+          legCount: 5,
+          outcome: "Hit",
+          note: "Pre-launch testing log (5/5 legs hit).",
+          legs: [
+            { text: "Cameron Bancroft (STh) — 15+ Runs", hit: true },
+            { text: "Daniel Sams (STh) — 1+ Wicket", hit: true },
+            { text: "Haris Rauf (Ade) — 1+ Wicket", hit: true },
+            { text: "David Warner (STh) — 20+ Runs", hit: true },
+            { text: "Liam Scott (Ade) — 15+ Runs", hit: true }
+          ]
+        },
+        {
+          id: "test-wbbl-1",
+          startIso: "2026-12-01T19:10:00+11:00",
+          league: "WBBL",
+          match: "Melbourne Renegades (W) vs Brisbane Heat (W)",
+          venue: "WBBL",
+          hits: 4,
+          legCount: 4,
+          outcome: "Hit",
+          note: "Pre-launch testing log (4/4 legs hit).",
+          legs: [
+            { text: "Sarah Glenn (Bri) — 1+ Wicket", hit: true },
+            { text: "Georgia Wareham (MRn) — 1+ Wicket", hit: true },
+            { text: "Georgia Redmayne (Bri) — 20+ Runs", hit: true },
+            { text: "Hayley Matthews (MRn) — 20+ Runs", hit: true }
+          ]
+        }
+      ];
+
+      const MATCHES = [
+        {
+          slug: "bbl-heat-strikers",
+          sport: "BBL",
+          leagueLabel: "BBL|16 · M15",
+          teamA: "Brisbane Heat",
+          teamB: "Adelaide Strikers",
+          shortA: "HEA",
+          shortB: "STR",
+          startIso: "2026-12-28T19:15:00+11:00",
+          venue: "The Gabba, Brisbane",
+          defaultStage: "confirmed",
+          statusGroup: "confirmed",
+          isSample: false,
+          anglePreview: "4-leg player core (1 batter + 1 bowler per team): McAndrew, Short, McSweeney & Johnson.",
+          stages: {
+            early: {
+              badgeText: "Early Preview",
+              updated: "Updated Mon 28 Dec · 2:00 pm AEDT",
+              diffNote: null,
+              script:
+                "Match 15 at The Gabba leans on a clean 4-leg player core — one batter and one bowler from each side. Matt Short and Nathan McSweeney carry strong top-order run floors on a true Brisbane deck, while Spencer Johnson and Nathan McAndrew bring reliable full-match wicket profiles without relying on team totals.",
+              conditions: [
+                { label: "Weather", value: "27°C · Humid" },
+                { label: "Pitch", value: "Hard, true bounce" },
+                { label: "Bat Flip", value: "6:30 pm AEDT" },
+                { label: "Structure", value: "4-leg player core" }
+              ],
+              reads: [
+                {
+                  player: "Nathan McAndrew",
+                  team: "Ade",
+                  angle: "1+ Wicket",
+                  rationale: "Consistent full-match bowling role suited to true Gabba bounce."
+                },
+                {
+                  player: "Matt Short",
+                  team: "Ade",
+                  angle: "20+ Runs",
+                  rationale: "Primary top-order scoring engine with high ball-facing volume."
+                },
+                {
+                  player: "Nathan McSweeney",
+                  team: "Bri",
+                  angle: "15+ Runs",
+                  rationale: "Steady anchor role at home on a familiar Gabba batting surface."
+                },
+                {
+                  player: "Spencer Johnson",
+                  team: "Bri",
+                  angle: "1+ Wicket",
+                  rationale: "Left-arm strike quick attacking across his full 4-over quota."
+                }
+              ]
+            },
+            confirmed: {
+              badgeText: "Post-Toss / Confirmed Teams",
+              updated: "Updated Mon 28 Dec · 6:38 pm AEDT (post-bat flip)",
+              diffNote: "Post-Toss Update: Confirmed XIs named following the 6:30 pm AEDT bat flip (6:15 pm local AEST start). 4-leg player core (1 batter + 1 bowler per team) confirmed intact.",
+              script:
+                "Confirmed XIs are in at The Gabba for Match 15 under warm, slightly humid skies. The final read centres on the 4-leg player core — one batter and one bowler per side — pairing Nathan McAndrew and Spencer Johnson for full-match wickets with Matt Short and Nathan McSweeney for top-order runs.",
+              conditions: [
+                { label: "Bat Flip", value: "Done · 6:30 AEDT" },
+                { label: "Local Start", value: "6:15 pm AEST" },
+                { label: "Pitch", value: "Hard, true bounce" },
+                { label: "Teams", value: "Confirmed XIs" }
+              ],
+              reads: [
+                {
+                  player: "Nathan McAndrew",
+                  team: "Ade",
+                  angle: "1+ Wicket",
+                  rationale: "Confirmed in Adelaide's frontline pace rotation for his full quota."
+                },
+                {
+                  player: "Matt Short",
+                  team: "Ade",
+                  angle: "20+ Runs",
+                  rationale: "Confirmed top-order batter with clean scoring lanes on the Gabba surface."
+                },
+                {
+                  player: "Nathan McSweeney",
+                  team: "Bri",
+                  angle: "15+ Runs",
+                  rationale: "Confirmed home top-order anchor batting in familiar Brisbane conditions."
+                },
+                {
+                  player: "Spencer Johnson",
+                  team: "Bri",
+                  angle: "1+ Wicket",
+                  rationale: "Confirmed strike fast bowler with steep bounce advantage at The Gabba."
+                }
+              ]
+            }
+          }
+        },
+        {
+          slug: "bbl-hurricanes-stars",
+          sport: "BBL",
+          leagueLabel: "BBL|16 · M16",
+          teamA: "Hobart Hurricanes",
+          teamB: "Melbourne Stars",
+          shortA: "HUR",
+          shortB: "STA",
+          startIso: "2026-12-29T19:15:00+11:00",
+          venue: "Ninja Stadium, Hobart",
+          defaultStage: "early",
+          statusGroup: "early",
+          isSample: true,
+          anglePreview: "4-leg player core (1 batter + 1 bowler per team) at Ninja Stadium.",
+          stages: {
+            early: {
+              badgeText: "Early Preview",
+              updated: "Updated Mon 28 Dec · 5:00 pm AEDT",
+              diffNote: null,
+              script:
+                "Match 16 heads to Ninja Stadium in Hobart, where crisp evening conditions and shorter square pockets reward clean hitters. Expect Hobart's aggressive top order and Melbourne Stars' middle-order power to push full-match boundary reads, paired with reliable full-match wicket threats from Nathan Ellis.",
+              conditions: [
+                { label: "Weather", value: "18°C · Cool breeze" },
+                { label: "Pitch", value: "Even bounce" },
+                { label: "Venue", value: "Ninja Stadium" },
+                { label: "Format", value: "T20 (20 overs)" }
+              ],
+              reads: [
+                {
+                  player: "Mitchell Owen",
+                  team: "Hurricanes",
+                  angle: "15+ Runs",
+                  rationale: "Aggressive top-order role well suited to Ninja Stadium's square dimensions."
+                },
+                {
+                  player: "Nathan Ellis",
+                  team: "Hurricanes",
+                  angle: "1+ Wicket",
+                  rationale: "Leader of Hobart's bowling group with full 4-over quota and steady wicket volume."
+                },
+                {
+                  player: "Sam Harper",
+                  team: "Stars",
+                  angle: "15+ Runs",
+                  rationale: "Busy wicketkeeper-batter thriving on true, even-bounce decks."
+                },
+                {
+                  player: "Marcus Stoinis",
+                  team: "Stars",
+                  angle: "1+ Wicket",
+                  rationale: "Key seam bowling option giving Melbourne Stars a balanced 1 batter + 1 bowler pair."
+                }
+              ]
+            },
+            confirmed: {
+              badgeText: "Post-Toss / Confirmed Teams",
+              updated: "Preview template — pending Tue bat flip",
+              diffNote: "Template Preview: Once the bat flip lands ~45 min pre-match on Tuesday, update final XIs and verify the 4-leg player core (1 batter + 1 bowler per team).",
+              script:
+                "Pending Tuesday's bat flip at Ninja Stadium. Once confirmed XIs drop, verify batting slots for Hobart's top order and Melbourne Stars' bowling balance before confirming full-match runs, wickets, and boundary reads.",
+              conditions: [
+                { label: "Bat Flip", value: "Pending Tue" },
+                { label: "Weather", value: "Check 45m prior" },
+                { label: "Venue", value: "Ninja Stadium" },
+                { label: "Teams", value: "Awaiting XIs" }
+              ],
+              reads: [
+                {
+                  player: "Mitchell Owen",
+                  team: "Hurricanes",
+                  angle: "15+ Runs",
+                  rationale: "Confirm opening batting position on Tuesday's team sheet."
+                },
+                {
+                  player: "Nathan Ellis",
+                  team: "Hurricanes",
+                  angle: "1+ Wicket",
+                  rationale: "Retain as primary strike quick with full 4-over allocation."
+                },
+                {
+                  player: "Sam Harper",
+                  team: "Stars",
+                  angle: "15+ Runs",
+                  rationale: "Confirm top-order batting spot ahead of first ball."
+                },
+                {
+                  player: "Marcus Stoinis",
+                  team: "Stars",
+                  angle: "1+ Wicket",
+                  rationale: "Confirm full bowling role on Tuesday's team sheet."
+                }
+              ]
+            }
+          }
+        },
+        {
+          slug: "nrl-panthers-storm",
+          sport: "NRL",
+          leagueLabel: "NRL",
+          teamA: "Penrith Panthers",
+          teamB: "Melbourne Storm",
+          shortA: "PEN",
+          shortB: "MEL",
+          startIso: "2027-03-05T20:00:00+11:00", kickoffNote: "Sample",
+          venue: "Penrith Park, Penrith",
+          defaultStage: "early",
+          statusGroup: "early",
+          isSample: true,
+          anglePreview: "ATS, Line & Over Total correlation; Top 5 Projected Scorelines available.",
+          projectedScorelines: [
+            { score: "Panthers 24 – Storm 16", note: "Edge-finish separation in second half", tag: "Core Script" },
+            { score: "Panthers 22 – Storm 16", note: "Clean red-zone execution & goal kicking", tag: "Tight Edge" },
+            { score: "Panthers 26 – Storm 18", note: "Open finish pushes total past 36.5", tag: "Higher Pace" },
+            { score: "Storm 22 – Panthers 18", note: "Right-edge counter-punch late", tag: "Flip Script" },
+            { score: "Panthers 20 – Storm 14", note: "Arm-wrestle if early errors stay low", tag: "Low Margin" }
+          ],
+          stages: {
+            early: {
+              badgeText: "Early Preview",
+              updated: "Updated Team List Tuesday · 4:05 pm AEDT",
+              diffNote: null,
+              script:
+                "Expect a physical, high-completion opening before second-half fatigue creates outside-back try-scoring windows on both edges. Penrith's home edge execution gives them the slight lean on the Pick Your Own Line, while a competitive back-and-forth script aligns with an Over 36.5 total and Anytime Try Scorers on both sides.",
+              conditions: [
+                { label: "Weather", value: "19°C · Dry track" },
+                { label: "Wind", value: "Light (8 km/h)" },
+                { label: "Format", value: "80 min · 6-again" },
+                { label: "Tempo", value: "Second-half lift" }
+              ],
+              reads: [
+                {
+                  player: "Penrith Panthers",
+                  team: "Line",
+                  angle: "Panthers -3.5",
+                  rationale: "Pick Your Own Line backing Penrith's home red-zone polish across 80 minutes."
+                },
+                {
+                  player: "Total Points",
+                  team: "Both Teams",
+                  angle: "Over 36.5 Points",
+                  rationale: "Pick Your Own Over Total aligned with dry conditions and late-half try volume."
+                },
+                {
+                  player: "Brian To'o",
+                  team: "Panthers",
+                  angle: "Anytime Try Scorer",
+                  rationale: "Primary finishing winger on Penrith's repeatable corner-post shifts."
+                },
+                {
+                  player: "Dylan Edwards",
+                  team: "Panthers",
+                  angle: "Anytime Try Scorer",
+                  rationale: "Strong support-line trail on middle-third breaks inside the 20m."
+                },
+                {
+                  player: "Xavier Coates",
+                  team: "Storm",
+                  angle: "Anytime Try Scorer",
+                  rationale: "Opposing-side aerial threat from cross-field kicks near the try line."
+                }
+              ]
+            },
+            confirmed: {
+              badgeText: "Confirmed Teams / Late Mail",
+              updated: "Illustrative Late Mail — 60 min pre-kickoff",
+              diffNote: "Late Mail Check: 1–17s confirmed as named on Tuesday with clean, dry footing. Line, Over Total, and ATS trio all remain intact.",
+              script:
+                "Final 17s confirmed with zero late outs to key backline finishers or goal kickers. Dry footing supports crisp passing to both wings and an Over 36.5 total alongside Panthers to cover the short line.",
+              conditions: [
+                { label: "Late Mail", value: "1–17 as named" },
+                { label: "Weather", value: "18°C · Dry" },
+                { label: "Format", value: "80 min · 6-again" },
+                { label: "Refereeing", value: "Standard ruck" }
+              ],
+              reads: [
+                {
+                  player: "Penrith Panthers",
+                  team: "H2H / Line",
+                  angle: "Panthers -3.5",
+                  rationale: "Home spine and bench rotation confirmed without late reshuffles."
+                },
+                {
+                  player: "Total Points",
+                  team: "Both Teams",
+                  angle: "Over 36.5 Points",
+                  rationale: "Dry track and attacking backlines keep Pick Your Own Over Total well positioned."
+                },
+                {
+                  player: "Brian To'o",
+                  team: "Panthers",
+                  angle: "Anytime Try Scorer",
+                  rationale: "Confirmed left-wing finishing spot with unchanged centre pairing."
+                },
+                {
+                  player: "Dylan Edwards",
+                  team: "Panthers",
+                  angle: "Anytime Try Scorer",
+                  rationale: "Unrestricted fullback role supporting through the middle late in each half."
+                },
+                {
+                  player: "Xavier Coates",
+                  team: "Storm",
+                  angle: "Anytime Try Scorer",
+                  rationale: "Confirmed right-wing jumping target in Storm red-zone shapes."
+                }
+              ]
+            }
+          }
+        },
+        {
+          slug: "nrlw-roosters-broncos",
+          sport: "NRLW",
+          leagueLabel: "NRLW",
+          teamA: "Sydney Roosters",
+          teamB: "Brisbane Broncos",
+          shortA: "SYD",
+          shortB: "BRI",
+          startIso: "2027-03-07T13:45:00+11:00", kickoffNote: "Sample",
+          venue: "Allianz Stadium, Sydney",
+          defaultStage: "early",
+          statusGroup: "early",
+          isSample: true,
+          isNrlw: true,
+          anglePreview: "70-minute format, no 6-again rule; Anytime Try Scorers + H2H / Line only.",
+          stages: {
+            early: {
+              badgeText: "Early Preview",
+              updated: "Updated Team List Tuesday · 4:10 pm AEDT",
+              diffNote: null,
+              script:
+                "With 70-minute matches (two 35-minute halves) and no 6-again restart rule, possessions reset via penalties rather than rapid ruck fatigue. GameScript focuses strictly on player and team match reads: Anytime Try Scorers paired with Head-to-Head or Line—intentionally omitting match totals and projected scorelines.",
+              conditions: [
+                { label: "Format", value: "70 min (2×35m)" },
+                { label: "Rule Note", value: "No 6-again rule" },
+                { label: "Weather", value: "21°C · Fine" },
+                { label: "Focus", value: "ATS + H2H / Line" }
+              ],
+              reads: [
+                {
+                  player: "Sydney Roosters",
+                  team: "H2H",
+                  angle: "Roosters Head-to-Head",
+                  rationale: "Strong home edge defence and red-zone polish across 70 minutes."
+                },
+                {
+                  player: "Isabelle Kelly",
+                  team: "Roosters",
+                  angle: "Anytime Try Scorer",
+                  rationale: "Direct left-centre threat isolating compressed outside edges."
+                },
+                {
+                  player: "Julia Robinson",
+                  team: "Broncos",
+                  angle: "Anytime Try Scorer",
+                  rationale: "Primary finishing winger on Brisbane's sweeping attacking shifts."
+                },
+                {
+                  player: "Olivia Kernick",
+                  team: "Roosters",
+                  angle: "Anytime Try Scorer",
+                  rationale: "Strong back-row hole-running line off short red-zone passes."
+                }
+              ]
+            },
+            confirmed: {
+              badgeText: "Confirmed Teams / Late Mail",
+              updated: "Illustrative Late Mail — 60 min pre-kickoff",
+              diffNote: "Template Note: Late Mail confirms edge pairings and starting packs. Match totals and Projected Scorelines remain intentionally omitted for NRLW.",
+              script:
+                "Final squads confirmed with no late positional reshuffles. Anytime Try Scorer legs across established edge finishers paired with Roosters H2H/Line remain the cleanest correlated reads.",
+              conditions: [
+                { label: "Format", value: "70 min (2×35m)" },
+                { label: "Rule Note", value: "No 6-again rule" },
+                { label: "Late Mail", value: "1–17 confirmed" },
+                { label: "Excluded", value: "No totals / scores" }
+              ],
+              reads: [
+                {
+                  player: "Sydney Roosters",
+                  team: "Line",
+                  angle: "Roosters -1.5 Line",
+                  rationale: "Full starting spine confirmed with home-ground advantage."
+                },
+                {
+                  player: "Isabelle Kelly",
+                  team: "Roosters",
+                  angle: "Anytime Try Scorer",
+                  rationale: "Retains left-centre role opposite a younger defensive edge."
+                },
+                {
+                  player: "Julia Robinson",
+                  team: "Broncos",
+                  angle: "Anytime Try Scorer",
+                  rationale: "Confirmed left-wing finishing role with steady red-zone looks."
+                },
+                {
+                  player: "Olivia Kernick",
+                  team: "Roosters",
+                  angle: "Anytime Try Scorer",
+                  rationale: "Confirmed 70-minute edge forward role running hard lead lines."
+                }
+              ]
+            }
+          }
+        },
+        {
+          slug: "afl-lions-swans",
+          sport: "AFL",
+          leagueLabel: "AFL",
+          teamA: "Brisbane Lions",
+          teamB: "Sydney Swans",
+          shortA: "BRI",
+          shortB: "SYD",
+          startIso: "2027-03-13T19:30:00+11:00", kickoffNote: "Sample",
+          venue: "The Gabba, Brisbane",
+          defaultStage: "early",
+          statusGroup: "early",
+          isSample: true,
+          anglePreview: "AFL game script: Disposals, Anytime Goal Scorers, and Lions Line/H2H.",
+          stages: {
+            early: {
+              badgeText: "Early Preview",
+              updated: "Updated Thu · 6:25 pm AEDT (Teams)",
+              diffNote: null,
+              script:
+                "Both midfields generate crisp clearance-to-score ball movement at the Gabba. High-volume ball-winners pair naturally with key-forward goals and a modest home-ground Line lean in a fast, open corridor contest.",
+              conditions: [
+                { label: "Weather", value: "23°C · Clear" },
+                { label: "Surface", value: "Fast, dry oval" },
+                { label: "Roof", value: "Open air" },
+                { label: "Focus", value: "Disp · Goals · Line" }
+              ],
+              reads: [
+                {
+                  player: "Lachie Neale",
+                  team: "Lions",
+                  angle: "25+ Disposals",
+                  rationale: "Primary inside midfielder with consistently high disposal volume at home."
+                },
+                {
+                  player: "Errol Gulden",
+                  team: "Swans",
+                  angle: "25+ Disposals",
+                  rationale: "High-workrate wing/midfielder racking up clean transition touches."
+                },
+                {
+                  player: "Joe Daniher",
+                  team: "Lions",
+                  angle: "2+ Goals",
+                  rationale: "Key deep forward target benefitting from fast corridor entries."
+                },
+                {
+                  player: "Isaac Heeney",
+                  team: "Swans",
+                  angle: "Anytime Goal Scorer",
+                  rationale: "Mid-forward rotation creates steady scoreboard chances every quarter."
+                }
+              ]
+            },
+            confirmed: {
+              badgeText: "Confirmed Teams / Late Change",
+              updated: "Illustrative Final Teams — 60 min pre-bounce",
+              diffNote: "Final Team Check: Named substitutes confirmed with no late outs, reinforcing disposal and goal-scorer legs.",
+              script:
+                "With no late withdrawals ahead of the first bounce, both coaching boxes stick with attack-minded corridor setups under clear skies. Disposals and Anytime Goal Scorer legs remain well aligned with a competitive Lions home script.",
+              conditions: [
+                { label: "Teams", value: "No late changes" },
+                { label: "Weather", value: "21°C · Calm" },
+                { label: "Sub Check", value: "Confirmed" },
+                { label: "Dew Risk", value: "Low" }
+              ],
+              reads: [
+                {
+                  player: "Lachie Neale",
+                  team: "Lions",
+                  angle: "25+ Disposals",
+                  rationale: "Full midfield rotation confirmed intact."
+                },
+                {
+                  player: "Errol Gulden",
+                  team: "Swans",
+                  angle: "25+ Disposals",
+                  rationale: "Cleared to run his standard outer-wing and stoppage role."
+                },
+                {
+                  player: "Joe Daniher",
+                  team: "Lions",
+                  angle: "2+ Goals",
+                  rationale: "Confirmed key forward anchor in clean marking conditions."
+                },
+                {
+                  player: "Brisbane Lions",
+                  team: "Line",
+                  angle: "Lions -5.5 Line",
+                  rationale: "Home scoring edge backed by unchanged starting 22."
+                }
+              ]
+            }
+          }
+        },
+        {
+          slug: "aleague-melb-city-wanderers",
+          sport: "A-League",
+          leagueLabel: "A-League Men",
+          teamA: "Melbourne City",
+          teamB: "Western Sydney Wanderers",
+          shortA: "MCY",
+          shortB: "WSW",
+          startIso: "2027-01-02T17:00:00+11:00", kickoffNote: "Sample",
+          venue: "AAMI Park, Melbourne",
+          defaultStage: "early",
+          statusGroup: "early",
+          isSample: true,
+          anglePreview: "A-League game script: BTTS, Over 2.5 Goals, Shots on Target & Cards.",
+          stages: {
+            early: {
+              badgeText: "Early Preview",
+              updated: "Updated Fri · 3:00 pm AEDT",
+              diffNote: null,
+              script:
+                "Melbourne City's possession-heavy build-up at AAMI Park pushes defenders wide and creates steady penalty-box looks, while Western Sydney's vertical counter-attack threatens on the break. Both Teams to Score pairs cleanly with Shots on Target and midfield card risk.",
+              conditions: [
+                { label: "Weather", value: "20°C · Clear" },
+                { label: "Pitch", value: "Slick turf" },
+                { label: "Tempo", value: "Open transition" },
+                { label: "Format", value: "90m + stoppage" }
+              ],
+              reads: [
+                {
+                  player: "Match Result / Goals",
+                  team: "Both Teams",
+                  angle: "BTTS — Yes",
+                  rationale: "Attacking profiles on both sides support goals at either end."
+                },
+                {
+                  player: "Primary Striker (City)",
+                  team: "MCY",
+                  angle: "1+ Shot on Target",
+                  rationale: "Central box presence fed by repeated wide deliveries."
+                },
+                {
+                  player: "Inverted Winger (WSW)",
+                  team: "WSW",
+                  angle: "1+ Shot on Target",
+                  rationale: "Cuts inside cleanly on fast counter-attacking breaks."
+                },
+                {
+                  player: "Holding Midfielder (WSW)",
+                  team: "WSW",
+                  angle: "To Be Booked (Card)",
+                  rationale: "Central tactical-foul exposure defending City's half-space runners."
+                }
+              ]
+            },
+            confirmed: {
+              badgeText: "Confirmed Starting XI",
+              updated: "Illustrative Lineups — 60 min pre-kickoff",
+              diffNote: "Confirmed XI Shift: Both managers named front-foot 4-3-3 setups, reinforcing Over 2.5 Goals and Shots on Target legs.",
+              script:
+                "Starting lineups confirm aggressive wide triangles for both sides. With attacking front threes selected, BTTS, Over 2.5 Goals, and Shots on Target align cleanly.",
+              conditions: [
+                { label: "Lineups", value: "Confirmed XIs" },
+                { label: "Shape", value: "Dual 4-3-3" },
+                { label: "Weather", value: "19°C · Light wind" },
+                { label: "Pitch", value: "Fast, watered" }
+              ],
+              reads: [
+                {
+                  player: "Total Goals",
+                  team: "Both Teams",
+                  angle: "Over 2.5 Goals",
+                  rationale: "Dual 4-3-3 formations point to steady end-to-end chances."
+                },
+                {
+                  player: "Primary Striker (City)",
+                  team: "MCY",
+                  angle: "1+ Shot on Target",
+                  rationale: "Starts at No. 9 with creative midfield supply directly behind."
+                },
+                {
+                  player: "Inverted Winger (WSW)",
+                  team: "WSW",
+                  angle: "1+ Shot on Target",
+                  rationale: "Confirmed starter attacking high-pushing opposing fullback."
+                },
+                {
+                  player: "Holding Midfielder (WSW)",
+                  team: "WSW",
+                  angle: "To Be Booked (Card)",
+                  rationale: "Sole shield protecting the centre-back channel against transitions."
+                }
+              ]
+            }
+          }
+        },
+        {
+          slug: "nfl-chiefs-bills",
+          sport: "NFL",
+          leagueLabel: "NFL",
+          teamA: "Kansas City Chiefs",
+          teamB: "Buffalo Bills",
+          shortA: "KC",
+          shortB: "BUF",
+          startIso: "2027-01-04T12:15:00+11:00", kickoffNote: "Sample",
+          venue: "Arrowhead Stadium, KC",
+          defaultStage: "early",
+          statusGroup: "early",
+          isSample: true,
+          anglePreview: "NFL game script: Receptions, Passing/Rushing Yards, and Anytime TD.",
+          stages: {
+            early: {
+              badgeText: "Early Preview",
+              updated: "Updated Fri · Injury Report",
+              diffNote: null,
+              script:
+                "With brisk winter temperatures and steady crosswind forecast, both offences lean into high-percentage throws underneath, tight-end seam routes, and reliable ground gains. Monitor official 90-minute inactives before finalising Anytime TD and yardage legs.",
+              conditions: [
+                { label: "Weather", value: "3°C · Cold" },
+                { label: "Wind", value: "21 km/h gusts" },
+                { label: "Surface", value: "Natural grass" },
+                { label: "Key Check", value: "90m Inactives" }
+              ],
+              reads: [
+                {
+                  player: "Primary TE (KC)",
+                  team: "KC",
+                  angle: "5+ Receptions",
+                  rationale: "Primary middle-of-field chain mover when wind limits deep passes."
+                },
+                {
+                  player: "Lead RB (BUF)",
+                  team: "BUF",
+                  angle: "60+ Rushing Yards",
+                  rationale: "Steady early-down carry volume expected in cold outdoor conditions."
+                },
+                {
+                  player: "QB (KC)",
+                  team: "KC",
+                  angle: "225+ Passing Yards",
+                  rationale: "Short-area completion efficiency drives consistent yardage totals."
+                },
+                {
+                  player: "Lead RB (BUF)",
+                  team: "BUF",
+                  angle: "Anytime TD Scorer",
+                  rationale: "Primary goal-line back inside the opposing 10-yard line."
+                }
+              ]
+            },
+            confirmed: {
+              badgeText: "Official Inactives Confirmed",
+              updated: "Illustrative Update — 90 min pre-kickoff",
+              diffNote: "90-Min Inactives: Core offensive weapons active with no surprise designations; wind gusts remain steady.",
+              script:
+                "Official 90-minute inactive lists are finalised with primary pass-catchers and lead backs cleared. Short-area Receptions, Rushing Yards, and Anytime TD legs remain aligned with expected game flow.",
+              conditions: [
+                { label: "Inactives", value: "Official / Cleared" },
+                { label: "Wind", value: "19 km/h steady" },
+                { label: "Weather", value: "2°C · Overcast" },
+                { label: "Focus", value: "Yds · Rec · TD" }
+              ],
+              reads: [
+                {
+                  player: "Primary TE (KC)",
+                  team: "KC",
+                  angle: "5+ Receptions",
+                  rationale: "Full snap count confirmed against zone-heavy coverage."
+                },
+                {
+                  player: "Lead RB (BUF)",
+                  team: "BUF",
+                  angle: "60+ Rushing Yards",
+                  rationale: "Clear lead-back workload confirmed with no backfield injury flags."
+                },
+                {
+                  player: "QB (KC)",
+                  team: "KC",
+                  angle: "225+ Passing Yards",
+                  rationale: "Full receiving group active for steady quick-game production."
+                },
+                {
+                  player: "Lead RB (BUF)",
+                  team: "BUF",
+                  angle: "Anytime TD Scorer",
+                  rationale: "Retains goal-line rushing share inside the red zone."
+                }
+              ]
+            }
+          }
+        },
+        {
+          slug: "nba-celtics-thunder",
+          sport: "NBA",
+          leagueLabel: "NBA",
+          teamA: "Boston Celtics",
+          teamB: "Oklahoma City Thunder",
+          shortA: "BOS",
+          shortB: "OKC",
+          startIso: "2027-01-04T11:30:00+11:00", kickoffNote: "Sample",
+          venue: "TD Garden, Boston",
+          defaultStage: "confirmed",
+          statusGroup: "confirmed",
+          isSample: true,
+          anglePreview: "NBA game script: Points, Rebounds, Assists, Threes Made & H2H/Line.",
+          stages: {
+            early: {
+              badgeText: "Early Preview",
+              updated: "Updated 24h prior (Injury Report)",
+              diffNote: null,
+              script:
+                "Two disciplined half-court defences meet with five-out perimeter spacing on both sides. Boston hunts kick-out threes off paint touches while Oklahoma City creates driving lanes for high-volume scorers. Check late injury/rest news prior to tip-off.",
+              conditions: [
+                { label: "Venue", value: "Indoor hardwood" },
+                { label: "Pace", value: "Moderate–Fast" },
+                { label: "Rest", value: "Both 1 day off" },
+                { label: "Risk Check", value: "Monitor rests" }
+              ],
+              reads: [
+                {
+                  player: "Primary Wing (BOS)",
+                  team: "BOS",
+                  angle: "20+ Points",
+                  rationale: "High shot volume and aggressive half-court scoring role at home."
+                },
+                {
+                  player: "Lead Guard (OKC)",
+                  team: "OKC",
+                  angle: "25+ Points",
+                  rationale: "Primary offensive creator attacking drop coverage off the dribble."
+                },
+                {
+                  player: "Stretch Big (BOS)",
+                  team: "BOS",
+                  angle: "2+ Threes Made",
+                  rationale: "Consistent pick-and-pop perimeter attempts stretching rim protection."
+                },
+                {
+                  player: "Secondary Handler (OKC)",
+                  team: "OKC",
+                  angle: "4+ Assists",
+                  rationale: "Benefits from kick-outs when defences collapse on primary drives."
+                }
+              ]
+            },
+            confirmed: {
+              badgeText: "Confirmed Starting Lineups",
+              updated: "Updated 35 min pre-tip (Starters in)",
+              diffNote: "Lineup Update: All projected starters cleared to play. Low blowout risk supports full starter minutes.",
+              script:
+                "With starting fives cleared on both benches and equal rest, expect competitive execution deep into the fourth quarter. Standard Points, Rebounds, Assists, and Threes Made legs pair cleanly with full rotations.",
+              conditions: [
+                { label: "Starters", value: "All 10 cleared" },
+                { label: "Blowout Risk", value: "Low (even match)" },
+                { label: "Venue", value: "Indoor hardwood" },
+                { label: "Minutes", value: "Full rotations" }
+              ],
+              reads: [
+                {
+                  player: "Primary Wing (BOS)",
+                  team: "BOS",
+                  angle: "6+ Rebounds",
+                  rationale: "Full 35+ minute projection defending perimeter shots on the glass."
+                },
+                {
+                  player: "Lead Guard (OKC)",
+                  team: "OKC",
+                  angle: "25+ Points",
+                  rationale: "Unrestricted primary ball-handler role with steady scoring volume."
+                },
+                {
+                  player: "Stretch Big (BOS)",
+                  team: "BOS",
+                  angle: "2+ Threes Made",
+                  rationale: "No minutes restriction; high-volume trailing three attempts intact."
+                },
+                {
+                  player: "Secondary Handler (OKC)",
+                  team: "OKC",
+                  angle: "4+ Assists",
+                  rationale: "Confirmed starter minutes driving half-court ball movement."
+                }
+              ]
+            }
+          }
+        },
+        {
+          slug: "wbbl-sixers-heat",
+          sport: "WBBL",
+          leagueLabel: "WBBL (Off-Season)",
+          teamA: "Sydney Sixers (W)",
+          teamB: "Brisbane Heat (W)",
+          shortA: "SIX-W",
+          shortB: "HEA-W",
+          startIso: null, kickoffFallback: "Next Season · Template Preview",
+          venue: "North Sydney Oval (Sample)",
+          defaultStage: "early",
+          statusGroup: "offseason",
+          isSample: true,
+          isOffseason: true,
+          anglePreview: "Off-season template preview using full-match WT20 player-stat reads.",
+          stages: {
+            early: {
+              badgeText: "Off-Season Template",
+              updated: "Template preview for next WBBL season",
+              diffNote: null,
+              script:
+                "WBBL is currently in its off-season. This sample template preview shows how GameScript structures women's T20 matches next season using full-match player-stat reads: Player Runs, Player Wickets, Boundaries, and Head-to-Head.",
+              conditions: [
+                { label: "Season", value: "Off-Season" },
+                { label: "Venue Type", value: "Boutique oval" },
+                { label: "Format", value: "WT20 (20 overs)" },
+                { label: "Core Focus", value: "Full-match reads" }
+              ],
+              reads: [
+                {
+                  player: "Top-Order All-Rounder (Home)",
+                  team: "Template",
+                  angle: "20+ Runs",
+                  rationale: "High-floor top-four batting role across the full 20-over innings."
+                },
+                {
+                  player: "Frontline Spinner (Away)",
+                  team: "Template",
+                  angle: "1+ Wicket",
+                  rationale: "Consistent full-match bowling quota on gripping boutique decks."
+                },
+                {
+                  player: "Opening Batter (Home)",
+                  team: "Template",
+                  angle: "2+ Fours",
+                  rationale: "Clean boundary range on shorter suburban ground dimensions."
+                },
+                {
+                  player: "All-Rounder (Away)",
+                  team: "Template",
+                  angle: "1+ Wicket",
+                  rationale: "Protected full-match bowling overs with reliable wicket involvement."
+                }
+              ]
+            },
+            confirmed: {
+              badgeText: "Post-Toss Template",
+              updated: "Sample post-toss view (next season)",
+              diffNote: "Template Preview: In-season, this toggle flips ~20 minutes before first ball once WBBL captains confirm XIs and dew conditions.",
+              script:
+                "This sample post-toss state previews next season's live update flow: confirming final XIs and the 4-leg player core (1 batter + 1 bowler per team).",
+              conditions: [
+                { label: "Season", value: "Off-Season" },
+                { label: "Toss", value: "Sample only" },
+                { label: "Teams", value: "Template XI" },
+                { label: "Format", value: "WT20 (20 overs)" }
+              ],
+              reads: [
+                {
+                  player: "Top-Order All-Rounder (Home)",
+                  team: "Template",
+                  angle: "20+ Runs",
+                  rationale: "Confirmed top-four batting slot on final team sheet."
+                },
+                {
+                  player: "Frontline Spinner (Away)",
+                  team: "Template",
+                  angle: "1+ Wicket",
+                  rationale: "Confirmed frontline spinner bowling in dry conditions."
+                },
+                {
+                  player: "Opening Batter (Home)",
+                  team: "Template",
+                  angle: "2+ Fours",
+                  rationale: "Confirmed opening pairing at North Sydney Oval."
+                },
+                {
+                  player: "All-Rounder (Away)",
+                  team: "Template",
+                  angle: "1+ Wicket",
+                  rationale: "Confirmed full-match bowling role (1 batter + 1 bowler per side)."
+                }
+              ]
+            }
+          }
+        }
+      ];
+
+      // State
+      let activeSport = "All";
+      const matchStageState = {};
+      const nrlRevealState = {};
+      const expandedResults = {};
+      let tzMode = "local"; // "local" | "sydney"
+
+      function getLocalTzShort() {
+        try {
+          const parts = new Intl.DateTimeFormat("en-AU", { timeZoneName: "short" }).formatToParts(new Date());
+          const tzPart = parts.find((p) => p.type === "timeZoneName");
+          return tzPart ? tzPart.value : "Local";
+        } catch (e) {
+          return "Local";
+        }
+      }
+
+      function formatIsoTime(isoStr, fallbackText) {
+        if (!isoStr) return fallbackText || "";
+        try {
+          const d = new Date(isoStr);
+          if (isNaN(d.getTime())) return fallbackText || isoStr;
+          const opts = {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true,
+            timeZoneName: "short"
+          };
+          if (tzMode === "sydney") {
+            opts.timeZone = "Australia/Sydney";
+          }
+          return new Intl.DateTimeFormat("en-AU", opts)
+            .format(d)
+            .replace(/,\s+/g, " ")
+            .replace(/\s+(am|pm)\s+/i, (m, ap) => " " + ap.toLowerCase() + " ");
+        } catch (e) {
+          return fallbackText || isoStr;
+        }
+      }
+
+      function getMatchTimeLabel(m) {
+        if (!m.startIso) return m.kickoffFallback || "Template Preview";
+        const formatted = formatIsoTime(m.startIso);
+        return m.kickoffNote ? formatted + " (" + m.kickoffNote + ")" : formatted;
+      }
+
+      function renderTzToggle() {
+        const localTz = getLocalTzShort();
+        return `
+          <div class="tz-bar" role="group" aria-label="Timezone display">
+            <button type="button" class="tz-opt ${tzMode === "local" ? "active" : ""}" data-tz-mode="local">Local (${escapeHtml(localTz)})</button>
+            <button type="button" class="tz-opt ${tzMode === "sydney" ? "active" : ""}" data-tz-mode="sydney">Sydney (AEDT/AEST)</button>
+          </div>
+        `;
+      }
+
+      MATCHES.forEach((m) => {
+        matchStageState[m.slug] = m.defaultStage;
+      });
+
+      const sportTabsEl = document.getElementById("sportTabs");
+      const appRootEl = document.getElementById("appRoot");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2200);
+      }
+
+      function copyTextSafe(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast("Match link copied"),
+            () => fallbackCopy(text)
+          );
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Match link copied");
+        } catch (e) {
+          showToast("Copy unavailable");
+        }
+        document.body.removeChild(ta);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderTabs() {
+        sportTabsEl.innerHTML = SPORTS.map((sport) => {
+          const isActive = sport === activeSport;
+          return `<button type="button" class="tab-btn ${isActive ? "active" : ""}" data-sport="${escapeHtml(sport)}">${escapeHtml(sport)}</button>`;
+        }).join("");
+      }
+
+      function getStageBadgeClass(match, stageKey) {
+        if (match.isOffseason) return "stage-offseason";
+        return stageKey === "confirmed" ? "stage-confirmed" : "stage-early";
+      }
+
+      function renderMatchCard(m) {
+        const currentStageKey = matchStageState[m.slug] || m.defaultStage;
+        const stageData = m.stages[currentStageKey];
+        const badgeCls = getStageBadgeClass(m, currentStageKey);
+
+        return `
+          <button type="button" class="match-card" data-open-match="${escapeHtml(m.slug)}">
+            <div class="card-top">
+              <div class="league-row">
+                <span class="league-pill">${escapeHtml(m.leagueLabel)}</span>
+                <span class="sample-tag">${m.isOffseason ? "Template" : "Sample"}</span>
+              </div>
+              <span class="stage-badge ${badgeCls}">${escapeHtml(stageData.badgeText)}</span>
+            </div>
+
+            <div class="matchup">
+              <div class="teams-line">${escapeHtml(m.teamA)}<span class="teams-vs">vs</span>${escapeHtml(m.teamB)}</div>
+              <div class="meta-line">
+                <span class="meta-item">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  ${escapeHtml(getMatchTimeLabel(m))}
+                </span>
+                <span class="meta-item">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                  ${escapeHtml(m.venue)}
+                </span>
+              </div>
+            </div>
+
+            <div class="angle-preview">
+              <strong>Key Angle:</strong>${escapeHtml(m.anglePreview)}
+            </div>
+
+            <div class="card-footer">
+              <span>${stageData.reads.length} correlated reads</span>
+              <span class="card-cta">
+                Open script
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </span>
+            </div>
+          </button>
+        `;
+      }
+
+      function renderResultsSection() {
+        if (activeSport !== "All" && activeSport !== "BBL" && activeSport !== "WBBL") return "";
+        const visibleResults = activeSport === "All"
+          ? PRE_LAUNCH_RESULTS
+          : PRE_LAUNCH_RESULTS.filter((r) => r.league === activeSport);
+        if (!visibleResults.length) return "";
+
+        const fullHits = visibleResults.filter((r) => r.outcome === "Hit").length;
+        const nearMisses = visibleResults.filter((r) => r.outcome !== "Hit").length;
+        const legsHit = visibleResults.reduce((sum, r) => sum + r.hits, 0);
+        const legsTotal = visibleResults.reduce((sum, r) => sum + r.legCount, 0);
+
+        const summaryBadge = nearMisses > 0
+          ? `${fullHits}/${visibleResults.length} Full Hits · ${nearMisses} One-Leg ${nearMisses === 1 ? "Miss" : "Misses"} · ${legsHit}/${legsTotal} Legs Hit`
+          : `${fullHits}/${visibleResults.length} Full ${fullHits === 1 ? "Hit" : "Hits"} · ${legsHit}/${legsTotal} Legs Hit`;
+
+        const itemsHtml = visibleResults.map((r) => {
+          const isOpen = !!expandedResults[r.id];
+          const isHit = r.outcome === "Hit";
+          return `
+            <div class="result-card ${isOpen ? "open" : ""}" data-result-card="${escapeHtml(r.id)}">
+              <button type="button" class="result-toggle" data-toggle-result="${escapeHtml(r.id)}" aria-expanded="${isOpen ? "true" : "false"}">
+                <div class="result-main">
+                  <div class="result-match-line">
+                    <span class="league-pill">${escapeHtml(r.league)}</span>
+                    <span>${escapeHtml(r.match)}</span>
+                  </div>
+                  <div class="result-meta">${escapeHtml(formatIsoTime(r.startIso))} &middot; ${r.hits}/${r.legCount} legs</div>
+                </div>
+                <div class="result-right">
+                  <span class="${isHit ? "hit-badge" : "miss-badge"}">${escapeHtml(r.outcome)}</span>
+                  <span class="chevron" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  </span>
+                </div>
+              </button>
+              <div class="result-legs">
+                <div style="font-size: 0.72rem; color: var(--muted); margin-bottom: 6px;">${escapeHtml(r.note)}</div>
+                ${r.legs
+                  .map(
+                    (leg) => `
+                  <div class="result-leg-row ${leg.hit ? "" : "missed"}">
+                    ${leg.hit
+                      ? `<span class="check-icon" aria-label="Hit">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        </span>`
+                      : `<span class="miss-icon" aria-label="Missed">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                        </span>`}
+                    <span>${escapeHtml(leg.text)}</span>
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <section class="results-section" aria-label="Pre-Launch Testing Results">
+            <div class="results-header">
+              <div>
+                <h2 class="results-title">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                  Pre-Launch Testing Results &mdash; Dec 2026
+                </h2>
+                <p class="results-sub">
+                  Including 1-leg misses keeps the pre-launch log honest (NOT live launch history). Tap any row to inspect hit and missed legs.
+                </p>
+              </div>
+              <span class="results-summary-pill">${escapeHtml(summaryBadge)}</span>
+            </div>
+            ${itemsHtml}
+            <p class="results-footnote">
+              Pre-launch testing log recorded Dec 2026. Past results do not indicate future outcomes.
+            </p>
+          </section>
+        `;
+      }
+
+      function renderFeedView() {
+        const filtered = activeSport === "All" ? MATCHES : MATCHES.filter((m) => m.sport === activeSport);
+        const confirmed = filtered.filter((m) => m.statusGroup === "confirmed");
+        const early = filtered.filter((m) => m.statusGroup === "early");
+        const offseason = filtered.filter((m) => m.statusGroup === "offseason");
+
+        let groupsHtml = "";
+        if (confirmed.length) {
+          groupsHtml += `
+            <section class="section-group">
+              <div class="section-head">
+                <h2 class="section-title">Confirmed Teams / Post-Toss <span class="section-count">${confirmed.length}</span></h2>
+                <span class="section-note">Final script active</span>
+              </div>
+              <div class="cards-grid">${confirmed.map(renderMatchCard).join("")}</div>
+            </section>
+          `;
+        }
+        if (early.length) {
+          groupsHtml += `
+            <section class="section-group">
+              <div class="section-head">
+                <h2 class="section-title">Early Previews <span class="section-count">${early.length}</span></h2>
+                <span class="section-note">Awaiting toss / late mail</span>
+              </div>
+              <div class="cards-grid">${early.map(renderMatchCard).join("")}</div>
+            </section>
+          `;
+        }
+        if (offseason.length) {
+          groupsHtml += `
+            <section class="section-group">
+              <div class="section-head">
+                <h2 class="section-title">Off-Season Template <span class="section-count">${offseason.length}</span></h2>
+                <span class="section-note">Next season preview</span>
+              </div>
+              <div class="cards-grid">${offseason.map(renderMatchCard).join("")}</div>
+            </section>
+          `;
+        }
+
+        if (!filtered.length) {
+          groupsHtml = `<div class="empty-state">No matches found for ${escapeHtml(activeSport)}.</div>`;
+        }
+
+        appRootEl.innerHTML = `
+          <div class="view-enter">
+            <div class="status-banner">
+              <div class="status-left">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <div>
+                  <div class="status-title">Today&rsquo;s Slate &middot; Mon 28 Dec 2026</div>
+                  <div class="status-sub">Free match previews &amp; correlated player-stat reads &middot; Times shown in ${tzMode === "sydney" ? "Sydney (AEDT/AEST)" : "your local time (" + escapeHtml(getLocalTzShort()) + ")"}</div>
+                </div>
+              </div>
+              <div class="status-controls">
+                ${renderTzToggle()}
+                <span class="status-chip">${filtered.length} ${filtered.length === 1 ? "match" : "matches"}</span>
+              </div>
+            </div>
+
+            ${groupsHtml}
+            ${renderResultsSection()}
+          </div>
+        `;
+      }
+
+      function renderDetailView(slug) {
+        const match = MATCHES.find((m) => m.slug === slug);
+        if (!match) {
+          window.location.hash = "#/";
+          return;
+        }
+
+        const stageKey = matchStageState[match.slug] || match.defaultStage;
+        const stage = match.stages[stageKey];
+        const badgeCls = getStageBadgeClass(match, stageKey);
+        const isScorelinesRevealed = !!nrlRevealState[match.slug];
+
+        const nrlwBanner = match.isNrlw
+          ? `
+            <div class="notice-banner notice-teal">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:2px;" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+              <div>
+                <strong>NRLW Format Notice: 70-Minute Match &middot; No 6-Again Rule</strong>
+                Women&rsquo;s rugby league uses two 35-minute halves with penalty restarts rather than the men&rsquo;s 6-again rule. Match totals and Projected Scorelines are intentionally omitted to keep analysis focused on role-secure player angles.
+              </div>
+            </div>
+          `
+          : "";
+
+        const wbblBanner = match.isOffseason
+          ? `
+            <div class="notice-banner notice-amber">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:2px;" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+              <div>
+                <strong>WBBL Is Currently Off-Season</strong>
+                This page is a sample template preview demonstrating how WBBL correlated scripts will appear next season.
+              </div>
+            </div>
+          `
+          : "";
+
+        const scorelinesBlock =
+          match.sport === "NRL" && Array.isArray(match.projectedScorelines)
+            ? `
+            <section class="scorelines-card" aria-label="Top 5 Projected Scorelines">
+              <div class="panel-title" style="margin-bottom: 4px;">
+                <span class="panel-title-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M9 21V9"></path></svg>
+                  Top 5 Projected Scorelines
+                </span>
+                <span class="panel-badge">Men&rsquo;s NRL only</span>
+              </div>
+              <p style="font-size: 0.78rem; color: var(--muted);">
+                ${isScorelinesRevealed
+                  ? "Illustrative model distribution for this sample matchup. Tap below to collapse."
+                  : "Collapsed by default to keep your match view clean. Reveal the five projected final scorelines."}
+              </p>
+              ${isScorelinesRevealed
+                ? `
+                  <div class="scorelines-list">
+                    ${match.projectedScorelines
+                      .map(
+                        (item, idx) => `
+                      <div class="scoreline-row">
+                        <span class="scoreline-rank">#${idx + 1}</span>
+                        <div class="scoreline-score">
+                          ${escapeHtml(item.score)}
+                          <span class="scoreline-note">${escapeHtml(item.note)}</span>
+                        </div>
+                        <span class="scoreline-tag">${escapeHtml(item.tag)}</span>
+                      </div>
+                    `
+                      )
+                      .join("")}
+                  </div>
+                `
+                : ""}
+              <button type="button" class="reveal-btn ${isScorelinesRevealed ? "secondary" : ""}" id="toggleScorelinesBtn">
+                ${isScorelinesRevealed ? "Hide Projected Scorelines" : "Tap to Reveal Top 5 Scorelines"}
+              </button>
+            </section>
+          `
+            : "";
+
+        appRootEl.innerHTML = `
+          <div class="view-enter">
+            <div class="detail-nav">
+              <button type="button" class="back-btn" id="backToFeedBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                All Matches
+              </button>
+              <button type="button" class="share-btn" id="copyRouteBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Copy Match Link
+              </button>
+            </div>
+
+            <section class="detail-hero">
+              <div class="detail-hero-top">
+                <div class="league-row">
+                  <span class="league-pill">${escapeHtml(match.leagueLabel)}</span>
+                  <span class="sample-tag">${match.isOffseason ? "Template Preview" : "Illustrative Sample"}</span>
+                </div>
+                <span class="stage-badge ${badgeCls}">${escapeHtml(stage.badgeText)}</span>
+              </div>
+
+              <h1 class="detail-matchup">${escapeHtml(match.teamA)}<span class="teams-vs">vs</span>${escapeHtml(match.teamB)}</h1>
+              <div class="detail-meta">
+                <span class="meta-item">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  ${escapeHtml(getMatchTimeLabel(match))}
+                </span>
+                <span class="meta-item">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                  ${escapeHtml(match.venue)}
+                </span>
+              </div>
+              <div class="route-preview">gamescript.com.au/#/match/${escapeHtml(match.slug)}</div>
+            </section>
+
+            ${wbblBanner}
+            ${nrlwBanner}
+
+            <section class="stage-switcher-wrap" aria-label="Match stage toggle">
+              <div class="stage-switcher">
+                <button type="button" class="stage-opt ${stageKey === "early" ? "active" : ""}" data-stage-slug="${escapeHtml(match.slug)}" data-stage="early">
+                  Early Preview
+                  <small>Day before / team list</small>
+                </button>
+                <button type="button" class="stage-opt ${stageKey === "confirmed" ? "active" : ""}" data-stage-slug="${escapeHtml(match.slug)}" data-stage="confirmed">
+                  Post-Toss / Confirmed
+                  <small>Final teams &amp; conditions</small>
+                </button>
+              </div>
+              <div class="stage-updated-line">
+                <span>${escapeHtml(stage.updated)}</span>
+                ${renderTzToggle()}
+              </div>
+              ${stage.diffNote ? `<div class="stage-diff-box">${escapeHtml(stage.diffNote)}</div>` : ""}
+            </section>
+
+            <section class="panel" aria-label="The Script">
+              <div class="panel-title">
+                <span class="panel-title-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                  The Script
+                </span>
+                <span class="panel-badge">${stageKey === "confirmed" ? "Final Read" : "Initial Read"}</span>
+              </div>
+              <p class="script-text">${escapeHtml(stage.script)}</p>
+              <div class="conditions-grid">
+                ${stage.conditions
+                  .map(
+                    (c) => `
+                  <div class="cond-chip">
+                    <div class="cond-label">${escapeHtml(c.label)}</div>
+                    <div class="cond-value">${escapeHtml(c.value)}</div>
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>
+            </section>
+
+            <section class="panel" aria-label="Correlated Player Reads">
+              <div class="panel-title">
+                <span class="panel-title-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 14 15 20 7"></polyline><circle cx="20" cy="7" r="1.5"></circle></svg>
+                  Correlated Player Reads
+                </span>
+                <span class="panel-badge">${stage.reads.length} legs</span>
+              </div>
+              <div class="reads-list">
+                ${stage.reads
+                  .map(
+                    (r, i) => `
+                  <div class="read-row">
+                    <span class="read-index">${i + 1}</span>
+                    <div class="read-body">
+                      <div class="read-head">
+                        <div>
+                          <span class="read-player">${escapeHtml(r.player)}</span>
+                          <span class="read-team">${escapeHtml(r.team)}</span>
+                        </div>
+                        <span class="read-angle">${escapeHtml(r.angle)}</span>
+                      </div>
+                      <p class="read-rationale">${escapeHtml(r.rationale)}</p>
+                    </div>
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>
+            </section>
+
+            ${scorelinesBlock}
+          </div>
+        `;
+      }
+
+      function getCurrentRoute() {
+        const hash = window.location.hash || "#/";
+        const matchRoute = hash.match(/^#\/match\/([a-z0-9-]+)$/i);
+        if (matchRoute) {
+          return { view: "detail", slug: matchRoute[1] };
+        }
+        return { view: "feed" };
+      }
+
+      function renderApp(scrollTop) {
+        renderTabs();
+        const route = getCurrentRoute();
+        if (route.view === "detail") {
+          renderDetailView(route.slug);
+        } else {
+          renderFeedView();
+        }
+        if (scrollTop) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }
+
+      // Event Delegation
+      sportTabsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-sport]");
+        if (!btn) return;
+        activeSport = btn.getAttribute("data-sport");
+        if (getCurrentRoute().view === "detail") {
+          window.location.hash = "#/";
+        } else {
+          renderApp(false);
+        }
+      });
+
+      appRootEl.addEventListener("click", (e) => {
+        const tzBtn = e.target.closest("[data-tz-mode]");
+        if (tzBtn) {
+          tzMode = tzBtn.getAttribute("data-tz-mode");
+          renderApp(false);
+          return;
+        }
+
+        const openMatch = e.target.closest("[data-open-match]");
+        if (openMatch) {
+          const slug = openMatch.getAttribute("data-open-match");
+          window.location.hash = `#/match/${slug}`;
+          return;
+        }
+
+        const backBtn = e.target.closest("#backToFeedBtn");
+        if (backBtn) {
+          window.location.hash = "#/";
+          return;
+        }
+
+        const copyBtn = e.target.closest("#copyRouteBtn");
+        if (copyBtn) {
+          copyTextSafe(window.location.href);
+          return;
+        }
+
+        const stageBtn = e.target.closest("[data-stage-slug]");
+        if (stageBtn) {
+          const slug = stageBtn.getAttribute("data-stage-slug");
+          const stage = stageBtn.getAttribute("data-stage");
+          matchStageState[slug] = stage;
+          renderDetailView(slug);
+          return;
+        }
+
+        const revealBtn = e.target.closest("#toggleScorelinesBtn");
+        if (revealBtn) {
+          const route = getCurrentRoute();
+          if (route.view === "detail") {
+            nrlRevealState[route.slug] = !nrlRevealState[route.slug];
+            renderDetailView(route.slug);
+          }
+          return;
+        }
+
+        const resultToggle = e.target.closest("[data-toggle-result]");
+        if (resultToggle) {
+          const id = resultToggle.getAttribute("data-toggle-result");
+          expandedResults[id] = !expandedResults[id];
+          const card = appRootEl.querySelector(`[data-result-card="${id}"]`);
+          if (card) {
+            card.classList.toggle("open", !!expandedResults[id]);
+            resultToggle.setAttribute("aria-expanded", expandedResults[id] ? "true" : "false");
+          }
+        }
+      });
+
+      document.getElementById("brandHomeLink").addEventListener("click", (e) => {
+        e.preventDefault();
+        activeSport = "All";
+        if (window.location.hash === "#/" || window.location.hash === "") {
+          renderApp(true);
+        } else {
+          window.location.hash = "#/";
+        }
+      });
+
+      // Header support button smoothly scrolls to footer tip buttons
+      document.getElementById("openSupportTop").addEventListener("click", () => {
+        const el = document.getElementById("support");
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
+
+      window.addEventListener("hashchange", () => renderApp(true));
+
+      // Initial render
+      renderApp(false);
+    })();
+  </script>
+</body>
+</html>
