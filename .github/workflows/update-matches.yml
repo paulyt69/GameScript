@@ -31,7 +31,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: gemini-helium
-        run: python scripts/update_matches.py
+        run: python script/update_matches.py
 
       - name: Commit and push updated matches.json
         run: |
