@@ -18,17 +18,17 @@
       "stages": {
         "early": {
           "badgeText": "Early Preview",
-          "updated": "Updated Mon 28 Dec · 5:00 pm AEDT",
-          "diffNote": null,
-          "script": "Match 16 heads to Ninja Stadium in Hobart, where crisp evening conditions and shorter square pockets reward clean hitters. Expect Hobart's aggressive top order and Melbourne Stars' middle-order power to push full-match boundary reads, paired with reliable full-match wicket threats from Nathan Ellis.",
+          "updated": "Updated Tue 29 Dec · 1:49 am AEDT",
+          "diffNote": "Squad update: Updated early player core to reflect confirmed BBL|16 match squads — Mitchell Owen (ankle), Sam Harper (quad), and Marcus Stoinis (hamstring) are unavailable, while Hobart captain Nathan Ellis returns from a side strain.",
+          "script": "Match 16 heads to Ninja Stadium in Hobart with contrasting momentum. Hobart enter at 0-3 but welcome back skipper Nathan Ellis alongside in-form batter Shai Hope, who has carried the top order across three innings. Melbourne Stars arrive at 2-1 following a 31-run win over Perth Scorchers, led by Finn Allen at the top and veteran stand-in captain Peter Siddle with the ball. Despite Sam Harper missing with a quad injury, Melbourne Stars hold a balanced core for this full-match contest.",
           "conditions": [
             {
               "label": "Weather",
-              "value": "18°C · Cool breeze"
+              "value": "18–24°C · Warm, dry"
             },
             {
               "label": "Pitch",
-              "value": "Even bounce"
+              "value": "Even bounce, pace assist"
             },
             {
               "label": "Venue",
@@ -41,40 +41,40 @@
           ],
           "reads": [
             {
-              "player": "Mitchell Owen",
+              "player": "Shai Hope",
               "team": "Hurricanes",
-              "angle": "15+ Runs",
-              "rationale": "Aggressive top-order role well suited to Ninja Stadium's square dimensions."
+              "angle": "20+ Runs",
+              "rationale": "Hobart's leading BBL|16 run-scorer with 136 runs across three innings (35, 27, 74) anchoring the top order."
             },
             {
               "player": "Nathan Ellis",
               "team": "Hurricanes",
               "angle": "1+ Wicket",
-              "rationale": "Leader of Hobart's bowling group with full 4-over quota and steady wicket volume."
+              "rationale": "Returns to captain Hobart in his first match of BBL|16 as the primary strike quick."
             },
             {
-              "player": "Sam Harper",
+              "player": "Finn Allen",
               "team": "Stars",
               "angle": "15+ Runs",
-              "rationale": "Busy wicketkeeper-batter thriving on true, even-bounce decks."
+              "rationale": "Coming off 52 from 36 against Perth Scorchers and set to lead Melbourne Stars' batting attack without Sam Harper."
             },
             {
-              "player": "Marcus Stoinis",
+              "player": "Peter Siddle",
               "team": "Stars",
               "angle": "1+ Wicket",
-              "rationale": "Key seam bowling option giving Melbourne Stars a balanced 1 batter + 1 bowler pair."
+              "rationale": "Stand-in Stars skipper and team-leading wicket-taker with 5 scalps in three matches, including 2/13 against Perth."
             }
           ]
         },
         "confirmed": {
           "badgeText": "Post-Toss / Confirmed Teams",
-          "updated": "Pending Tue bat flip",
-          "diffNote": "Post-Toss Update: Once the bat flip lands ~45 min pre-match on Tuesday, update final XIs and verify the 4-leg player core (1 batter + 1 bowler per team).",
-          "script": "Pending Tuesday's bat flip at Ninja Stadium. Once confirmed XIs drop, verify batting slots for Hobart's top order and Melbourne Stars' bowling balance before confirming full-match runs, wickets, and boundary reads.",
+          "updated": "Pending Tue 6:30 pm AEDT bat flip",
+          "diffNote": "Post-Toss Update: Once the bat flip lands at 6:30 pm AEDT on Tuesday, verify final XIs and confirm the 4-leg player core (1 batter + 1 bowler per team).",
+          "script": "Pending Tuesday evening's 6:30 pm AEDT bat flip at Ninja Stadium. Once confirmed XIs drop, verify batting slots for Shai Hope and Finn Allen and confirm full bowling allocations for Nathan Ellis and Peter Siddle ahead of the 7:15 pm AEDT first ball.",
           "conditions": [
             {
               "label": "Bat Flip",
-              "value": "Pending Tue"
+              "value": "6:30 pm AEDT Tue"
             },
             {
               "label": "Weather",
@@ -86,33 +86,150 @@
             },
             {
               "label": "Teams",
-              "value": "Awaiting XIs"
+              "value": "Awaiting final XIs"
             }
           ],
           "reads": [
             {
-              "player": "Mitchell Owen",
+              "player": "Shai Hope",
               "team": "Hurricanes",
-              "angle": "15+ Runs",
-              "rationale": "Confirm opening batting position on Tuesday's team sheet."
+              "angle": "20+ Runs",
+              "rationale": "Confirm top-order batting slot on Tuesday's final team sheet."
             },
             {
               "player": "Nathan Ellis",
               "team": "Hurricanes",
               "angle": "1+ Wicket",
-              "rationale": "Retain as primary strike quick with full 4-over allocation."
+              "rationale": "Confirm playing status and primary bowling role on return from a side strain."
             },
             {
-              "player": "Sam Harper",
+              "player": "Finn Allen",
               "team": "Stars",
               "angle": "15+ Runs",
-              "rationale": "Confirm top-order batting spot ahead of first ball."
+              "rationale": "Confirm opening batting role on Tuesday's team sheet."
             },
             {
-              "player": "Marcus Stoinis",
+              "player": "Peter Siddle",
               "team": "Stars",
               "angle": "1+ Wicket",
-              "rationale": "Confirm full bowling role on Tuesday's team sheet."
+              "rationale": "Confirm full bowling allocation ahead of first ball."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "bbl-scorchers-thunder",
+      "sport": "BBL",
+      "leagueLabel": "BBL|16 · M17",
+      "teamA": "Perth Scorchers",
+      "teamB": "Sydney Thunder",
+      "shortA": "SCO",
+      "shortB": "THU",
+      "startIso": "2026-12-30T19:15:00+11:00",
+      "venue": "Optus Stadium, Perth",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "4-leg player core (1 batter + 1 bowler per team) at Optus Stadium.",
+      "stages": {
+        "early": {
+          "badgeText": "Early Preview",
+          "updated": "Updated Tue 29 Dec · 1:49 am AEDT",
+          "diffNote": null,
+          "script": "Match 17 brings Sydney Thunder to Optus Stadium in Perth on Wednesday afternoon local time (7:15 pm AEDT). Perth sit on two wins from three matches and are eager to bounce back from their Boxing Day defeat to Melbourne Stars, leaning on Mitchell Marsh's top-order output and Lance Morris's sharp seam form. Sydney Thunder arrive fresh off a 35-run victory over Melbourne Renegades, with captain David Warner scoring briskly at the top and Trent Boult heading a penetrative bowling unit.",
+          "conditions": [
+            {
+              "label": "Weather",
+              "value": "27–30°C · Sunny, breezy"
+            },
+            {
+              "label": "Pitch",
+              "value": "True bounce, pace friendly"
+            },
+            {
+              "label": "Venue",
+              "value": "Optus Stadium"
+            },
+            {
+              "label": "Format",
+              "value": "T20 (20 overs)"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Mitchell Marsh",
+              "team": "Scorchers",
+              "angle": "20+ Runs",
+              "rationale": "Scored 105 runs across three BBL|16 innings, including back-to-back forties (44 and 46) at Optus Stadium."
+            },
+            {
+              "player": "Lance Morris",
+              "team": "Scorchers",
+              "angle": "1+ Wicket",
+              "rationale": "Leading BBL|16 wicket-taker for Perth with 11 wickets in three matches, including 5/11 and 4/42 at Optus Stadium."
+            },
+            {
+              "player": "David Warner",
+              "team": "Thunder",
+              "angle": "15+ Runs",
+              "rationale": "Thunder skipper opening the batting and coming off 40 from 25 against Melbourne Renegades."
+            },
+            {
+              "player": "Trent Boult",
+              "team": "Thunder",
+              "angle": "1+ Wicket",
+              "rationale": "Joint-leading wicket-taker for Sydney Thunder in BBL|16 with 6 scalps, including 2/32 against Melbourne Renegades."
+            }
+          ]
+        },
+        "confirmed": {
+          "badgeText": "Post-Toss / Confirmed Teams",
+          "updated": "Pending Wed bat flip",
+          "diffNote": "Post-Toss Update: Once the bat flip lands ~45 min pre-match on Wednesday (6:30 pm AEDT / 3:30 pm AWST), update final XIs and verify the 4-leg player core (1 batter + 1 bowler per team).",
+          "script": "Pending Wednesday's bat flip at Optus Stadium. Once confirmed XIs drop, check designated batter selections and opening roles for Mitchell Marsh and David Warner alongside bowling roles for Lance Morris and Trent Boult.",
+          "conditions": [
+            {
+              "label": "Bat Flip",
+              "value": "Pending Wed"
+            },
+            {
+              "label": "Weather",
+              "value": "Check 45m prior"
+            },
+            {
+              "label": "Venue",
+              "value": "Optus Stadium"
+            },
+            {
+              "label": "Teams",
+              "value": "Awaiting final XIs"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Mitchell Marsh",
+              "team": "Scorchers",
+              "angle": "20+ Runs",
+              "rationale": "Confirm top-order or designated batter role on Wednesday's team sheet."
+            },
+            {
+              "player": "Lance Morris",
+              "team": "Scorchers",
+              "angle": "1+ Wicket",
+              "rationale": "Confirm inclusion and full bowling allocation at Optus Stadium."
+            },
+            {
+              "player": "David Warner",
+              "team": "Thunder",
+              "angle": "15+ Runs",
+              "rationale": "Confirm opening batting slot ahead of first ball."
+            },
+            {
+              "player": "Trent Boult",
+              "team": "Thunder",
+              "angle": "1+ Wicket",
+              "rationale": "Confirm new-ball and full bowling allocation on final team sheet."
             }
           ]
         }
