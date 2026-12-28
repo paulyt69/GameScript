@@ -1,0 +1,405 @@
+{
+  "slateDate": "Tue 29 Dec 2026",
+  "matches": [
+    {
+      "slug": "bbl-hurricanes-stars",
+      "sport": "BBL",
+      "leagueLabel": "BBL|16 · M16",
+      "teamA": "Hobart Hurricanes",
+      "teamB": "Melbourne Stars",
+      "shortA": "HUR",
+      "shortB": "STA",
+      "startIso": "2026-12-29T19:15:00+11:00",
+      "venue": "Ninja Stadium, Hobart",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "4-leg player core (1 batter + 1 bowler per team) at Ninja Stadium.",
+      "stages": {
+        "early": {
+          "badgeText": "Early Preview",
+          "updated": "Updated Mon 28 Dec · 5:00 pm AEDT",
+          "diffNote": null,
+          "script": "Match 16 heads to Ninja Stadium in Hobart, where crisp evening conditions and shorter square pockets reward clean hitters. Expect Hobart's aggressive top order and Melbourne Stars' middle-order power to push full-match boundary reads, paired with reliable full-match wicket threats from Nathan Ellis.",
+          "conditions": [
+            {
+              "label": "Weather",
+              "value": "18°C · Cool breeze"
+            },
+            {
+              "label": "Pitch",
+              "value": "Even bounce"
+            },
+            {
+              "label": "Venue",
+              "value": "Ninja Stadium"
+            },
+            {
+              "label": "Format",
+              "value": "T20 (20 overs)"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Mitchell Owen",
+              "team": "Hurricanes",
+              "angle": "15+ Runs",
+              "rationale": "Aggressive top-order role well suited to Ninja Stadium's square dimensions."
+            },
+            {
+              "player": "Nathan Ellis",
+              "team": "Hurricanes",
+              "angle": "1+ Wicket",
+              "rationale": "Leader of Hobart's bowling group with full 4-over quota and steady wicket volume."
+            },
+            {
+              "player": "Sam Harper",
+              "team": "Stars",
+              "angle": "15+ Runs",
+              "rationale": "Busy wicketkeeper-batter thriving on true, even-bounce decks."
+            },
+            {
+              "player": "Marcus Stoinis",
+              "team": "Stars",
+              "angle": "1+ Wicket",
+              "rationale": "Key seam bowling option giving Melbourne Stars a balanced 1 batter + 1 bowler pair."
+            }
+          ]
+        },
+        "confirmed": {
+          "badgeText": "Post-Toss / Confirmed Teams",
+          "updated": "Pending Tue bat flip",
+          "diffNote": "Post-Toss Update: Once the bat flip lands ~45 min pre-match on Tuesday, update final XIs and verify the 4-leg player core (1 batter + 1 bowler per team).",
+          "script": "Pending Tuesday's bat flip at Ninja Stadium. Once confirmed XIs drop, verify batting slots for Hobart's top order and Melbourne Stars' bowling balance before confirming full-match runs, wickets, and boundary reads.",
+          "conditions": [
+            {
+              "label": "Bat Flip",
+              "value": "Pending Tue"
+            },
+            {
+              "label": "Weather",
+              "value": "Check 45m prior"
+            },
+            {
+              "label": "Venue",
+              "value": "Ninja Stadium"
+            },
+            {
+              "label": "Teams",
+              "value": "Awaiting XIs"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Mitchell Owen",
+              "team": "Hurricanes",
+              "angle": "15+ Runs",
+              "rationale": "Confirm opening batting position on Tuesday's team sheet."
+            },
+            {
+              "player": "Nathan Ellis",
+              "team": "Hurricanes",
+              "angle": "1+ Wicket",
+              "rationale": "Retain as primary strike quick with full 4-over allocation."
+            },
+            {
+              "player": "Sam Harper",
+              "team": "Stars",
+              "angle": "15+ Runs",
+              "rationale": "Confirm top-order batting spot ahead of first ball."
+            },
+            {
+              "player": "Marcus Stoinis",
+              "team": "Stars",
+              "angle": "1+ Wicket",
+              "rationale": "Confirm full bowling role on Tuesday's team sheet."
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "results": [
+    {
+      "id": "live-bbl-1",
+      "startIso": "2026-12-28T19:15:00+11:00",
+      "league": "BBL",
+      "match": "Brisbane Heat vs Adelaide Strikers",
+      "venue": "The Gabba, Brisbane",
+      "hits": 3,
+      "legCount": 4,
+      "outcome": "1 Leg Short",
+      "note": "Tracked match result (3/4 legs hit).",
+      "legs": [
+        {
+          "text": "Nathan McAndrew (Ade) — 1+ Wicket",
+          "hit": true
+        },
+        {
+          "text": "Matt Short (Ade) — 20+ Runs",
+          "hit": false
+        },
+        {
+          "text": "Nathan McSweeney (Bri) — 15+ Runs",
+          "hit": true
+        },
+        {
+          "text": "Spencer Johnson (Bri) — 1+ Wicket",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "test-bbl-1",
+      "startIso": "2026-12-27T19:15:00+11:00",
+      "league": "BBL",
+      "match": "Sydney Thunder vs Melbourne Renegades",
+      "venue": "BBL|16",
+      "hits": 5,
+      "legCount": 5,
+      "outcome": "Hit",
+      "note": "Pre-launch testing log (5/5 legs hit).",
+      "legs": [
+        {
+          "text": "Tom Rogers (MRn) — 1+ Wicket",
+          "hit": true
+        },
+        {
+          "text": "Daniel Sams (STh) — 1+ Wicket",
+          "hit": true
+        },
+        {
+          "text": "Mustafizur Rahman (MRn) — 1+ Wicket",
+          "hit": true
+        },
+        {
+          "text": "Cameron Bancroft (STh) — 15+ Runs",
+          "hit": true
+        },
+        {
+          "text": "Jonny Bairstow (MRn) — 15+ Runs",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "test-bbl-2",
+      "startIso": "2026-12-26T21:15:00+11:00",
+      "league": "BBL",
+      "match": "Perth Scorchers vs Melbourne Stars",
+      "venue": "BBL|16",
+      "hits": 5,
+      "legCount": 5,
+      "outcome": "Hit",
+      "note": "Pre-launch testing log (5/5 legs hit).",
+      "legs": [
+        {
+          "text": "Jhye Richardson (Per) — 1+ Wicket",
+          "hit": true
+        },
+        {
+          "text": "Lance Morris (Per) — 1+ Wicket",
+          "hit": true
+        },
+        {
+          "text": "Mitch Marsh (Per) — 20+ Runs",
+          "hit": true
+        },
+        {
+          "text": "Cooper Connolly (Per) — 15+ Runs",
+          "hit": true
+        },
+        {
+          "text": "Finn Allen (MSt) — 15+ Runs",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "test-bbl-3",
+      "startIso": "2026-12-26T18:05:00+11:00",
+      "league": "BBL",
+      "match": "Sydney Sixers vs Brisbane Heat",
+      "venue": "BBL|16",
+      "hits": 4,
+      "legCount": 4,
+      "outcome": "Hit",
+      "note": "Pre-launch testing log (4/4 legs hit).",
+      "legs": [
+        {
+          "text": "Josh Philippe (SyS) — 20+ Runs",
+          "hit": true
+        },
+        {
+          "text": "Nathan McSweeney (Bri) — 15+ Runs",
+          "hit": true
+        },
+        {
+          "text": "Spencer Johnson (Bri) — 1+ Wicket",
+          "hit": true
+        },
+        {
+          "text": "Ben Dwarshuis (SyS) — 1+ Wicket",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "test-bbl-4",
+      "startIso": "2026-12-21T19:15:00+11:00",
+      "league": "BBL",
+      "match": "Melbourne Stars vs Brisbane Heat",
+      "venue": "BBL|16",
+      "hits": 5,
+      "legCount": 6,
+      "outcome": "1 Leg Short",
+      "note": "Pre-launch testing log (5/6 legs hit).",
+      "legs": [
+        {
+          "text": "Craig Overton (MSt) — 1+ Wicket",
+          "hit": true
+        },
+        {
+          "text": "Spencer Johnson (Bri) — 1+ Wicket",
+          "hit": true
+        },
+        {
+          "text": "Nathan McSweeney (Bri) — 15+ Runs",
+          "hit": true
+        },
+        {
+          "text": "Mac Wright (MSt) — 15+ Runs",
+          "hit": true
+        },
+        {
+          "text": "Sam Harper (MSt) — 1+ Four",
+          "hit": true
+        },
+        {
+          "text": "Usman Khawaja (Bri) — 1+ Four",
+          "hit": false
+        }
+      ]
+    },
+    {
+      "id": "test-bbl-5",
+      "startIso": "2026-12-19T19:15:00+11:00",
+      "league": "BBL",
+      "match": "Sydney Thunder vs Sydney Sixers",
+      "venue": "BBL|16",
+      "hits": 3,
+      "legCount": 4,
+      "outcome": "1 Leg Short",
+      "note": "Pre-launch testing log (3/4 legs hit).",
+      "legs": [
+        {
+          "text": "David Warner (STh) — 20+ Runs",
+          "hit": true
+        },
+        {
+          "text": "Josh Philippe (SyS) — 20+ Runs",
+          "hit": true
+        },
+        {
+          "text": "Daniel Sams (STh) — 1+ Wicket",
+          "hit": false
+        },
+        {
+          "text": "Ben Dwarshuis (SyS) — 1+ Wicket",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "test-bbl-6",
+      "startIso": "2026-12-18T19:15:00+11:00",
+      "league": "BBL",
+      "match": "Melbourne Stars vs Adelaide Strikers",
+      "venue": "BBL|16",
+      "hits": 4,
+      "legCount": 4,
+      "outcome": "Hit",
+      "note": "Pre-launch testing log (4/4 legs hit).",
+      "legs": [
+        {
+          "text": "Matt Short (Ade) — 20+ Runs",
+          "hit": true
+        },
+        {
+          "text": "Sam Harper (MSt) — 20+ Runs",
+          "hit": true
+        },
+        {
+          "text": "Haris Rauf (Ade) — 1+ Wicket",
+          "hit": true
+        },
+        {
+          "text": "Jamie Overton (MSt) — 1+ Wicket",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "test-bbl-7",
+      "startIso": "2026-12-16T19:15:00+11:00",
+      "league": "BBL",
+      "match": "Sydney Thunder vs Adelaide Strikers",
+      "venue": "BBL|16",
+      "hits": 5,
+      "legCount": 5,
+      "outcome": "Hit",
+      "note": "Pre-launch testing log (5/5 legs hit).",
+      "legs": [
+        {
+          "text": "Cameron Bancroft (STh) — 15+ Runs",
+          "hit": true
+        },
+        {
+          "text": "Daniel Sams (STh) — 1+ Wicket",
+          "hit": true
+        },
+        {
+          "text": "Haris Rauf (Ade) — 1+ Wicket",
+          "hit": true
+        },
+        {
+          "text": "David Warner (STh) — 20+ Runs",
+          "hit": true
+        },
+        {
+          "text": "Liam Scott (Ade) — 15+ Runs",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "test-wbbl-1",
+      "startIso": "2026-12-01T19:10:00+11:00",
+      "league": "WBBL",
+      "match": "Melbourne Renegades (W) vs Brisbane Heat (W)",
+      "venue": "WBBL",
+      "hits": 4,
+      "legCount": 4,
+      "outcome": "Hit",
+      "note": "Pre-launch testing log (4/4 legs hit).",
+      "legs": [
+        {
+          "text": "Sarah Glenn (Bri) — 1+ Wicket",
+          "hit": true
+        },
+        {
+          "text": "Georgia Wareham (MRn) — 1+ Wicket",
+          "hit": true
+        },
+        {
+          "text": "Georgia Redmayne (Bri) — 20+ Runs",
+          "hit": true
+        },
+        {
+          "text": "Hayley Matthews (MRn) — 20+ Runs",
+          "hit": true
+        }
+      ]
+    }
+  ]
+}
