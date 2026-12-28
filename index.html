@@ -961,13 +961,24 @@
 
     .stage-diff-box {
       margin-top: 10px;
-      font-size: 0.77rem;
-      color: var(--emerald-bright);
-      background: rgba(16, 185, 129, 0.08);
+      font-size: 0.82rem;
+      color: #d1fae5;
+      background: rgba(16, 185, 129, 0.11);
+      border: 1px solid var(--emerald-border);
       border-left: 3px solid var(--emerald-bright);
-      border-radius: 0 8px 8px 0;
-      padding: 8px 11px;
-      line-height: 1.4;
+      border-radius: 0 10px 10px 0;
+      padding: 9px 12px;
+      line-height: 1.42;
+    }
+
+    .stage-diff-label {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--emerald-bright);
+      margin-bottom: 2px;
     }
 
     /* Detail Panels */
@@ -2042,7 +2053,7 @@
                 <span>${escapeHtml(stage.updated)}</span>
                 ${renderTzToggle()}
               </div>
-              ${stage.diffNote ? `<div class="stage-diff-box">${escapeHtml(stage.diffNote)}</div>` : ""}
+              ${stage.diffNote ? `<div class="stage-diff-box"><span class="stage-diff-label">What changed</span>${escapeHtml(stage.diffNote.replace(/^(Post-Toss Update|What changed)\s*:\s*/i, ""))}</div>` : ""}
             </section>
 
             <section class="panel" aria-label="The Script">
