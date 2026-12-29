@@ -11,6 +11,7 @@ Features:
 
 from __future__ import annotations
 
+import copy
 import datetime as dt
 import json
 import os
@@ -83,9 +84,34 @@ def summarize_existing_results(results: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def summarize_existing_matches(matches: list[dict]) -> str:
+def is_match_confirmed(m: dict) -> bool:
+    """Return True only when a match has genuinely transitioned to confirmed (locked)."""
+    if not isinstance(m, dict):
+        return False
+    ds = str(m.get("defaultStage", "")).strip().lower()
+    sg = str(m.get("statusGroup", "")).strip().lower()
+    if ds != "confirmed" and sg != "confirmed":
+        return False
+    confirmed = (m.get("stages") or {}).get("confirmed")
+    return isinstance(confirmed, dict) and bool(confirmed.get("reads"))
+
+
+def split_existing_matches(matches: list[dict], results: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Partition active matches into (locked_matches, editable_matches)."""
+    finished_ids = {r.get("id") for r in results if r.get("id")}
+    locked: list[dict] = []
+    editable: list[dict] = []
+    for m in matches:
+        if m.get("slug") in finished_ids or is_match_confirmed(m):
+            locked.append(m)
+        else:
+            editable.append(m)
+    return locked, editable
+
+
+def summarize_match_list(matches: list[dict], empty_msg: str) -> str:
     if not matches:
-        return "(none currently active)"
+        return empty_msg
     lines = []
     for m in matches:
         reads_summary = ", ".join(
@@ -102,7 +128,11 @@ def summarize_existing_matches(matches: list[dict]) -> str:
 def build_prompt(now_syd: dt.datetime, existing: dict) -> str:
     slate_str = now_syd.strftime("%a %d %b %Y").replace(" 0", " ")
     time_str = now_syd.strftime("%Y-%m-%d %H:%M %Z (%z)")
-    existing_matches_summary = summarize_existing_matches(existing.get("matches", []))
+    locked_matches, editable_matches = split_existing_matches(
+        existing.get("matches", []), existing.get("results", [])
+    )
+    locked_matches_summary = summarize_match_list(locked_matches, "(none locked)")
+    editable_matches_summary = summarize_match_list(editable_matches, "(none currently awaiting confirmation)")
     existing_results_summary = summarize_existing_results(existing.get("results", []))
 
     return f"""You are the automated data updater for GameScript (gamescript.com.au), an independent Australian sports previews & player-stat reads website.
@@ -113,6 +143,7 @@ Target slateDate string: "{slate_str}"
 Task (use Google Search grounding to check real, live, up-to-date information):
 1. Check real upcoming fixtures for the next 24 to 48 hours across: BBL, WBBL, NRL, NRLW, AFL, A-League, NFL, NBA.
    - Keep UP TO 2 featured matches per active sport (e.g., BBL, NBA, NFL, A-League) to keep output concise, fast, and punchy.
+   - DO NOT re-generate or include any LOCKED/confirmed match listed below inside "matches" (saves tokens; Python preserves locked cards automatically until they move to "newResults").
    - Keep inactive/off-season sports empty — NEVER invent fake or placeholder matches.
 2. For each upcoming match, check if the toss / bat flip or final confirmed team sheet / starting XI / lineups have been announced.
    - If NOT yet confirmed or delayed, keep "defaultStage": "early" and "statusGroup": "early" with an honest updated timestamp. Do NOT fabricate confirmed XIs.
@@ -148,8 +179,11 @@ Sport-by-Sport Analysis Playbooks (public-safe wording only; apply strictly when
 - Each stage keys: "badgeText", "updated", "diffNote" (string or null), "script", "conditions" (list of 2-4 {{"label", "value"}}), "reads" (list of {{"player", "team", "angle", "rationale"}}).
 - newResults item keys: "id", "startIso", "league", "match", "venue", "hits", "legCount", "outcome" ("Hit" or "1 Leg Short" etc.), "note", "legs" (list of {{"text", "hit": true/false}}).
 
-Currently active matches (check if any have finished or had confirmed teams):
-{existing_matches_summary}
+LOCKED / confirmed matches (DO NOT output, re-generate, or modify these in "matches" — Python preserves them verbatim; ONLY add an entry to "newResults" using the exact same slug as "id" if a locked match has finished with verified final stats):
+{locked_matches_summary}
+
+Unconfirmed / editable matches (check if toss/inactives are now confirmed or if any have finished):
+{editable_matches_summary}
 
 Already logged results (DO NOT re-return or duplicate these):
 {existing_results_summary}
@@ -265,6 +299,55 @@ def merge_results(existing_results: list[dict], new_results: list[dict]) -> list
     merged = list(by_id.values())
     merged.sort(key=lambda r: parse_iso_timestamp(str(r["startIso"])), reverse=True)
     return merged
+
+
+def merge_matches(
+    existing_matches: list[dict],
+    incoming_matches: list[dict],
+    merged_results: list[dict],
+) -> list[dict]:
+    """Merge incoming matches while strictly freezing any already-confirmed card.
+
+    Rules:
+    - Any match whose slug is in merged_results is considered finished and removed from active matches.
+    - Any existing match where is_match_confirmed() is True is preserved verbatim (never overwritten).
+    - Unconfirmed existing matches can transition to confirmed once (when toss/inactives land).
+    - New upcoming matches are appended cleanly.
+    - Output is sorted chronologically by startIso ascending (None/TBC last).
+    """
+    finished_ids = {r.get("id") for r in merged_results if r.get("id")}
+    locked_by_slug: dict[str, dict] = {}
+    for m in existing_matches:
+        slug = m.get("slug")
+        if slug and is_match_confirmed(m) and slug not in finished_ids:
+            locked_by_slug[slug] = copy.deepcopy(m)
+
+    merged_by_slug: dict[str, dict] = dict(locked_by_slug)
+    for inc in incoming_matches:
+        if not isinstance(inc, dict):
+            continue
+        normalize_match(inc)
+        slug = inc.get("slug")
+        if not slug:
+            continue
+        if slug in finished_ids:
+            print(f"Skipping finished match '{slug}' from active feed (already in results).", flush=True)
+            continue
+        if slug in locked_by_slug:
+            print(f"Preserving locked confirmed card '{slug}' verbatim (ignoring overwrite).", flush=True)
+            continue
+        merged_by_slug[slug] = inc
+
+    def _sort_key(m: dict) -> tuple[int, float, str]:
+        iso = m.get("startIso")
+        if not iso:
+            return (1, float("inf"), str(m.get("teamA") or ""))
+        try:
+            return (0, parse_iso_timestamp(str(iso)).timestamp(), str(m.get("teamA") or ""))
+        except Exception:
+            return (1, float("inf"), str(m.get("teamA") or ""))
+
+    return sorted(merged_by_slug.values(), key=_sort_key)
 
 
 def check_compliance(obj: dict) -> None:
@@ -460,9 +543,14 @@ def main() -> int:
             validate_result_item(nr, f"newResults[{i}]")
 
         merged_results = merge_results(existing.get("results", []), new_results_raw)
+        merged_matches = merge_matches(
+            existing.get("matches", []),
+            model_delta["matches"],
+            merged_results,
+        )
         candidate = {
             "slateDate": model_delta["slateDate"],
-            "matches": model_delta["matches"],
+            "matches": merged_matches,
             "results": merged_results,
         }
         validate_payload(candidate, existing.get("results", []))
