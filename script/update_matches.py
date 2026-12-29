@@ -134,7 +134,11 @@ Strict GameScript Rules:
 - Keep every "script" concise (1-2 punchy sentences) and every "rationale" short (1 brief sentence).
 - ZERO mentions of gambling, betting, wagering, bookmakers, odds, stakes, payouts, bonus bets, promo labels, operators, or meta-omission phrases.
 - ZERO dollar signs ($) or "guaranteed" phrasing.
-- BBL & WBBL: ALWAYS a 4-leg player core (1 batter + 1 bowler per team). Full-match stats only (e.g., "15+ Runs", "20+ Runs", "1+ Wicket"). ZERO match totals, ZERO phase-specific props (no Powerplay, no Power Surge, no overs ranges).
+Sport-by-Sport Analysis Playbooks (public-safe wording only; apply strictly when building reads & scripts):
+- BBL & WBBL: ALWAYS a 4-leg player core (1 batter + 1 bowler per team). Full-match stats only (e.g., "15+ Runs", "20+ Runs", "1+ Wicket"). NO match totals, NO phase-specific props (Powerplay/Power Surge/overs ranges). Evaluate boundary dimensions (<60m square = boundary risk), pitch/new-ball swing (fade openers vs swing/green deck; target openers on flat decks; watch #3 squeeze), venue-specific player splits ("course & distance"), dew/humidity for 2nd innings, frontline death-over bowlers (overs 16-20) over economical middle-overs finger-spinners, never lower-order batters (#5-7), and no H2H double-dipping.
+- NFL: 2-4 positively correlated legs riding ONE clear game script (avoid contradictory RB smash + inflated same-team passing unless chasing). Check Friday status report and official 90-min inactives. Check dome vs outdoor wind (15-20+ mph compresses passing/kicking and boosts rushing/short routes). Prioritize target share, route participation, snap %, red-zone touches, opponent defensive splits (rush yds/gm vs pass yds/gm allowed — don't force RB rushing volume into a top run defense), and major O-line injuries (shift to quick checkdowns/RB receptions).
+- NBA: 2-4 correlated legs built around 1-2 high-usage players and ONE clear game script (avoid stacking competing volume on 3+ stars on the same team). Check early injury/back-to-back rest status and confirmed starters / late scratches (~30 min pre-tip). Factor on/off usage boosts, pace + opponent defensive profile (rim protection, perimeter 3PT allowed, rebounding), and blowout risk (10+ pt spreads = avoid late-game full-match overs for stars who may sit the 4th quarter; watch back-to-back / 3-in-4 travel fatigue).
+- A-League: 3-5 positively correlated legs built around ONE clear script (shootout vs dominant control). Check confirmed starting XIs (~60 min pre-kickoff), missing CBs/GKs/#6s, set-piece/penalty takers, ACL/travel fatigue (Perth/NZ flights), 30°C+ heat (slower 1H, open 2H), rain/wind, last 5 home/away xG/xGA (not misleading scorelines), 2nd-half goal skew, referee/derby friction, and per-90 Shots/SoT & Fouls (last 5-10 starts only, avoiding players subbed at ~60').
 - NRL: Anytime Try Scorer, H2H / Pick Your Own Line, Pick Your Own Over Total, plus optional "projectedScorelines" array (Top 5). ZERO Try Assists, Run Metres, or Tackles.
 - NRLW: 70-minute format, no 6-again rule. Anytime Try Scorer + H2H / Line only. ZERO match totals and ZERO projectedScorelines.
 - "sport" and "league" MUST use exact case: "BBL", "WBBL", "NRL", "NRLW", "AFL", "A-League", "NFL", "NBA".
@@ -159,7 +163,7 @@ def call_gemini_rest(
     use_search: bool = True,
     temperature: float = 0.15,
     json_mode: bool = False,
-    timeout: int = 90,
+    timeout: int = 180,
 ) -> str:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent?key={api_key}"
     gen_config: dict = {
