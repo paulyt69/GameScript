@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import copy
 import datetime as dt
+import html as html_lib
 import json
 import os
 import re
@@ -536,6 +537,543 @@ def validate_payload(data: dict, existing_results: list[dict]) -> None:
 
 
 
+
+SITE_URL = "https://gamescript.com.au"
+BUY_COFFEE_URL = "https://buymeacoffee.com/AustraliaVotes"
+PAYPAL_URL = "https://paypal.me/paulyt86"
+CONTACT_EMAIL = "hello@gamescript.com.au"
+
+STATIC_CSS = """
+:root {
+  --bg: #090d16;
+  --bg-elevated: #0f1626;
+  --card: #121b2e;
+  --card-hover: #17223a;
+  --border: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.24);
+  --text: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --muted: #8b9bb4;
+  --emerald: #10b981;
+  --emerald-bright: #34d399;
+  --emerald-soft: rgba(16, 185, 129, 0.12);
+  --emerald-border: rgba(16, 185, 129, 0.34);
+  --amber: #f59e0b;
+  --amber-soft: rgba(245, 158, 11, 0.12);
+  --amber-border: rgba(245, 158, 11, 0.32);
+  --radius: 16px;
+  --radius-sm: 12px;
+  --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg); color: var(--text); font-family: var(--font); scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+body {
+  background: radial-gradient(ellipse 80% 420px at 50% -120px, rgba(16, 185, 129, 0.14), transparent 70%), var(--bg);
+  min-height: 100vh; line-height: 1.5; color: var(--text);
+}
+a { color: inherit; text-decoration: none; }
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(9, 13, 22, 0.88); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 820px; margin: 0 auto; padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; }
+.brand-mark {
+  width: 28px; height: 28px; border-radius: 9px;
+  background: linear-gradient(135deg, #10b981, #14b8a6);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.brand-text span { color: var(--emerald-bright); }
+.nav-right { display: flex; align-items: center; gap: 7px; }
+.nav-pill {
+  font-size: 0.74rem; font-weight: 700; color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+  padding: 5px 10px; border-radius: 999px; transition: border-color .15s, background .15s;
+}
+.nav-pill:hover { border-color: var(--emerald-border); background: var(--emerald-soft); color: var(--text); }
+.age-pill {
+  font-size: 0.7rem; font-weight: 800; color: var(--muted);
+  border: 1px solid var(--border); border-radius: 999px; padding: 4px 8px;
+}
+.main { max-width: 820px; margin: 0 auto; padding: 18px 16px 40px; }
+.back-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; font-size: 0.8rem; color: var(--muted); }
+.back-row a:hover { color: var(--emerald-bright); }
+.hero {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px; margin-bottom: 14px;
+}
+.hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.league-pill {
+  font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--emerald-bright); background: var(--emerald-soft); border: 1px solid var(--emerald-border);
+  padding: 3px 9px; border-radius: 999px;
+}
+.badge-hit { font-size: 0.72rem; font-weight: 800; color: #062118; background: var(--emerald-bright); padding: 3px 10px; border-radius: 999px; }
+.badge-miss { font-size: 0.72rem; font-weight: 800; color: #fde68a; background: var(--amber-soft); border: 1px solid var(--amber-border); padding: 3px 10px; border-radius: 999px; }
+.badge-stage { font-size: 0.72rem; font-weight: 700; color: var(--text-secondary); background: rgba(148,163,184,0.12); padding: 3px 10px; border-radius: 999px; }
+h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 8px; }
+.meta { font-size: 0.8rem; color: var(--muted); }
+.panel {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px 18px; margin-bottom: 14px;
+}
+.panel h2 { font-size: 0.96rem; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.panel-badge { font-size: 0.7rem; font-weight: 700; color: var(--emerald-bright); background: var(--emerald-soft); border: 1px solid var(--emerald-border); padding: 2px 8px; border-radius: 999px; }
+.script-text { font-size: 0.92rem; color: var(--text-secondary); line-height: 1.55; margin-bottom: 12px; }
+.diff-box {
+  background: rgba(16, 185, 129, 0.08); border: 1px solid var(--emerald-border); border-left: 3px solid var(--emerald);
+  border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.84rem; color: #d1fae5;
+}
+.diff-label { display: block; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--emerald-bright); margin-bottom: 3px; }
+.cond-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.cond-chip { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+.cond-label { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+.cond-value { font-size: 0.8rem; color: var(--text); font-weight: 600; margin-top: 2px; }
+.read-row {
+  display: flex; align-items: flex-start; gap: 11px; padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+.read-row:last-child { border-bottom: none; padding-bottom: 0; }
+.read-idx {
+  width: 24px; height: 24px; flex-shrink: 0; border-radius: 8px;
+  background: var(--emerald-soft); border: 1px solid var(--emerald-border);
+  color: var(--emerald-bright); font-size: 0.74rem; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center; margin-top: 2px;
+}
+.read-idx.miss { background: var(--amber-soft); border-color: var(--amber-border); color: #fbbf24; }
+.read-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.read-player { font-weight: 700; font-size: 0.92rem; }
+.read-team { font-size: 0.76rem; color: var(--muted); margin-left: 6px; }
+.read-angle { font-size: 0.72rem; font-weight: 800; color: var(--emerald-bright); background: var(--emerald-soft); border: 1px solid var(--emerald-border); padding: 2px 8px; border-radius: 999px; }
+.read-rat { font-size: 0.82rem; color: var(--text-secondary); margin-top: 3px; }
+.related-list { display: flex; flex-direction: column; gap: 8px; }
+.related-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border-radius: 10px; background: var(--bg-elevated); border: 1px solid var(--border);
+  font-size: 0.84rem; transition: border-color .15s, background .15s;
+}
+.related-link:hover { border-color: var(--emerald-border); background: var(--card-hover); }
+.archive-filters { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
+.archive-filters::-webkit-scrollbar { display: none; }
+.filter-btn {
+  flex-shrink: 0; font-size: 0.76rem; font-weight: 700; color: var(--muted);
+  background: var(--card); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; cursor: pointer;
+}
+.filter-btn.active { color: #062118; background: var(--emerald-bright); border-color: var(--emerald-bright); }
+.summary-pill {
+  display: inline-block; font-size: 0.74rem; font-weight: 700; color: var(--emerald-bright);
+  background: var(--emerald-soft); border: 1px solid var(--emerald-border);
+  padding: 5px 12px; border-radius: 14px; margin-top: 8px;
+  white-space: normal; max-width: 100%; line-height: 1.35; text-align: center;
+}
+.archive-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 13px 15px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  margin-bottom: 9px; transition: border-color .15s, background .15s;
+}
+.archive-row:hover { border-color: var(--emerald-border); background: var(--card-hover); }
+.archive-title { font-weight: 700; font-size: 0.92rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.archive-meta { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+.site-footer { border-top: 1px solid var(--border); background: rgba(9,13,22,0.72); padding: 24px 16px 34px; margin-top: 24px; }
+.footer-inner { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.footer-support-copy { font-size: 0.8rem; color: var(--muted); text-align: center; margin-bottom: 8px; }
+.footer-tip-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.footer-tip-btn {
+  display: inline-flex; align-items: center; gap: 7px; font-size: 0.8rem; font-weight: 700;
+  padding: 9px 16px; border-radius: 10px; border: 1px solid var(--border-strong); background: rgba(255,255,255,0.05);
+}
+.footer-tip-coffee { border-color: rgba(245,158,11,0.4); color: #fde68a; background: rgba(245,158,11,0.1); }
+.footer-tip-paypal { border-color: rgba(56,189,248,0.4); color: #bae6fd; background: rgba(56,189,248,0.1); }
+.footer-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.82rem; color: var(--muted); }
+.footer-brand strong { color: var(--text-secondary); }
+.compliance-box {
+  background: rgba(17,24,39,0.72); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px 14px; font-size: 0.76rem; color: var(--muted);
+}
+.compliance-box strong { display: block; color: var(--text-secondary); margin-bottom: 3px; }
+"""
+
+
+def sanitize_slug(raw: object) -> str:
+    s = base_match_id(raw)
+    s = re.sub(r"[^a-z0-9-]+", "-", s).strip("-")
+    return s or "match"
+
+
+def esc(val: object) -> str:
+    return html_lib.escape(str(val if val is not None else ""), quote=True)
+
+
+def extract_teams(match_label: str) -> list[str]:
+    parts = re.split(r"\s+(?:vs\.?|v\.?|@)\s+", str(match_label or ""), flags=re.I)
+    return [p.strip().lower() for p in parts if len(p.strip()) >= 3]
+
+
+def format_syd_date(iso_str: object) -> str:
+    if not iso_str:
+        return "TBC"
+    try:
+        d = parse_iso_timestamp(str(iso_str)).astimezone(SYDNEY_TZ)
+        return d.strftime("%a %d %b %Y, %I:%M %p %Z").replace(" 0", " ").replace("AM", "am").replace("PM", "pm")
+    except Exception:
+        return str(iso_str)
+
+
+def iso_date_only(iso_str: object, fallback: str) -> str:
+    if not iso_str:
+        return fallback
+    try:
+        return parse_iso_timestamp(str(iso_str)).astimezone(SYDNEY_TZ).strftime("%Y-%m-%d")
+    except Exception:
+        return fallback
+
+
+def render_static_shell(title: str, description: str, canonical_url: str, body_html: str, extra_script: str = "") -> str:
+    return f"""<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>{esc(title)}</title>
+  <meta name="description" content="{esc(description)}" />
+  <link rel="canonical" href="{esc(canonical_url)}" />
+  <meta property="og:title" content="{esc(title)}" />
+  <meta property="og:description" content="{esc(description)}" />
+  <meta property="og:url" content="{esc(canonical_url)}" />
+  <meta property="og:type" content="article" />
+  <meta name="theme-color" content="#090d16" />
+  <style>{STATIC_CSS}</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="{SITE_URL}/" class="brand" aria-label="GameScript home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#062118" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 17 10 11 14 15 20 7"></polyline>
+            <circle cx="20" cy="7" r="1.6" fill="#062118"></circle>
+          </svg>
+        </span>
+        <span class="brand-text">Game<span>Script</span></span>
+      </a>
+      <nav class="nav-right" aria-label="Site navigation">
+        <a href="{SITE_URL}/archive/" class="nav-pill">Archive</a>
+        <span class="age-pill">18+</span>
+        <a href="#support" class="nav-pill">Support</a>
+      </nav>
+    </div>
+  </header>
+  <main class="main">
+{body_html}
+  </main>
+  <footer class="site-footer" id="support">
+    <div class="footer-inner">
+      <div>
+        <p class="footer-support-copy">If you found this useful, feel free to support the project:</p>
+        <div class="footer-tip-buttons">
+          <a href="{BUY_COFFEE_URL}" target="_blank" rel="noopener noreferrer" class="footer-tip-btn footer-tip-coffee">Buy Us a Coffee</a>
+          <a href="{PAYPAL_URL}" target="_blank" rel="noopener noreferrer" class="footer-tip-btn footer-tip-paypal">Tip via PayPal</a>
+        </div>
+      </div>
+      <div class="footer-top">
+        <span class="footer-brand"><strong>GameScript</strong> &middot; gamescript.com.au</span>
+        <a href="mailto:{CONTACT_EMAIL}" class="nav-pill">Contact</a>
+      </div>
+      <div class="compliance-box">
+        <strong>18+ &middot; GameScript &mdash; Sports Analysis Only</strong>
+        Independent sports previews, match context, and player-stat reads for informational and entertainment purposes only. No subscriptions or paywalls.
+      </div>
+    </div>
+  </footer>
+{extra_script}
+</body>
+</html>
+"""
+
+
+def render_related_html(teams: list[str], current_slug: str, all_results: list[dict]) -> str:
+    if not teams:
+        return ""
+    related = []
+    for r in all_results:
+        r_slug = sanitize_slug(r.get("id"))
+        if r_slug == current_slug:
+            continue
+        r_match_low = str(r.get("match") or "").lower()
+        if any(t in r_match_low for t in teams):
+            related.append(r)
+        if len(related) >= 6:
+            break
+    if not related:
+        return ""
+    items = []
+    for r in related:
+        r_slug = sanitize_slug(r.get("id"))
+        badge_cls = "badge-hit" if r.get("outcome") == "Hit" else "badge-miss"
+        items.append(
+            f'<a class="related-link" href="{SITE_URL}/matches/{esc(r_slug)}/">'
+            f'<span><span class="league-pill" style="margin-right:7px">{esc(r.get("league"))}</span>'
+            f'<strong>{esc(r.get("match"))}</strong> '
+            f'<span class="meta">&middot; {esc(format_syd_date(r.get("startIso")))}</span></span>'
+            f'<span class="{badge_cls}">{esc(r.get("outcome"))} ({int(r.get("hits", 0))}/{int(r.get("legCount", 0))})</span>'
+            f'</a>'
+        )
+    return f"""    <section class="panel" aria-label="Related past reads">
+      <h2>Related Past Reads <span class="panel-badge">{len(related)}</span></h2>
+      <div class="related-list">{"".join(items)}</div>
+    </section>"""
+
+
+def render_stage_panel(stage: dict, title: str, badge: str) -> str:
+    diff_note = stage.get("diffNote")
+    diff_html = ""
+    if diff_note:
+        cleaned = re.sub(r"^(Post-Toss Update|What changed)\s*:\s*", "", str(diff_note), flags=re.I)
+        diff_html = f'<div class="diff-box"><span class="diff-label">What changed</span>{esc(cleaned)}</div>'
+    conds_html = "".join(
+        f'<div class="cond-chip"><div class="cond-label">{esc(c.get("label"))}</div>'
+        f'<div class="cond-value">{esc(c.get("value"))}</div></div>'
+        for c in (stage.get("conditions") or [])
+    )
+    reads_html = "".join(
+        f'<div class="read-row">'
+        f'<span class="read-idx">{i + 1}</span>'
+        f'<div style="flex:1">'
+        f'<div class="read-head"><div><span class="read-player">{esc(rd.get("player"))}</span>'
+        f'<span class="read-team">{esc(rd.get("team"))}</span></div>'
+        f'<span class="read-angle">{esc(rd.get("angle"))}</span></div>'
+        f'<div class="read-rat">{esc(rd.get("rationale"))}</div>'
+        f'</div></div>'
+        for i, rd in enumerate(stage.get("reads") or [])
+    )
+    return f"""    <section class="panel">
+      <h2>{esc(title)} <span class="panel-badge">{esc(badge)}</span></h2>
+      <p class="meta" style="margin-bottom:10px">{esc(stage.get("updated"))}</p>
+      {diff_html}
+      <p class="script-text">{esc(stage.get("script"))}</p>
+      <div class="cond-grid" style="margin-bottom:12px">{conds_html}</div>
+      <div>{reads_html}</div>
+    </section>"""
+
+
+def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, int]:
+    """Generate matches/<slug>/index.html, archive/index.html, sitemap.xml, and robots.txt."""
+    matches = data.get("matches") or []
+    results = data.get("results") or []
+    today_str = dt.datetime.now(SYDNEY_TZ).strftime("%Y-%m-%d")
+
+    matches_dir = out_dir / "matches"
+    archive_dir = out_dir / "archive"
+    matches_dir.mkdir(parents=True, exist_ok=True)
+    archive_dir.mkdir(parents=True, exist_ok=True)
+
+    sitemap_entries: list[tuple[str, str]] = [
+        (f"{SITE_URL}/", today_str),
+        (f"{SITE_URL}/archive/", today_str),
+    ]
+    seen_slugs: set[str] = set()
+    match_pages_written = 0
+
+    # 1. Active matches
+    for m in matches:
+        slug = sanitize_slug(m.get("slug"))
+        if slug in seen_slugs:
+            continue
+        seen_slugs.add(slug)
+        matchup = f"{m.get('teamA', '')} vs {m.get('teamB', '')}".strip()
+        sport = str(m.get("sport") or "")
+        canonical = f"{SITE_URL}/matches/{slug}/"
+        title = f"{matchup} Preview & Stats | GameScript"
+        desc = f"{m.get('leagueLabel') or sport} preview and player-stat reads for {matchup} at {m.get('venue') or ''}. {m.get('anglePreview') or ''}".strip()[:158]
+
+        stages = m.get("stages") or {}
+        stage_blocks = []
+        conf_stage = stages.get("confirmed")
+        if isinstance(conf_stage, dict) and conf_stage.get("reads"):
+            stage_blocks.append(render_stage_panel(conf_stage, "Post-Toss / Confirmed Read", conf_stage.get("badgeText") or "Confirmed"))
+        early_stage = stages.get("early")
+        if isinstance(early_stage, dict) and early_stage.get("reads"):
+            reads_lbl = "Standalone Reads" if sport in ("Cricket-INTL", "Test", "ODI", "T20I") else (early_stage.get("badgeText") or "Early Preview")
+            stage_blocks.append(render_stage_panel(early_stage, "Early Preview", reads_lbl))
+
+        related_html = render_related_html(
+            [str(m.get("teamA") or "").lower(), str(m.get("teamB") or "").lower()],
+            slug,
+            results,
+        )
+        body = f"""    <div class="back-row">
+      <a href="{SITE_URL}/">&larr; Live Slate</a>
+      <span>&middot;</span>
+      <a href="{SITE_URL}/archive/">Full Archive</a>
+    </div>
+    <section class="hero">
+      <div class="hero-top">
+        <span class="league-pill">{esc(m.get("leagueLabel") or sport)}</span>
+        <span class="badge-stage">{esc("Confirmed" if m.get("defaultStage") == "confirmed" else "Early Preview")}</span>
+      </div>
+      <h1>{esc(matchup)}</h1>
+      <p class="meta">{esc(format_syd_date(m.get("startIso")))} &middot; {esc(m.get("venue"))}</p>
+    </section>
+{"".join(stage_blocks)}
+{related_html}"""
+
+        page_dir = matches_dir / slug
+        page_dir.mkdir(parents=True, exist_ok=True)
+        (page_dir / "index.html").write_text(render_static_shell(title, desc, canonical, body), encoding="utf-8")
+        sitemap_entries.append((canonical, iso_date_only(m.get("startIso"), today_str)))
+        match_pages_written += 1
+
+    # 2. Historical results
+    for r in results:
+        slug = sanitize_slug(r.get("id"))
+        if slug in seen_slugs:
+            continue
+        seen_slugs.add(slug)
+        matchup = str(r.get("match") or slug)
+        league = str(r.get("league") or "")
+        canonical = f"{SITE_URL}/matches/{slug}/"
+        hits = int(r.get("hits", 0))
+        leg_count = int(r.get("legCount", 0))
+        outcome = str(r.get("outcome") or "")
+        title = f"{matchup} Result ({hits}/{leg_count}) | GameScript"
+        desc = f"Verified {league} result for {matchup}: {outcome} ({hits}/{leg_count} legs). {r.get('note') or ''}".strip()[:158]
+
+        badge_cls = "badge-hit" if outcome == "Hit" else "badge-miss"
+        legs_html = "".join(
+            f'<div class="read-row">'
+            f'<span class="read-idx {"" if leg.get("hit") else "miss"}">{"&#10003;" if leg.get("hit") else "&#10005;"}</span>'
+            f'<div style="flex:1"><div class="read-player">{esc(leg.get("text"))}</div>'
+            f'<div class="meta">{"Hit" if leg.get("hit") else "Missed"}</div></div>'
+            f'</div>'
+            for leg in (r.get("legs") or [])
+        )
+        related_html = render_related_html(extract_teams(matchup), slug, results)
+        body = f"""    <div class="back-row">
+      <a href="{SITE_URL}/">&larr; Live Slate</a>
+      <span>&middot;</span>
+      <a href="{SITE_URL}/archive/">Full Archive</a>
+    </div>
+    <section class="hero">
+      <div class="hero-top">
+        <span class="league-pill">{esc(league)}</span>
+        <span class="{badge_cls}">{esc(outcome)} &middot; {hits}/{leg_count}</span>
+      </div>
+      <h1>{esc(matchup)}</h1>
+      <p class="meta">{esc(format_syd_date(r.get("startIso")))} &middot; {esc(r.get("venue"))}</p>
+    </section>
+    <section class="panel">
+      <h2>Verified Result Breakdown <span class="panel-badge">{hits}/{leg_count} Legs Hit</span></h2>
+      <p class="script-text">{esc(r.get("note"))}</p>
+      <div>{legs_html}</div>
+    </section>
+{related_html}"""
+
+        page_dir = matches_dir / slug
+        page_dir.mkdir(parents=True, exist_ok=True)
+        (page_dir / "index.html").write_text(render_static_shell(title, desc, canonical, body), encoding="utf-8")
+        sitemap_entries.append((canonical, iso_date_only(r.get("startIso"), today_str)))
+        match_pages_written += 1
+
+    # 3. Archive page
+    full_hits = sum(1 for r in results if r.get("outcome") == "Hit")
+    legs_hit = sum(int(r.get("hits", 0)) for r in results)
+    legs_total = sum(int(r.get("legCount", 0)) for r in results)
+    all_time_summary = f"{full_hits}/{len(results)} Full Hits · {legs_hit}/{legs_total} Legs Hit"
+
+    filter_labels = ["All", "Cricket", "BBL", "WBBL", "Internationals", "NRL", "NRLW", "AFL", "A-League", "NBA", "NFL"]
+    filters_html = "".join(
+        f'<button type="button" class="filter-btn {"active" if i == 0 else ""}" data-filter="{esc(lbl)}">{esc(lbl)}</button>'
+        for i, lbl in enumerate(filter_labels)
+    )
+    rows_html = "".join(
+        f'<a class="archive-row" href="{SITE_URL}/matches/{esc(sanitize_slug(r.get("id")))}/" '
+        f'data-league="{esc(r.get("league"))}" data-hit="{1 if r.get("outcome") == "Hit" else 0}" '
+        f'data-hits="{int(r.get("hits", 0))}" data-legs="{int(r.get("legCount", 0))}">'
+        f'<div><div class="archive-title"><span class="league-pill">{esc(r.get("league"))}</span>'
+        f'<span>{esc(r.get("match"))}</span></div>'
+        f'<div class="archive-meta">{esc(format_syd_date(r.get("startIso")))} &middot; {esc(r.get("venue"))} &middot; {int(r.get("hits", 0))}/{int(r.get("legCount", 0))} legs</div></div>'
+        f'<span class="{"badge-hit" if r.get("outcome") == "Hit" else "badge-miss"}">{esc(r.get("outcome"))}</span>'
+        f'</a>'
+        for r in results
+    )
+    archive_body = f"""    <div class="back-row"><a href="{SITE_URL}/">&larr; Back to Live Slate</a></div>
+    <section class="hero">
+      <h1>GameScript Results Archive</h1>
+      <p class="meta">Complete permanent log of verified reads (including pre-launch test runs before 28 Dec 2026). Past results do not indicate future outcomes.</p>
+      <span class="summary-pill" id="archiveSummary">{esc(all_time_summary)}</span>
+    </section>
+    <div class="archive-filters" id="archiveFilters" role="tablist" aria-label="Filter archive by sport">{filters_html}</div>
+    <div id="archiveList">{rows_html or '<p class="meta">No results logged yet.</p>'}</div>
+    <p class="meta" id="archiveEmpty" style="display:none;padding:18px 0;text-align:center">No archived results for this sport yet.</p>"""
+
+    archive_js = """  <script>
+    (function () {
+      var INTL = ["Cricket-INTL", "Test", "ODI", "T20I"];
+      var btns = document.querySelectorAll(".filter-btn");
+      var rows = Array.prototype.slice.call(document.querySelectorAll(".archive-row"));
+      var summaryEl = document.getElementById("archiveSummary");
+      var emptyEl = document.getElementById("archiveEmpty");
+      function matches(filter, league) {
+        if (filter === "All") return true;
+        if (filter === "Cricket") return league === "BBL" || league === "WBBL" || INTL.indexOf(league) !== -1;
+        if (filter === "Internationals") return INTL.indexOf(league) !== -1;
+        return league === filter;
+      }
+      document.getElementById("archiveFilters").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-filter]");
+        if (!btn) return;
+        var f = btn.getAttribute("data-filter");
+        btns.forEach(function (b) { b.classList.toggle("active", b === btn); });
+        var count = 0, full = 0, lHit = 0, lTot = 0;
+        rows.forEach(function (row) {
+          var show = matches(f, row.getAttribute("data-league"));
+          row.style.display = show ? "" : "none";
+          if (show) {
+            count++;
+            lHit += Number(row.getAttribute("data-hits") || 0);
+            lTot += Number(row.getAttribute("data-legs") || 0);
+            if (row.getAttribute("data-hit") === "1") full++;
+          }
+        });
+        emptyEl.style.display = count ? "none" : "block";
+        summaryEl.textContent = count ? (full + "/" + count + " Full Hits · " + lHit + "/" + lTot + " Legs Hit") : "0 Results";
+      });
+    })();
+  </script>"""
+
+    (archive_dir / "index.html").write_text(
+        render_static_shell(
+            "Results Archive | GameScript",
+            "Complete transparent archive of GameScript sports previews and verified player-stat results.",
+            f"{SITE_URL}/archive/",
+            archive_body,
+            archive_js,
+        ),
+        encoding="utf-8",
+    )
+
+    # 4. sitemap.xml & robots.txt
+    url_nodes = "\n".join(
+        f"  <url><loc>{esc(u)}</loc><lastmod>{esc(lm)}</lastmod></url>"
+        for u, lm in sitemap_entries
+    )
+    sitemap_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{url_nodes}\n"
+        "</urlset>\n"
+    )
+    (out_dir / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
+    (out_dir / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n",
+        encoding="utf-8",
+    )
+    return {"match_pages": match_pages_written, "sitemap_urls": len(sitemap_entries)}
+
 def main() -> int:
     if not MATCHES_PATH.exists():
         print(f"ERROR: {MATCHES_PATH} not found.", file=sys.stderr, flush=True)
@@ -550,6 +1088,11 @@ def main() -> int:
             f"DRY-RUN OK: {len(existing['matches'])} match(es), "
             f"{len(existing['results'])} result(s) passed schema & compliance checks."
         )
+        return 0
+
+    if "--build-pages-only" in sys.argv:
+        stats = generate_static_pages(existing, Path("."))
+        print(f"STATIC PAGES OK: {stats['match_pages']} match page(s), {stats['sitemap_urls']} sitemap URL(s).")
         return 0
 
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -605,14 +1148,20 @@ def main() -> int:
     new_json = json.dumps(candidate, indent=2, ensure_ascii=False) + "\n"
     old_json = MATCHES_PATH.read_text(encoding="utf-8")
     if new_json == old_json:
-        print("No changes detected in matches.json.", flush=True)
+        if not (Path("archive/index.html").exists() and Path("sitemap.xml").exists() and Path("robots.txt").exists()):
+            stats = generate_static_pages(candidate, Path("."))
+            print(f"No matches.json changes; generated static pages: {stats['match_pages']} match page(s).", flush=True)
+        else:
+            print("No changes detected in matches.json.", flush=True)
         return 0
 
     MATCHES_PATH.write_text(new_json, encoding="utf-8")
+    stats = generate_static_pages(candidate, Path("."))
     print(
         f"Updated matches.json: slateDate={candidate['slateDate']!r}, "
         f"matches={len(candidate['matches'])}, results={len(candidate['results'])} "
-        f"(+{len(candidate['results']) - len(existing.get('results', []))} new)",
+        f"(+{len(candidate['results']) - len(existing.get('results', []))} new); "
+        f"generated {stats['match_pages']} match page(s), {stats['sitemap_urls']} sitemap URL(s).",
         flush=True,
     )
     return 0
