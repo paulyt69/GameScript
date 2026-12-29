@@ -2,368 +2,37 @@
   "slateDate": "Tue 29 Dec 2026",
   "matches": [
     {
-      "slug": "nba-cavaliers-celtics",
-      "sport": "NBA",
-      "leagueLabel": "NBA Regular Season",
-      "teamA": "Cleveland Cavaliers",
-      "teamB": "Boston Celtics",
-      "shortA": "CLE",
-      "shortB": "BOS",
-      "startIso": "2026-12-29T12:00:00+11:00",
-      "venue": "TD Garden, Boston",
-      "defaultStage": "confirmed",
-      "statusGroup": "confirmed",
-      "isSample": false,
-      "anglePreview": "Rested Boston brings a full-strength five against Cleveland on the second night of a back-to-back.",
-      "stages": {
-        "early": {
-          "badgeText": "Early Read",
-          "updated": "Tue 29 Dec · 11:30 AEDT",
-          "diffNote": null,
-          "script": "Rested Boston enters on an 11-game winning streak against a Cleveland side playing on consecutive nights with a struggling perimeter defense. Watch margin risk in the fourth quarter, keeping volume focused on Tatum, White, Mitchell, and Mobley.",
-          "conditions": [
-            {
-              "label": "Rest Edge",
-              "value": "BOS 2 days off vs CLE back-to-back"
-            },
-            {
-              "label": "Injuries",
-              "value": "BOS clean · CLE missing Tyson, Tomlin"
-            },
-            {
-              "label": "Defense Split",
-              "value": "CLE allows 14.8 threes per game"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Jayson Tatum",
-              "team": "Boston Celtics",
-              "angle": "20+ Points",
-              "rationale": "Averages 27.8 points and attacks a Cleveland defense ranked 27th in rating."
-            },
-            {
-              "player": "Derrick White",
-              "team": "Boston Celtics",
-              "angle": "15+ Points + Assists",
-              "rationale": "Steady two-way backcourt connector facing fatigued Cavaliers perimeter defenders."
-            },
-            {
-              "player": "Donovan Mitchell",
-              "team": "Cleveland Cavaliers",
-              "angle": "20+ Points",
-              "rationale": "Cleveland's primary scoring engine averaging 25.3 points against a high-volume perimeter opponent."
-            },
-            {
-              "player": "Evan Mobley",
-              "team": "Cleveland Cavaliers",
-              "angle": "6+ Rebounds",
-              "rationale": "Steady frontcourt glass presence expected to anchor Cleveland across heavy starter minutes."
-            }
-          ]
-        },
-        "confirmed": {
-          "badgeText": "Confirmed Starters",
-          "updated": "Tue 29 Dec · 12:02 AEDT",
-          "diffNote": "All key rotation starters are locked in — Boston's clean five faces Cleveland on a back-to-back, keeping the four-leg core intact.",
-          "script": "Starting fives are confirmed: Harden, Mitchell, Merrill, Mobley, and Allen meet White, Walsh, Tatum, George, and Queta at TD Garden. Boston's two-day rest edge and deep defense shape a controlled home script where core volume holds.",
-          "conditions": [
-            {
-              "label": "CLE Five",
-              "value": "Harden, Mitchell, Merrill, Mobley, Allen"
-            },
-            {
-              "label": "BOS Five",
-              "value": "White, Walsh, Tatum, George, Queta"
-            },
-            {
-              "label": "Margin Risk",
-              "value": "Monitor late 4Q rotation if BOS builds a big gap"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Jayson Tatum",
-              "team": "Boston Celtics",
-              "angle": "20+ Points",
-              "rationale": "Confirmed starter and primary creator against a tired Cleveland defense giving up heavy perimeter volume."
-            },
-            {
-              "player": "Derrick White",
-              "team": "Boston Celtics",
-              "angle": "15+ Points + Assists",
-              "rationale": "Locks in lead guard minutes next to Tatum and George against a bottom-four perimeter defense."
-            },
-            {
-              "player": "Donovan Mitchell",
-              "team": "Cleveland Cavaliers",
-              "angle": "20+ Points",
-              "rationale": "Starts at shooting guard as the focal point of Cleveland's offense despite the back-to-back spot."
-            },
-            {
-              "player": "Evan Mobley",
-              "team": "Cleveland Cavaliers",
-              "angle": "6+ Rebounds",
-              "rationale": "Starts at power forward with full frontcourt opportunity against Boston's wing-heavy rotation."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "slug": "nfl-giants-lions",
-      "sport": "NFL",
-      "leagueLabel": "NFL · Week 16 MNF",
-      "teamA": "New York Giants",
-      "teamB": "Detroit Lions",
-      "shortA": "NYG",
-      "shortB": "DET",
-      "startIso": "2026-12-29T12:15:00+11:00",
-      "venue": "Ford Field, Detroit",
-      "defaultStage": "confirmed",
-      "statusGroup": "confirmed",
-      "isSample": false,
-      "anglePreview": "Gibbs TD · St. Brown 4+ Rec · LaPorta 30+ Yds · Nabers 5+ Rec",
-      "stages": {
-        "early": {
-          "badgeText": "Early Look",
-          "updated": "Updated Tue 29 Dec, 08:30 AEDT",
-          "diffNote": null,
-          "script": "Fast indoor pace at Ford Field sets up Detroit to control red-zone scoring while New York leans on the pass to keep pace.",
-          "conditions": [
-            {
-              "label": "Venue",
-              "value": "Ford Field (Indoor Dome)"
-            },
-            {
-              "label": "Kickoff",
-              "value": "12:15 AEDT / 20:15 ET"
-            },
-            {
-              "label": "Injury Watch",
-              "value": "St. Brown questionable (ribs); Giants thin at CB"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Jahmyr Gibbs",
-              "team": "DET",
-              "angle": "Anytime Touchdown",
-              "rationale": "Leads Detroit's red-zone workload against a Giants defense allowing 123.7 rushing yards per game."
-            },
-            {
-              "player": "Amon-Ra St. Brown",
-              "team": "DET",
-              "angle": "4+ Receptions",
-              "rationale": "Needs four grabs for 100 on the season if cleared to face New York's depleted secondary."
-            },
-            {
-              "player": "Sam LaPorta",
-              "team": "DET",
-              "angle": "30+ Receiving Yards",
-              "rationale": "Quick intermediate target with Lions offensive tackle depth stretched thin."
-            },
-            {
-              "player": "Malik Nabers",
-              "team": "NYG",
-              "angle": "5+ Receptions",
-              "rationale": "Primary aerial outlet for J.J. McCarthy in an expected trailing second-half script."
-            }
-          ]
-        },
-        "confirmed": {
-          "badgeText": "Inactives Confirmed",
-          "updated": "Updated Tue 29 Dec, 11:51 AEDT",
-          "diffNote": "Amon-Ra St. Brown is active and both Giants starting cornerbacks are out, locking in Detroit's passing edge and Nabers chasing volume.",
-          "script": "With St. Brown active and New York missing Adebo, Banks, and Newsome at corner, Jared Goff can mix quick rhythm throws with Gibbs red-zone finishes inside the dome.",
-          "conditions": [
-            {
-              "label": "Venue",
-              "value": "Ford Field (Indoor Dome)"
-            },
-            {
-              "label": "NYG Inactives",
-              "value": "CB Adebo, CB Banks, WR Mooney, G Runyan Jr."
-            },
-            {
-              "label": "DET Status",
-              "value": "WR St. Brown active; OT Miller & RB Pacheco out"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Jahmyr Gibbs",
-              "team": "DET",
-              "angle": "Anytime Touchdown",
-              "rationale": "Primary back with Pacheco inactive and 19 rushing touchdowns already facing a soft Giants run defense."
-            },
-            {
-              "player": "Amon-Ra St. Brown",
-              "team": "DET",
-              "angle": "4+ Receptions",
-              "rationale": "Cleared active to attack backup corners while closing in on four catches for a fifth straight 100-reception year."
-            },
-            {
-              "player": "Sam LaPorta",
-              "team": "DET",
-              "angle": "30+ Receiving Yards",
-              "rationale": "Reliable chain-mover over the middle with Detroit protecting a shuffled tackle group."
-            },
-            {
-              "player": "Malik Nabers",
-              "team": "NYG",
-              "angle": "5+ Receptions",
-              "rationale": "Alpha target share jumps further with Darnell Mooney ruled out against Detroit's 23rd-ranked pass defense EPA."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "slug": "nba-warriors-suns",
-      "sport": "NBA",
-      "leagueLabel": "NBA Regular Season",
-      "teamA": "Golden State Warriors",
-      "teamB": "Phoenix Suns",
-      "shortA": "GSW",
-      "shortB": "PHX",
-      "startIso": "2026-12-29T13:00:00+11:00",
-      "venue": "Mortgage Matchup Center, Phoenix",
-      "defaultStage": "confirmed",
-      "statusGroup": "confirmed",
-      "isSample": false,
-      "anglePreview": "Booker volume surge vs depleted Warriors backcourt",
-      "stages": {
-        "early": {
-          "badgeText": "Early Read",
-          "updated": "Tue 29 Dec, 08:30 AEDT",
-          "diffNote": null,
-          "script": "Golden State arrives on a back-to-back without Stephen Curry, shifting heavy creation onto Brandin Podziemski and Yaxel Lendeborg. Phoenix leans into Devin Booker and Miles Bridges to control scoring against a thin road rotation.",
-          "conditions": [
-            {
-              "label": "Rest Edge",
-              "value": "Warriors on 2nd night of back-to-back"
-            },
-            {
-              "label": "Key Out",
-              "value": "Stephen Curry ruled out (right knee)"
-            },
-            {
-              "label": "Suns Absences",
-              "value": "Brooks, Peat, Williams sidelined"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Devin Booker",
-              "team": "Phoenix Suns",
-              "angle": "25+ Points",
-              "rationale": "Primary scorer averaging 34.1 points over his last seven outings against a shorthanded perimeter defense."
-            },
-            {
-              "player": "Miles Bridges",
-              "team": "Phoenix Suns",
-              "angle": "15+ Points",
-              "rationale": "Secondary scoring option averaging 18.4 points across his previous five games with Dillon Brooks out."
-            },
-            {
-              "player": "Brandin Podziemski",
-              "team": "Golden State Warriors",
-              "angle": "15+ Points",
-              "rationale": "Steps into lead ball-handling usage with Curry and De'Anthony Melton sidelined."
-            },
-            {
-              "player": "Yaxel Lendeborg",
-              "team": "Golden State Warriors",
-              "angle": "12+ Points",
-              "rationale": "Fresh off 28 points against Minnesota and carries expanded frontcourt usage tonight."
-            }
-          ]
-        },
-        "confirmed": {
-          "badgeText": "Starters Confirmed",
-          "updated": "Tue 29 Dec, 14:07 AEDT",
-          "diffNote": "Curry, Green, Horford and Butler are all confirmed out for Golden State, elevating Booker, Bridges and young Warriors usage.",
-          "script": "Phoenix confirmed its five of Murray, Booker, Dunn, Bridges and Maluach, while Golden State pivoted to Podziemski, Leons, Santos, Lendeborg and Bassey. The wide rotation gap keeps the focal scoring script intact on both sides.",
-          "conditions": [
-            {
-              "label": "Game Status",
-              "value": "In progress (halftime, PHX 60–47)"
-            },
-            {
-              "label": "PHX Starters",
-              "value": "Murray, Booker, Dunn, Bridges, Maluach"
-            },
-            {
-              "label": "GSW Absences",
-              "value": "Curry, Butler, Green, Horford, Moody, Melton, Porzingis out"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Devin Booker",
-              "team": "Phoenix Suns",
-              "angle": "25+ Points",
-              "rationale": "Locked into heavy shot volume as the undisputed offensive engine against Golden State's depleted guard line."
-            },
-            {
-              "player": "Miles Bridges",
-              "team": "Phoenix Suns",
-              "angle": "15+ Points",
-              "rationale": "Thriving off transition lanes and secondary touches alongside Booker in the confirmed starting unit."
-            },
-            {
-              "player": "Brandin Podziemski",
-              "team": "Golden State Warriors",
-              "angle": "15+ Points",
-              "rationale": "Starts at lead guard and absorbs primary perimeter playmaking without veteran creators available."
-            },
-            {
-              "player": "Yaxel Lendeborg",
-              "team": "Golden State Warriors",
-              "angle": "12+ Points",
-              "rationale": "Confirmed starting forward carrying top-two scoring duties while chasing Phoenix's lead."
-            }
-          ]
-        }
-      }
-    },
-    {
       "slug": "bbl-hurricanes-stars",
       "sport": "BBL",
-      "leagueLabel": "BBL|16 Match 16",
+      "leagueLabel": "BBL|16 · Match 16",
       "teamA": "Hobart Hurricanes",
       "teamB": "Melbourne Stars",
-      "shortA": "HBH",
-      "shortB": "MLS",
+      "shortA": "Hurricanes",
+      "shortB": "Stars",
       "startIso": "2026-12-29T19:15:00+11:00",
       "venue": "Ninja Stadium, Hobart",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Ellis returns to anchor Hobart bowling vs in-form Allen",
+      "anglePreview": "Hope anchors Hobart top order as Ellis returns and Harper sits out",
       "stages": {
         "early": {
-          "badgeText": "Early Read",
-          "updated": "Tue 29 Dec, 14:07 AEDT",
+          "badgeText": "Pre-Toss · Provisional",
+          "updated": "Updated Tue 29 Dec, 3:50 pm AEDT",
           "diffNote": null,
-          "script": "Hot, dry Hobart air through the afternoon sets up a firm batting surface before cooling into the night, favouring top-order stroke-makers and hard-length seamers. Nathan Ellis' return from a side strain strengthens Hobart's death bowling against an in-form Melbourne Stars top order led by Finn Allen.",
+          "script": "Hobart welcome skipper Nathan Ellis back from a side strain on a balanced Bellerive surface, while Melbourne Stars lose opener Sam Harper to a quad injury. Shai Hope and Finn Allen lead the top-order stability alongside frontline seamers Ellis and Peter Siddle.",
           "conditions": [
             {
-              "label": "Weather",
-              "value": "Warm & dry (31–35°C max), cooling evening"
-            },
-            {
-              "label": "Key Squad In",
-              "value": "Nathan Ellis returns for Hobart"
-            },
-            {
-              "label": "Key Squad Out",
-              "value": "Sam Harper (quad) out for Stars"
-            },
-            {
               "label": "Bat Flip",
-              "value": "Scheduled 18:30 AEDT"
+              "value": "6:45 pm AEDT · XIs ~6:50 pm"
+            },
+            {
+              "label": "Weather",
+              "value": "Warm 34°C peak cooling, 20% shower risk"
+            },
+            {
+              "label": "Venue",
+              "value": "Balanced track · 169 avg 1st inns"
             }
           ],
           "reads": [
@@ -371,41 +40,41 @@
               "player": "Shai Hope",
               "team": "Hobart Hurricanes",
               "angle": "20+ Runs",
-              "rationale": "Composed top-order anchor suited to Bellerive's true evening bounce and clean hitting lines."
+              "rationale": "Top-scored in Hobart's last two outings with 136 runs across three innings at a 154.5 strike rate."
             },
             {
               "player": "Nathan Ellis",
               "team": "Hobart Hurricanes",
               "angle": "1+ Wicket",
-              "rationale": "Returns as captain and frontline death-overs bowler handling high-wicket leverage overs."
+              "rationale": "Returning skipper steps straight back into primary death-over duties at overs 16-20."
             },
             {
               "player": "Finn Allen",
               "team": "Melbourne Stars",
               "angle": "15+ Runs",
-              "rationale": "Fresh off starring with the bat against Perth and attacks the new ball early."
+              "rationale": "Fresh off 52 off 36 against Perth and carries extra opening responsibility with Harper sidelined."
             },
             {
               "player": "Peter Siddle",
               "team": "Melbourne Stars",
               "angle": "1+ Wicket",
-              "rationale": "Experienced skipper coming off a leading wicket display in Perth and bowls tough late overs."
+              "rationale": "Stand-in captain leads the Stars attack with five wickets at a 6.16 economy rate."
             }
           ]
         },
         "confirmed": {
-          "badgeText": "Pending Bat Flip",
-          "updated": "Tue 29 Dec, 14:07 AEDT",
-          "diffNote": "Bat flip and final playing XIs are scheduled for 18:30 AEDT — core 4-leg player read remains provisional.",
-          "script": "Final XIs drop after the 18:30 AEDT bat flip at Ninja Stadium. Keep the 4-leg player core locked on top-order anchors and frontline death-overs quicks until lineups confirm.",
+          "badgeText": "Awaiting Bat Flip",
+          "updated": "Expected ~6:50 pm AEDT",
+          "diffNote": "Pending the 6:45 pm AEDT bat flip and confirmed playing XIs.",
+          "script": "Final read confirms after the 6:45 pm AEDT bat flip once both XIs, opening pairs, and bowling roles are locked.",
           "conditions": [
             {
-              "label": "Status",
-              "value": "Awaiting 18:30 AEDT bat flip"
+              "label": "Bat Flip",
+              "value": "Scheduled 6:45 pm AEDT"
             },
             {
-              "label": "Venue",
-              "value": "Ninja Stadium, Hobart"
+              "label": "Playing XIs",
+              "value": "Pending (~6:50 pm AEDT)"
             }
           ],
           "reads": [
@@ -413,25 +82,25 @@
               "player": "Shai Hope",
               "team": "Hobart Hurricanes",
               "angle": "20+ Runs",
-              "rationale": "Reliable top-order technician pending batting order confirmation."
+              "rationale": "Provisional anchor pending final batting order confirmation."
             },
             {
               "player": "Nathan Ellis",
               "team": "Hobart Hurricanes",
               "angle": "1+ Wicket",
-              "rationale": "Key death-overs pace option upon his confirmed return."
+              "rationale": "Provisional death-over pick pending fitness clearance in the final XI."
             },
             {
               "player": "Finn Allen",
               "team": "Melbourne Stars",
               "angle": "15+ Runs",
-              "rationale": "Aggressive opening threat aiming to clear shorter Hobart square pockets."
+              "rationale": "Provisional opener read pending bat flip result."
             },
             {
               "player": "Peter Siddle",
               "team": "Melbourne Stars",
               "angle": "1+ Wicket",
-              "rationale": "Frontline pace leader operating across power-surge and death phases."
+              "rationale": "Provisional seam anchor pending final bowling attack balance."
             }
           ]
         }
@@ -440,39 +109,35 @@
     {
       "slug": "aleague-victory-phoenix",
       "sport": "A-League",
-      "leagueLabel": "A-League Men Round 10",
+      "leagueLabel": "A-League Men · Round 10",
       "teamA": "Melbourne Victory",
       "teamB": "Wellington Phoenix",
-      "shortA": "MVC",
-      "shortB": "WEL",
+      "shortA": "Victory",
+      "shortB": "Phoenix",
       "startIso": "2026-12-29T19:45:00+11:00",
       "venue": "AAMI Park, Melbourne",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Heat-shifted kickoff opens up late chances for both attacks",
+      "anglePreview": "Heat-delayed open affair with Piper and Jelacic central to chances",
       "stages": {
         "early": {
-          "badgeText": "Early Read",
-          "updated": "Tue 29 Dec, 14:07 AEDT",
+          "badgeText": "Pre-XI · Provisional",
+          "updated": "Updated Tue 29 Dec, 3:50 pm AEDT",
           "diffNote": null,
-          "script": "Extreme Melbourne heat pushed kickoff back to 19:45 AEDT ahead of a late cool change, pointing to a measured first half before transitions open up after the break. Wellington's clinical attack led by Corban Piper and Kazuki Nagasawa faces a draw-heavy Victory side missing Tom Lockyer and Louis D'Arrigo.",
+          "script": "Extreme 40°C heat pushed kickoff back 45 minutes to 7:45 pm AEDT, setting up a measured opening half before legs fatigue late. Both teams have found the net in seven of Victory's last nine and all four recent head-to-heads.",
           "conditions": [
             {
+              "label": "Kickoff",
+              "value": "Moved to 7:45 pm AEDT (Heat Policy)"
+            },
+            {
               "label": "Weather",
-              "value": "Extreme heat (38–40°C peak), cool change late"
+              "value": "Extreme heat early · evening wind change"
             },
             {
-              "label": "Key Absences",
-              "value": "Lockyer, D'Arrigo, Lino, Grimaldi out (MVC)"
-            },
-            {
-              "label": "Referee",
-              "value": "Sam Kelly"
-            },
-            {
-              "label": "Team Sheets",
-              "value": "Confirmed XIs ~18:45 AEDT"
+              "label": "Team News",
+              "value": "Victory miss Lino & D'Arrigo · XIs ~6:45 pm"
             }
           ],
           "reads": [
@@ -480,41 +145,41 @@
               "player": "Corban Piper",
               "team": "Wellington Phoenix",
               "angle": "1+ Shot on Target",
-              "rationale": "Converted five goals in eight A-League appearances operating in advanced attacking spaces."
+              "rationale": "Leads Wellington with five goals and 11 shots on target while threatening in transition and set pieces."
             },
             {
               "player": "Kazuki Nagasawa",
               "team": "Wellington Phoenix",
               "angle": "1+ Chance Created",
-              "rationale": "Plays near full 90s and leads Phoenix playmaking with five assists already this season."
+              "rationale": "Primary Phoenix creator with five assists driving Wellington's attacking output."
             },
             {
               "player": "Guillermo May",
               "team": "Melbourne Victory",
               "angle": "2+ Shots",
-              "rationale": "Uruguayan forward plays extended minutes centrally and anchors Victory's box entries."
+              "rationale": "Central Victory focal point expected to test Wellington's back line as play opens up in the second half."
             },
             {
               "player": "Keegan Jelacic",
               "team": "Melbourne Victory",
               "angle": "1+ Shot on Target",
-              "rationale": "Regular attacking starter carrying two goals and strong forward drive on the right flank."
+              "rationale": "Joint-top Victory scorer with two goals and two assists who consistently arrives in advanced shooting zones."
             }
           ]
         },
         "confirmed": {
-          "badgeText": "Pending XIs",
-          "updated": "Tue 29 Dec, 14:07 AEDT",
-          "diffNote": "Official starting XIs release around 18:45 AEDT, one hour before the heat-adjusted kickoff.",
-          "script": "Awaiting confirmed starting XIs at AAMI Park with both managers monitoring heat recovery protocols. Core four-leg attack read stays intact pending lineup confirmation.",
+          "badgeText": "Awaiting Starting XIs",
+          "updated": "Expected ~6:45 pm AEDT",
+          "diffNote": "Pending confirmed starting XIs roughly 60 minutes before the revised 7:45 pm AEDT kickoff.",
+          "script": "Final four-leg read locks once both starting XIs and cool-change wind conditions are confirmed at AAMI Park.",
           "conditions": [
             {
-              "label": "Status",
-              "value": "Awaiting 18:45 AEDT team sheets"
+              "label": "Starting XIs",
+              "value": "Pending (~6:45 pm AEDT)"
             },
             {
-              "label": "Kickoff",
-              "value": "19:45 AEDT (shifted for heat)"
+              "label": "Weather",
+              "value": "Monitoring evening cool change"
             }
           ],
           "reads": [
@@ -522,25 +187,130 @@
               "player": "Corban Piper",
               "team": "Wellington Phoenix",
               "angle": "1+ Shot on Target",
-              "rationale": "Hot scoring touch makes him Wellington's top box target once confirmed."
+              "rationale": "Provisional focal-point read pending confirmed Phoenix starting XI."
             },
             {
               "player": "Kazuki Nagasawa",
               "team": "Wellington Phoenix",
               "angle": "1+ Chance Created",
-              "rationale": "Ever-present midfielder dictating final-third passes between the lines."
+              "rationale": "Provisional creator read pending confirmed midfield shape."
             },
             {
               "player": "Guillermo May",
               "team": "Melbourne Victory",
               "angle": "2+ Shots",
-              "rationale": "Focal forward volume option looking to break Victory's run of draws."
+              "rationale": "Provisional striker volume read pending Victory lineup release."
             },
             {
               "player": "Keegan Jelacic",
               "team": "Melbourne Victory",
               "angle": "1+ Shot on Target",
-              "rationale": "Reliable starter cutting inside onto shooting lanes from the wing."
+              "rationale": "Provisional midfield runner read pending starting XI."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "nba-heat-mavericks",
+      "sport": "NBA",
+      "leagueLabel": "NBA · Regular Season",
+      "teamA": "Miami Heat",
+      "teamB": "Dallas Mavericks",
+      "shortA": "Heat",
+      "shortB": "Mavericks",
+      "startIso": "2026-12-30T12:00:00+11:00",
+      "venue": "American Airlines Center, Dallas",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Star duo duel as Giannis and Flagg carry elite usage in a tight clash",
+      "stages": {
+        "early": {
+          "badgeText": "Pre-Tip · Provisional",
+          "updated": "Updated Tue 29 Dec, 3:50 pm AEDT",
+          "diffNote": null,
+          "script": "A coin-flip matchup between Miami (20-12, NBA's fastest pace) and shorthanded Dallas (19-11) limits late blowout risk for starters. With Kyrie Irving, P.J. Washington, and Dereck Lively II ruled out, high-usage anchors Giannis Antetokounmpo and Cooper Flagg headline the script.",
+          "conditions": [
+            {
+              "label": "Injuries (DAL)",
+              "value": "Irving, Washington, Lively II out"
+            },
+            {
+              "label": "Injuries (MIA)",
+              "value": "Full core active (2-way out)"
+            },
+            {
+              "label": "Pace & Context",
+              "value": "MIA #1 pace (101.1) · tight matchup"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Giannis Antetokounmpo",
+              "team": "Miami Heat",
+              "angle": "25+ Points",
+              "rationale": "Averages 27.4 points on 60.1% shooting attacking a Dallas frontcourt missing Lively II and Washington."
+            },
+            {
+              "player": "Giannis Antetokounmpo",
+              "team": "Miami Heat",
+              "angle": "10+ Rebounds",
+              "rationale": "Pulls down 12.6 rebounds per game with clear interior size advantage against depleted Dallas bigs."
+            },
+            {
+              "player": "Cooper Flagg",
+              "team": "Dallas Mavericks",
+              "angle": "25+ Points",
+              "rationale": "Averaging 33.7 points per game in December and carrying primary scoring load with Irving sidelined."
+            },
+            {
+              "player": "Cooper Flagg",
+              "team": "Dallas Mavericks",
+              "angle": "6+ Assists",
+              "rationale": "Posting 11.0 assists per game across December after back-to-back 15-assist outings."
+            }
+          ]
+        },
+        "confirmed": {
+          "badgeText": "Awaiting Starters",
+          "updated": "Expected ~11:30 am AEDT Wed",
+          "diffNote": "Pending confirmed starting fives roughly 30 minutes before tip-off.",
+          "script": "Final starters lock 30 minutes prior to tip in Dallas.",
+          "conditions": [
+            {
+              "label": "Starters",
+              "value": "Pending (~11:30 am AEDT Wed)"
+            },
+            {
+              "label": "Status",
+              "value": "Final active list pending"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Giannis Antetokounmpo",
+              "team": "Miami Heat",
+              "angle": "25+ Points",
+              "rationale": "Provisional usage anchor pending official starting five."
+            },
+            {
+              "player": "Giannis Antetokounmpo",
+              "team": "Miami Heat",
+              "angle": "10+ Rebounds",
+              "rationale": "Provisional glass control read pending Dallas frontcourt start."
+            },
+            {
+              "player": "Cooper Flagg",
+              "team": "Dallas Mavericks",
+              "angle": "25+ Points",
+              "rationale": "Provisional Dallas scoring anchor pending confirmed lineup."
+            },
+            {
+              "player": "Cooper Flagg",
+              "team": "Dallas Mavericks",
+              "angle": "6+ Assists",
+              "rationale": "Provisional primary creator read pending confirmed rotation."
             }
           ]
         }
@@ -549,35 +319,35 @@
     {
       "slug": "nba-rockets-lakers",
       "sport": "NBA",
-      "leagueLabel": "NBA Regular Season",
+      "leagueLabel": "NBA · Regular Season",
       "teamA": "Houston Rockets",
       "teamB": "Los Angeles Lakers",
-      "shortA": "HOU",
-      "shortB": "LAL",
+      "shortA": "Rockets",
+      "shortB": "Lakers",
       "startIso": "2026-12-30T14:30:00+11:00",
       "venue": "Crypto.com Arena, Los Angeles",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Sengun interior hub vs uncertain Doncic availability",
+      "anglePreview": "Sengun and Durant headline healthy Rockets as Doncic remains questionable",
       "stages": {
         "early": {
-          "badgeText": "Early Read",
-          "updated": "Tue 29 Dec, 14:07 AEDT",
+          "badgeText": "Pre-Tip · Provisional",
+          "updated": "Updated Tue 29 Dec, 3:50 pm AEDT",
           "diffNote": null,
-          "script": "Houston enters with the healthier rotation and top-ranked scoring efficiency, leaning heavily on Alperen Sengun and Kevin Durant in a tight Western Conference clash. Los Angeles rides Austin Reaves' expanded creation while Luka Doncic remains questionable with a quad contusion.",
+          "script": "Full-strength Houston (22-9) visit second-placed Los Angeles (24-8) with Luka Doncic upgraded to questionable (right quad contusion). Expect Alperen Sengun and Kevin Durant to drive Houston's attack while Austin Reaves carries high perimeter usage following a 40-point night.",
           "conditions": [
             {
-              "label": "Injury Watch",
-              "value": "Luka Doncic questionable (right quad)"
+              "label": "Injuries (LAL)",
+              "value": "Doncic questionable (quad) · Carr out"
             },
             {
-              "label": "Rest Profile",
-              "value": "Both teams on 1 day of rest"
+              "label": "Injuries (HOU)",
+              "value": "Full main rotation available"
             },
             {
-              "label": "Season Form",
-              "value": "Rockets 22–9 vs Lakers 24–8"
+              "label": "Standings",
+              "value": "2nd (LAL) vs 3rd (HOU) in West"
             }
           ],
           "reads": [
@@ -585,41 +355,41 @@
               "player": "Alperen Sengun",
               "team": "Houston Rockets",
               "angle": "20+ Points",
-              "rationale": "Fresh off a 36-point outing against Oklahoma City and remains Houston's central half-court hub."
+              "rationale": "Averaging 23.0 points per game as Houston's interior hub in a high-leverage Western showdown."
             },
             {
               "player": "Alperen Sengun",
               "team": "Houston Rockets",
               "angle": "8+ Rebounds",
-              "rationale": "Controlled the glass with 18 boards last game and faces heavy minutes matching up inside."
+              "rationale": "Logs 9.2 boards per game and sees steady minutes in a tight seeding battle."
             },
             {
               "player": "Kevin Durant",
               "team": "Houston Rockets",
               "angle": "20+ Points",
-              "rationale": "Complements Sengun as Houston's premier perimeter closer in a marquee road test."
+              "rationale": "Averages 21.5 points per game and provides clean half-court scoring alongside Sengun."
             },
             {
               "player": "Austin Reaves",
               "team": "Los Angeles Lakers",
               "angle": "20+ Points",
-              "rationale": "Cleared off the injury report after dropping 40 points and 9 assists in his last start."
+              "rationale": "Fresh off 40 points and nine assists against Memphis and retains heavy shot volume if Doncic sits or is limited."
             }
           ]
         },
         "confirmed": {
-          "badgeText": "Pending Lineups",
-          "updated": "Tue 29 Dec, 14:07 AEDT",
-          "diffNote": "Official starting fives and Doncic's final availability drop roughly 30 minutes before tip-off.",
-          "script": "Official pre-tip confirmations are pending with Luka Doncic's quad status the key pivot for Los Angeles ball-handling. Early read stays anchored on Houston's healthy frontcourt and Reaves' shot volume.",
+          "badgeText": "Awaiting Starters",
+          "updated": "Expected ~2:00 pm AEDT Wed",
+          "diffNote": "Pending Luka Doncic's final quad status and confirmed starting fives before tip-off.",
+          "script": "Re-evaluate Reaves' volume immediately once Doncic's official active/inactive call drops roughly 30 minutes pre-tip.",
           "conditions": [
             {
-              "label": "Status",
-              "value": "Awaiting pre-tip injury update"
+              "label": "Starters",
+              "value": "Pending (~2:00 pm AEDT Wed)"
             },
             {
-              "label": "Key Check",
-              "value": "Luka Doncic pregame warm-up"
+              "label": "Watch",
+              "value": "Luka Doncic shootaround clearance"
             }
           ],
           "reads": [
@@ -627,25 +397,25 @@
               "player": "Alperen Sengun",
               "team": "Houston Rockets",
               "angle": "20+ Points",
-              "rationale": "Central offensive option regardless of Lakers' backcourt availability."
+              "rationale": "Provisional Houston scoring anchor pending final starters."
             },
             {
               "player": "Alperen Sengun",
               "team": "Houston Rockets",
               "angle": "8+ Rebounds",
-              "rationale": "High rebounding floor playing extended minutes in a close contest."
+              "rationale": "Provisional glass volume read pending starting big matchup."
             },
             {
               "player": "Kevin Durant",
               "team": "Houston Rockets",
               "angle": "20+ Points",
-              "rationale": "Reliable jump-shooting volume against a physical Western Conference rival."
+              "rationale": "Provisional half-court scoring read pending lineups."
             },
             {
               "player": "Austin Reaves",
               "team": "Los Angeles Lakers",
               "angle": "20+ Points",
-              "rationale": "Primary scorer if Doncic sits and strong secondary creator even if he plays."
+              "rationale": "Provisional read tied closely to Doncic's final availability."
             }
           ]
         }
@@ -654,35 +424,35 @@
     {
       "slug": "bbl-scorchers-thunder",
       "sport": "BBL",
-      "leagueLabel": "BBL|16 Match 17",
+      "leagueLabel": "BBL|16 · Match 17",
       "teamA": "Perth Scorchers",
       "teamB": "Sydney Thunder",
-      "shortA": "PRS",
-      "shortB": "SYT",
+      "shortA": "Scorchers",
+      "shortB": "Thunder",
       "startIso": "2026-12-30T19:15:00+11:00",
       "venue": "Optus Stadium, Perth",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Perth pace bounce vs Warner & Boult Thunder attack",
+      "anglePreview": "Bounce and breeze at Optus favour Marsh, Warner, Morris, and Boult",
       "stages": {
         "early": {
-          "badgeText": "Early Read",
-          "updated": "Tue 29 Dec, 14:07 AEDT",
+          "badgeText": "Pre-Toss · Provisional",
+          "updated": "Updated Tue 29 Dec, 3:50 pm AEDT",
           "diffNote": null,
-          "script": "Perth returns to Optus Stadium looking to rebound from its Boxing Day loss, where true pace and steep bounce favour hard-length quicks and clean back-foot batters. Mitchell Marsh and Lance Morris anchor the home core against David Warner's opening punch and Trent Boult's new-ball swing.",
+          "script": "Defending champions Perth return to Optus Stadium looking to rebound from their first defeat, hosting a resurgent Thunder side coming off a 35-run win. Dry, breezy Perth conditions bring extra bounce for Lance Morris and Trent Boult alongside experienced top-order strikers Mitchell Marsh and David Warner.",
           "conditions": [
             {
-              "label": "Weather",
-              "value": "Sunny & dry (28–32°C), afternoon sea breeze"
-            },
-            {
-              "label": "Venue Profile",
-              "value": "Optus Stadium pace, carry and long square boundaries"
-            },
-            {
               "label": "Bat Flip",
-              "value": "Scheduled Wed 18:30 AEDT"
+              "value": "6:45 pm AEDT · XIs ~6:50 pm"
+            },
+            {
+              "label": "Weather",
+              "value": "Sunny 28°C day · breezy dry evening"
+            },
+            {
+              "label": "Squad Notes",
+              "value": "Paris & Fanning out (PER) · Konstas out (SYT)"
             }
           ],
           "reads": [
@@ -690,41 +460,41 @@
               "player": "Mitchell Marsh",
               "team": "Perth Scorchers",
               "angle": "20+ Runs",
-              "rationale": "Showed strong rhythm at the top on Boxing Day and matches Perth's extra bounce seamlessly."
+              "rationale": "Has piled on 105 runs in three innings at a 147.9 strike rate and relishes Optus Stadium pace and bounce."
             },
             {
               "player": "Lance Morris",
               "team": "Perth Scorchers",
               "angle": "1+ Wicket",
-              "rationale": "Coming off a four-wicket haul at this venue and thrives with extra carry at the Furnace."
+              "rationale": "Just grabbed 4/42 against Melbourne Stars and thrives with raw speed on Perth's true bounce."
             },
             {
               "player": "David Warner",
               "team": "Sydney Thunder",
               "angle": "15+ Runs",
-              "rationale": "Captain has 142 runs this season and top-scored again in Thunder's win over the Renegades."
+              "rationale": "Leading Thunder form batter with 142 runs across four games at a 149.5 strike rate."
             },
             {
               "player": "Trent Boult",
               "team": "Sydney Thunder",
               "angle": "1+ Wicket",
-              "rationale": "Leads Sydney Thunder with six BBL|16 wickets using sharp new-ball swing and late yorkers."
+              "rationale": "Top Thunder wicket-taker with six scalps this campaign, dangerous with the new ball and late swing."
             }
           ]
         },
         "confirmed": {
-          "badgeText": "Pending Bat Flip",
-          "updated": "Tue 29 Dec, 14:07 AEDT",
-          "diffNote": "Matchday squads and playing XIs confirm Wednesday evening prior to the 19:15 AEDT first ball.",
-          "script": "Awaiting final matchday squads and the Optus Stadium bat flip on Wednesday evening. Focus stays on top-order anchors and strike fast bowlers suited to Perth's carry.",
+          "badgeText": "Awaiting Bat Flip",
+          "updated": "Expected ~6:50 pm AEDT Wed",
+          "diffNote": "Pending the 6:45 pm AEDT bat flip and confirmed playing XIs in Perth.",
+          "script": "Final four-leg core confirms after the 6:45 pm AEDT (3:45 pm AWST) bat flip.",
           "conditions": [
             {
-              "label": "Status",
-              "value": "Awaiting Wed 18:30 AEDT bat flip"
+              "label": "Bat Flip",
+              "value": "Scheduled 6:45 pm AEDT Wed"
             },
             {
-              "label": "Venue",
-              "value": "Optus Stadium, Perth"
+              "label": "Playing XIs",
+              "value": "Pending (~6:50 pm AEDT Wed)"
             }
           ],
           "reads": [
@@ -732,25 +502,25 @@
               "player": "Mitchell Marsh",
               "team": "Perth Scorchers",
               "angle": "20+ Runs",
-              "rationale": "Key top-order power hitter on home turf pending XI confirmation."
+              "rationale": "Provisional top-order read pending final Perth batting spot."
             },
             {
               "player": "Lance Morris",
               "team": "Perth Scorchers",
               "angle": "1+ Wicket",
-              "rationale": "Express pace weapon exploiting Optus Stadium bounce."
+              "rationale": "Provisional pace read pending final bowling XI."
             },
             {
               "player": "David Warner",
               "team": "Sydney Thunder",
               "angle": "15+ Runs",
-              "rationale": "Experienced opener carrying consistent BBL|16 scoring volume."
+              "rationale": "Provisional Thunder opener read pending bat flip."
             },
             {
               "player": "Trent Boult",
               "team": "Sydney Thunder",
               "angle": "1+ Wicket",
-              "rationale": "Left-arm swing spearhead attacking early powerplay wickets."
+              "rationale": "Provisional strike bowler read pending final XI."
             }
           ]
         }
@@ -759,39 +529,35 @@
     {
       "slug": "aleague-roar-glory",
       "sport": "A-League",
-      "leagueLabel": "A-League Men Round 10",
+      "leagueLabel": "A-League Men · Round 10",
       "teamA": "Brisbane Roar",
       "teamB": "Perth Glory",
-      "shortA": "BRI",
-      "shortB": "PER",
+      "shortA": "Roar",
+      "shortB": "Glory",
       "startIso": "2026-12-30T19:40:00+11:00",
       "venue": "Kayo Stadium, Redcliffe",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Roar front-foot rebound vs travelling Glory counter threat",
+      "anglePreview": "Vidic returns for Roar as Glory battle travel fatigue and three straight losses",
       "stages": {
         "early": {
-          "badgeText": "Early Read",
-          "updated": "Tue 29 Dec, 14:07 AEDT",
+          "badgeText": "Pre-XI · Provisional",
+          "updated": "Updated Tue 29 Dec, 3:50 pm AEDT",
           "diffNote": null,
-          "script": "Brisbane looks to bounce back immediately from its first loss of the season against a Perth Glory side winless on the road and arriving off a cross-country trip. Expect Brisbane to control possession early through Tae-hee Nam and feed Justin Vidic and Virgiliu Postolachi, with ex-Roar attacker Henry Hore leading Perth counters.",
+          "script": "Brisbane regain top scorer Justin Vidic and defender Dimitri Valkanis to rebound from their loss to Western Sydney against a Perth side on a three-match skid after travelling east. Warm Redcliffe conditions favour a slower opening spell before Brisbane push attacking volume in the second half.",
           "conditions": [
             {
+              "label": "Kickoff",
+              "value": "7:40 pm AEDT (6:40 pm AEST)"
+            },
+            {
               "label": "Weather",
-              "value": "Warm & humid (31–35°C daytime), storm risk"
+              "value": "Warm ~31°C afternoon cooling late"
             },
             {
-              "label": "Travel Edge",
-              "value": "Perth Glory flying east (0 road wins)"
-            },
-            {
-              "label": "Referee",
-              "value": "Nathan Shakespear"
-            },
-            {
-              "label": "H2H Context",
-              "value": "Brisbane won 2–1 earlier this season"
+              "label": "Squad News",
+              "value": "Vidic & Valkanis back for Roar · XIs ~6:40 pm"
             }
           ],
           "reads": [
@@ -799,41 +565,41 @@
               "player": "Justin Vidic",
               "team": "Brisbane Roar",
               "angle": "1+ Shot on Target",
-              "rationale": "Scored against Perth in Round 2 and leads Brisbane's box presence with two goals in four games."
+              "rationale": "Returns to the squad after netting three goals this season including against Perth in their opening meeting."
             },
             {
               "player": "Tae-hee Nam",
               "team": "Brisbane Roar",
               "angle": "1+ Chance Created",
-              "rationale": "Primary creative link between midfield and the front line on home turf."
+              "rationale": "Primary creative hub in behind the strikers who also scored in the reverse fixture against Glory."
             },
             {
               "player": "Virgiliu Postolachi",
               "team": "Brisbane Roar",
               "angle": "2+ Shots",
-              "rationale": "Volume-shooting forward positioned to profit from sustained home-side pressure."
+              "rationale": "Direct penalty-box threat benefiting from Brisbane's 53% possession profile against a retreating Glory side."
             },
             {
               "player": "Henry Hore",
               "team": "Perth Glory",
               "angle": "1+ Shot",
-              "rationale": "Returning against his former club after getting on the scoresheet last match against Sydney FC."
+              "rationale": "Perth's liveliest attacking outlet after finding the net against Sydney FC in the last round."
             }
           ]
         },
         "confirmed": {
-          "badgeText": "Pending XIs",
-          "updated": "Tue 29 Dec, 14:07 AEDT",
-          "diffNote": "Official starting XIs confirm Wednesday around 18:40 AEDT, one hour prior to kickoff.",
-          "script": "Awaiting official Kayo Stadium team sheets on Wednesday evening. Read stays built around Brisbane's home bounce-back script and Hore's counter-attacking shot floor.",
+          "badgeText": "Awaiting Starting XIs",
+          "updated": "Expected ~6:40 pm AEDT Wed",
+          "diffNote": "Pending confirmed starting XIs roughly 60 minutes before kickoff in Redcliffe.",
+          "script": "Check Vidic's starting status versus bench role once official XIs are named at Kayo Stadium.",
           "conditions": [
             {
-              "label": "Status",
-              "value": "Awaiting Wed 18:40 AEDT team sheets"
+              "label": "Starting XIs",
+              "value": "Pending (~6:40 pm AEDT Wed)"
             },
             {
-              "label": "Kickoff",
-              "value": "19:40 AEDT (18:40 AEST)"
+              "label": "Watch",
+              "value": "Justin Vidic start vs impact bench"
             }
           ],
           "reads": [
@@ -841,25 +607,25 @@
               "player": "Justin Vidic",
               "team": "Brisbane Roar",
               "angle": "1+ Shot on Target",
-              "rationale": "Central striker targeting a repeat threat against Glory's back line."
+              "rationale": "Provisional read pending confirmation he starts up front."
             },
             {
               "player": "Tae-hee Nam",
               "team": "Brisbane Roar",
               "angle": "1+ Chance Created",
-              "rationale": "Set-piece and open-play creator steering Roar's attacking phase."
+              "rationale": "Provisional creator read pending Roar midfield setup."
             },
             {
               "player": "Virgiliu Postolachi",
               "team": "Brisbane Roar",
               "angle": "2+ Shots",
-              "rationale": "Consistent shot taker against a defence conceding steady road chances."
+              "rationale": "Provisional box presence read pending starting XI."
             },
             {
               "player": "Henry Hore",
               "team": "Perth Glory",
               "angle": "1+ Shot",
-              "rationale": "Motivated ex-Roar attacker carrying Perth's sharpest transition threat."
+              "rationale": "Provisional counter-attack read pending Glory starting XI."
             }
           ]
         }
@@ -867,6 +633,93 @@
     }
   ],
   "results": [
+    {
+      "id": "nba-warriors-suns",
+      "startIso": "2026-12-29T13:00:00+11:00",
+      "league": "NBA",
+      "match": "Golden State Warriors vs Phoenix Suns",
+      "venue": "Mortgage Matchup Center, Phoenix",
+      "hits": 4,
+      "legCount": 4,
+      "outcome": "Hit",
+      "note": "Phoenix edged a Curry-less Warriors side 110-107 with Booker (32 pts) and Bridges leading all four correlated scoring reads home.",
+      "legs": [
+        {
+          "text": "Devin Booker (25+ Points) — 32 pts",
+          "hit": true
+        },
+        {
+          "text": "Miles Bridges (15+ Points) — 21 pts",
+          "hit": true
+        },
+        {
+          "text": "Brandin Podziemski (15+ Points) — 15 pts",
+          "hit": true
+        },
+        {
+          "text": "Yaxel Lendeborg (12+ Points) — 16 pts",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "nfl-giants-lions",
+      "startIso": "2026-12-29T12:15:00+11:00",
+      "league": "NFL",
+      "match": "New York Giants vs Detroit Lions",
+      "venue": "Ford Field, Detroit",
+      "hits": 2,
+      "legCount": 4,
+      "outcome": "2 Legs Short",
+      "note": "Detroit held on 17-10 as Gibbs (2 TDs) and St. Brown delivered, while LaPorta and Nabers came up just short in a tight, lower-scoring finish.",
+      "legs": [
+        {
+          "text": "Jahmyr Gibbs (Anytime Touchdown) — 2 TDs",
+          "hit": true
+        },
+        {
+          "text": "Amon-Ra St. Brown (4+ Receptions) — 5 rec, 104 yds",
+          "hit": true
+        },
+        {
+          "text": "Sam LaPorta (30+ Receiving Yards) — 3 rec, 25 yds",
+          "hit": false
+        },
+        {
+          "text": "Malik Nabers (5+ Receptions) — 3 rec, 34 yds",
+          "hit": false
+        }
+      ]
+    },
+    {
+      "id": "nba-cavaliers-celtics",
+      "startIso": "2026-12-29T12:00:00+11:00",
+      "league": "NBA",
+      "match": "Cleveland Cavaliers vs Boston Celtics",
+      "venue": "TD Garden, Boston",
+      "hits": 4,
+      "legCount": 4,
+      "outcome": "Hit",
+      "note": "Boston surged 39-27 in the fourth to win 134-120 and extend their streak to 12, sweeping all four reads cleanly.",
+      "legs": [
+        {
+          "text": "Jayson Tatum (20+ Points) — 22 pts",
+          "hit": true
+        },
+        {
+          "text": "Derrick White (15+ Points + Assists) — 12 pts, 7 ast (19)",
+          "hit": true
+        },
+        {
+          "text": "Donovan Mitchell (20+ Points) — 24 pts",
+          "hit": true
+        },
+        {
+          "text": "Evan Mobley (6+ Rebounds) — 8 reb",
+          "hit": true
+        }
+      ]
+    },
     {
       "id": "live-bbl-1",
       "startIso": "2026-12-28T19:15:00+11:00",
