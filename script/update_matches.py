@@ -41,20 +41,27 @@ SPORT_CASE_MAP = {
 ISO_OFFSET_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+(10|11):00$")
 SLUG_RE = re.compile(r"^[a-z0-9-]+$")
 
-# Strict content guard: reject any output containing these terms
+# Strict content guard: reject any output containing genuine gambling/wagering/bookmaker terms
+# (tightened stems & context-aware rules to avoid harmless sports false positives)
 BANNED_PATTERNS = [
-    re.compile(r"\bgambl\w*", re.I),
-    re.compile(r"\bwager\w*", re.I),
+    re.compile(r"\bgambl(?:e|ed|er|ers|es|ing)\b", re.I),
+    re.compile(r"\bwager(?:s|ed|ing)?\b", re.I),
     re.compile(r"\bbet(?:s|ting|tor|tors)?\b", re.I),
-    re.compile(r"\bbookmaker\w*", re.I),
-    re.compile(r"\bodds\b", re.I),
+    re.compile(r"\bbook(?:ie|ies|maker|makers)\b", re.I),
+    re.compile(r"(?<!against the )(?<!at )\bodds\b", re.I),
     re.compile(r"\bstak(?:e|ed|ing)\b", re.I),
-    re.compile(r"\bpayout\w*", re.I),
-    re.compile(r"\bpromo\w*", re.I),
-    re.compile(r"\bbonus\w*", re.I),
-    re.compile(r"\boperator\w*", re.I),
-    re.compile(r"\bpunter\w*", re.I),
+    re.compile(r"\bpayouts?\b", re.I),
+    re.compile(r"\bbankrolls?\b", re.I),
+    re.compile(r"\bparlays?\b", re.I),
+    re.compile(r"\bsame\s+game\s+multis?\b", re.I),
     re.compile(r"\bSGM\b", re.I),
+    re.compile(r"\bpromo(?:s|code|codes|\s+(?:code|codes|offer|offers|bet|bets))\b", re.I),
+    re.compile(r"\bpromotional\s+(?:offer|offers|code|codes|bet|bets|credit|credits)\b", re.I),
+    re.compile(r"\bbonus\s+(?:bet|bets|cash|credit|credits|offer|offers|code|codes|funds|back)\b", re.I),
+    re.compile(r"\bdeposit\s+(?:bonus|code|codes|match|offer|offers)\b", re.I),
+    re.compile(r"\bsign[- ]?up\s+bonus\b", re.I),
+    re.compile(r"\b(?:betting|wagering|gambling|licensed)\s+operators?\b", re.I),
+    re.compile(r"\bpunters?\b", re.I),
     re.compile(r"\bTAB\b"),
     re.compile(r"\bSportsbet\b", re.I),
     re.compile(r"\bLadbrokes\b", re.I),
@@ -62,8 +69,13 @@ BANNED_PATTERNS = [
     re.compile(r"\bNeds\b", re.I),
     re.compile(r"\bPointsBet\b", re.I),
     re.compile(r"\bBlueBet\b", re.I),
-    re.compile(r"\bguarantee\w*\b", re.I),
-    re.compile(r"\bpricing\b", re.I),
+    re.compile(r"\bDabble\b", re.I),
+    re.compile(r"\bUnibet\b", re.I),
+    re.compile(r"\bBetr\b", re.I),
+    re.compile(r"\bPlayUp\b", re.I),
+    re.compile(r"\bguaranteed\s+(?:win|wins|winner|hit|hits|profit|payout|return|returns|money|cash|lock)\b", re.I),
+    re.compile(r"\bguarantee(?:s|d)?\s+(?:a\s+)?(?:win|hit|profit|payout|return|money|cash)\b", re.I),
+    re.compile(r"\b(?:odds|line|market|bookmaker|sportsbook)\s+pricing\b|\bpricing\s+error\b", re.I),
     re.compile(r"\$\d+", re.I),
 ]
 
