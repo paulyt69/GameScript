@@ -612,8 +612,17 @@ a { color: inherit; text-decoration: none; }
   color: var(--emerald-bright); background: var(--emerald-soft); border: 1px solid var(--emerald-border);
   padding: 3px 9px; border-radius: 999px;
 }
-.badge-hit { font-size: 0.72rem; font-weight: 800; color: #062118; background: var(--emerald-bright); padding: 3px 10px; border-radius: 999px; }
-.badge-miss { font-size: 0.72rem; font-weight: 800; color: #fde68a; background: var(--amber-soft); border: 1px solid var(--amber-border); padding: 3px 10px; border-radius: 999px; }
+.badge-hit { font-size: 0.72rem; font-weight: 800; color: #062118; background: var(--emerald-bright); padding: 3px 10px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+.badge-miss { font-size: 0.72rem; font-weight: 800; color: #fde68a; background: var(--amber-soft); border: 1px solid var(--amber-border); padding: 3px 10px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+.sport-cricket { --sport-accent: #10B981; --sport-tint: rgba(16,185,129,0.14); --sport-border: rgba(16,185,129,0.38); }
+.sport-nrl     { --sport-accent: #38BDF8; --sport-tint: rgba(56,189,248,0.14); --sport-border: rgba(56,189,248,0.38); }
+.sport-afl     { --sport-accent: #EF4444; --sport-tint: rgba(239,68,68,0.14);  --sport-border: rgba(239,68,68,0.38); }
+.sport-aleague { --sport-accent: #06B6D4; --sport-tint: rgba(6,182,212,0.14);  --sport-border: rgba(6,182,212,0.38); }
+.sport-nba     { --sport-accent: #F97316; --sport-tint: rgba(249,115,22,0.14); --sport-border: rgba(249,115,22,0.38); }
+.sport-nfl     { --sport-accent: #3B82F6; --sport-tint: rgba(59,130,246,0.14); --sport-border: rgba(59,130,246,0.38); }
+.sport-pill { display: inline-flex; align-items: center; gap: 5px; color: var(--sport-accent, var(--emerald-bright)); background: var(--sport-tint, var(--emerald-soft)); border: 1px solid var(--sport-border, var(--emerald-border)); }
+.sport-card-accent { border-left: 3px solid var(--sport-accent, var(--emerald)); }
+.sport-icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; line-height: 0; }
 .badge-stage { font-size: 0.72rem; font-weight: 700; color: var(--text-secondary); background: rgba(148,163,184,0.12); padding: 3px 10px; border-radius: 999px; }
 h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 8px; }
 .meta { font-size: 0.8rem; color: var(--muted); }
@@ -702,6 +711,70 @@ def sanitize_slug(raw: object) -> str:
     s = base_match_id(raw)
     s = re.sub(r"[^a-z0-9-]+", "-", s).strip("-")
     return s or "match"
+
+
+def get_sport_family(sport_val: object) -> str:
+    s = str(sport_val or "")
+    if s in ("Cricket", "BBL", "WBBL", "Cricket-INTL", "Test", "ODI", "T20I"):
+        return "cricket"
+    if s in ("NRL", "NRLW"):
+        return "nrl"
+    if s == "AFL":
+        return "afl"
+    if s == "A-League":
+        return "aleague"
+    if s == "NBA":
+        return "nba"
+    if s == "NFL":
+        return "nfl"
+    return "cricket"
+
+
+def get_sport_class(sport_val: object) -> str:
+    return f"sport-{get_sport_family(sport_val)}"
+
+
+def get_sport_icon_svg(sport_val: object, size: int = 12) -> str:
+    fam = get_sport_family(sport_val)
+    inner = {
+        "cricket": '<circle cx="12" cy="12" r="9"></circle><path d="M7.2 7.2c2.2 2.4 3.4 4.1 5.6 6.5"></path><path d="M11.2 11.2c2.2 2.4 3.4 4.1 5.6 6.5" stroke-dasharray="1.8 2"></path><path d="M6.8 9.2l2.1-2.1"></path><path d="M15.1 17.1l2.1-2.1"></path>',
+        "nrl": '<ellipse cx="12" cy="12" rx="10" ry="6.2" transform="rotate(-18 12 12)"></ellipse><path d="M4.2 14.6c4.2-2.6 11.4-4.9 15.6-5.2"></path>',
+        "afl": '<ellipse cx="12" cy="12" rx="6.5" ry="10" transform="rotate(20 12 12)"></ellipse><line x1="12" y1="2.4" x2="12" y2="21.6" transform="rotate(20 12 12)"></line>',
+        "aleague": '<circle cx="12" cy="12" r="9.2"></circle><polygon points="12,7.8 15.8,10.5 14.3,14.8 9.7,14.8 8.2,10.5"></polygon><line x1="12" y1="2.8" x2="12" y2="7.8"></line><line x1="20.6" y1="9" x2="15.8" y2="10.5"></line><line x1="17.2" y1="19.5" x2="14.3" y2="14.8"></line><line x1="6.8" y1="19.5" x2="9.7" y2="14.8"></line><line x1="3.4" y1="9" x2="8.2" y2="10.5"></line>',
+        "nba": '<circle cx="12" cy="12" r="9.2"></circle><line x1="2.8" y1="12" x2="21.2" y2="12"></line><line x1="12" y1="2.8" x2="12" y2="21.2"></line><path d="M5.6 5.6c2.6 2.6 2.6 10.2 0 12.8"></path><path d="M18.4 5.6c-2.6 2.6-2.6 10.2 0 12.8"></path>',
+        "nfl": '<ellipse cx="12" cy="12" rx="10" ry="6" transform="rotate(-35 12 12)"></ellipse><g transform="rotate(-35 12 12)"><line x1="8" y1="12" x2="16" y2="12"></line><line x1="9.5" y1="10" x2="9.5" y2="14"></line><line x1="12" y1="9.7" x2="12" y2="14.3"></line><line x1="14.5" y1="10" x2="14.5" y2="14"></line></g>',
+    }.get(fam, "")
+    return f'<span class="sport-icon" aria-hidden="true"><svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">{inner}</svg></span>'
+
+
+def format_read_label(sport_val: object, count: int) -> str:
+    s = str(sport_val or "")
+    if s in ("Cricket-INTL", "Test", "ODI", "T20I"):
+        return "1 Standalone Read" if count == 1 else f"{count} Standalone Reads"
+    if s in ("BBL", "WBBL", "NBA", "NFL") and count >= 4:
+        return f"{count}-Leg Combo Read"
+    return "1 Stat Pick" if count == 1 else f"{count} Stat Picks"
+
+
+def dated_match_slug(item: dict) -> str:
+    raw = str(item.get("slug") or item.get("id") or "match").strip().lower()
+    raw = re.sub(r"[^a-z0-9-]+", "-", raw).strip("-") or "match"
+    if DATE_SUFFIX_RE.search(raw):
+        return raw
+    for key in ("startIso", "dateIso"):
+        iso = item.get(key)
+        if iso:
+            try:
+                ymd = parse_iso_timestamp(str(iso)).astimezone(SYDNEY_TZ).strftime("%Y-%m-%d")
+                return f"{raw}-{ymd}"
+            except Exception:
+                pass
+    lbl = item.get("dateLabel")
+    if lbl:
+        m = re.search(r"(\d{4}-\d{2}-\d{2})", str(lbl))
+        if m:
+            return f"{raw}-{m.group(1)}"
+    return raw
 
 
 def esc(val: object) -> str:
@@ -800,7 +873,7 @@ def render_related_html(teams: list[str], current_slug: str, all_results: list[d
         return ""
     related = []
     for r in all_results:
-        r_slug = sanitize_slug(r.get("id"))
+        r_slug = dated_match_slug(r)
         if r_slug == current_slug:
             continue
         r_match_low = str(r.get("match") or "").lower()
@@ -812,11 +885,11 @@ def render_related_html(teams: list[str], current_slug: str, all_results: list[d
         return ""
     items = []
     for r in related:
-        r_slug = sanitize_slug(r.get("id"))
+        r_slug = dated_match_slug(r)
         badge_cls = "badge-hit" if r.get("outcome") == "Hit" else "badge-miss"
         items.append(
             f'<a class="related-link" href="{SITE_URL}/matches/{esc(r_slug)}/">'
-            f'<span><span class="league-pill" style="margin-right:7px">{esc(r.get("league"))}</span>'
+            f'<span><span class="league-pill sport-pill {get_sport_class(r.get("league"))}" style="margin-right:7px">{get_sport_icon_svg(r.get("league"), 11)}{esc(r.get("league"))}</span>'
             f'<strong>{esc(r.get("match"))}</strong> '
             f'<span class="meta">&middot; {esc(format_syd_date(r.get("startIso")))}</span></span>'
             f'<span class="{badge_cls}">{esc(r.get("outcome"))} ({int(r.get("hits", 0))}/{int(r.get("legCount", 0))})</span>'
@@ -880,7 +953,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
 
     # 1. Active matches
     for m in matches:
-        slug = sanitize_slug(m.get("slug"))
+        slug = dated_match_slug(m)
         if slug in seen_slugs:
             continue
         seen_slugs.add(slug)
@@ -894,10 +967,10 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         stage_blocks = []
         conf_stage = stages.get("confirmed")
         if isinstance(conf_stage, dict) and conf_stage.get("reads"):
-            stage_blocks.append(render_stage_panel(conf_stage, "Post-Toss / Confirmed Read", conf_stage.get("badgeText") or "Confirmed"))
+            stage_blocks.append(render_stage_panel(conf_stage, "Post-Toss / Confirmed Read", format_read_label(sport, len(conf_stage.get("reads") or []))))
         early_stage = stages.get("early")
         if isinstance(early_stage, dict) and early_stage.get("reads"):
-            reads_lbl = "Standalone Reads" if sport in ("Cricket-INTL", "Test", "ODI", "T20I") else (early_stage.get("badgeText") or "Early Preview")
+            reads_lbl = format_read_label(sport, len(early_stage.get("reads") or []))
             stage_blocks.append(render_stage_panel(early_stage, "Early Preview", reads_lbl))
 
         related_html = render_related_html(
@@ -910,9 +983,9 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
       <span>&middot;</span>
       <a href="{SITE_URL}/archive/">Full Archive</a>
     </div>
-    <section class="hero">
+    <section class="hero sport-card-accent {get_sport_class(sport)}">
       <div class="hero-top">
-        <span class="league-pill">{esc(m.get("leagueLabel") or sport)}</span>
+        <span class="league-pill sport-pill {get_sport_class(sport)}">{get_sport_icon_svg(sport, 12)}{esc(m.get("leagueLabel") or sport)}</span>
         <span class="badge-stage">{esc("Confirmed" if m.get("defaultStage") == "confirmed" else "Early Preview")}</span>
       </div>
       <h1>{esc(matchup)}</h1>
@@ -929,7 +1002,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
 
     # 2. Historical results
     for r in results:
-        slug = sanitize_slug(r.get("id"))
+        slug = dated_match_slug(r)
         if slug in seen_slugs:
             continue
         seen_slugs.add(slug)
@@ -957,9 +1030,9 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
       <span>&middot;</span>
       <a href="{SITE_URL}/archive/">Full Archive</a>
     </div>
-    <section class="hero">
+    <section class="hero sport-card-accent {get_sport_class(league)}">
       <div class="hero-top">
-        <span class="league-pill">{esc(league)}</span>
+        <span class="league-pill sport-pill {get_sport_class(league)}">{get_sport_icon_svg(league, 12)}{esc(league)}</span>
         <span class="{badge_cls}">{esc(outcome)} &middot; {hits}/{leg_count}</span>
       </div>
       <h1>{esc(matchup)}</h1>
@@ -990,10 +1063,10 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         for i, lbl in enumerate(filter_labels)
     )
     rows_html = "".join(
-        f'<a class="archive-row" href="{SITE_URL}/matches/{esc(sanitize_slug(r.get("id")))}/" '
+        f'<a class="archive-row sport-card-accent {get_sport_class(r.get("league"))}" href="{SITE_URL}/matches/{esc(dated_match_slug(r))}/" '
         f'data-league="{esc(r.get("league"))}" data-hit="{1 if r.get("outcome") == "Hit" else 0}" '
         f'data-hits="{int(r.get("hits", 0))}" data-legs="{int(r.get("legCount", 0))}">'
-        f'<div><div class="archive-title"><span class="league-pill">{esc(r.get("league"))}</span>'
+        f'<div><div class="archive-title"><span class="league-pill sport-pill {get_sport_class(r.get("league"))}">{get_sport_icon_svg(r.get("league"), 11)}{esc(r.get("league"))}</span>'
         f'<span>{esc(r.get("match"))}</span></div>'
         f'<div class="archive-meta">{esc(format_syd_date(r.get("startIso")))} &middot; {esc(r.get("venue"))} &middot; {int(r.get("hits", 0))}/{int(r.get("legCount", 0))} legs</div></div>'
         f'<span class="{"badge-hit" if r.get("outcome") == "Hit" else "badge-miss"}">{esc(r.get("outcome"))}</span>'
