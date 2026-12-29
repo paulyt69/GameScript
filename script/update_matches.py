@@ -614,12 +614,12 @@ a { color: inherit; text-decoration: none; }
 }
 .badge-hit { font-size: 0.72rem; font-weight: 800; color: #062118; background: var(--emerald-bright); padding: 3px 10px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
 .badge-miss { font-size: 0.72rem; font-weight: 800; color: #fde68a; background: var(--amber-soft); border: 1px solid var(--amber-border); padding: 3px 10px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
-.sport-cricket { --sport-accent: #10B981; --sport-tint: rgba(16,185,129,0.14); --sport-border: rgba(16,185,129,0.38); }
-.sport-nrl     { --sport-accent: #38BDF8; --sport-tint: rgba(56,189,248,0.14); --sport-border: rgba(56,189,248,0.38); }
-.sport-afl     { --sport-accent: #EF4444; --sport-tint: rgba(239,68,68,0.14);  --sport-border: rgba(239,68,68,0.38); }
-.sport-aleague { --sport-accent: #06B6D4; --sport-tint: rgba(6,182,212,0.14);  --sport-border: rgba(6,182,212,0.38); }
-.sport-nba     { --sport-accent: #F97316; --sport-tint: rgba(249,115,22,0.14); --sport-border: rgba(249,115,22,0.38); }
-.sport-nfl     { --sport-accent: #3B82F6; --sport-tint: rgba(59,130,246,0.14); --sport-border: rgba(59,130,246,0.38); }
+.sport-cricket { --sport-accent: #06B6D4; --sport-tint: rgba(6,182,212,0.12);  --sport-border: rgba(6,182,212,0.44);  --sport-ink: #062028; }
+.sport-nrl     { --sport-accent: #22C55E; --sport-tint: rgba(34,197,94,0.12);  --sport-border: rgba(34,197,94,0.44);  --sport-ink: #052212; }
+.sport-afl     { --sport-accent: #EF4444; --sport-tint: rgba(239,68,68,0.12);  --sport-border: rgba(239,68,68,0.44);  --sport-ink: #ffffff; }
+.sport-aleague { --sport-accent: #EAB308; --sport-tint: rgba(234,179,8,0.12);  --sport-border: rgba(234,179,8,0.46);  --sport-ink: #1f1702; }
+.sport-nba     { --sport-accent: #F97316; --sport-tint: rgba(249,115,22,0.12); --sport-border: rgba(249,115,22,0.44); --sport-ink: #1f0e02; }
+.sport-nfl     { --sport-accent: #3B82F6; --sport-tint: rgba(59,130,246,0.12); --sport-border: rgba(59,130,246,0.46); --sport-ink: #ffffff; }
 .sport-pill { display: inline-flex; align-items: center; gap: 5px; color: var(--sport-accent, var(--emerald-bright)); background: var(--sport-tint, var(--emerald-soft)); border: 1px solid var(--sport-border, var(--emerald-border)); }
 .sport-card-accent { border-left: 3px solid var(--sport-accent, var(--emerald)); }
 .sport-icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; line-height: 0; }
@@ -669,10 +669,13 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
 .archive-filters { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
 .archive-filters::-webkit-scrollbar { display: none; }
 .filter-btn {
-  flex-shrink: 0; font-size: 0.76rem; font-weight: 700; color: var(--muted);
+  flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;
+  font-size: 0.76rem; font-weight: 700; color: var(--muted);
   background: var(--card); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; cursor: pointer;
 }
-.filter-btn.active { color: #062118; background: var(--emerald-bright); border-color: var(--emerald-bright); }
+.filter-btn[data-filter="All"].active { color: #0B1220; background: #F8FAFC; border-color: #F8FAFC; }
+.filter-btn[class*="sport-"] { color: var(--sport-accent); background: var(--sport-tint); border-color: var(--sport-border); }
+.filter-btn[class*="sport-"].active { color: var(--sport-ink); background: var(--sport-accent); border-color: var(--sport-accent); }
 .summary-pill {
   display: inline-block; font-size: 0.74rem; font-weight: 700; color: var(--emerald-bright);
   background: var(--emerald-soft); border: 1px solid var(--emerald-border);
@@ -1059,7 +1062,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
 
     filter_labels = ["All", "Cricket", "BBL", "WBBL", "Internationals", "NRL", "NRLW", "AFL", "A-League", "NBA", "NFL"]
     filters_html = "".join(
-        f'<button type="button" class="filter-btn {"active" if i == 0 else ""}" data-filter="{esc(lbl)}">{esc(lbl)}</button>'
+        f'<button type="button" class="filter-btn {("" if lbl == "All" else get_sport_class("Cricket-INTL" if lbl == "Internationals" else lbl))} {"active" if i == 0 else ""}" data-filter="{esc(lbl)}">{("" if lbl == "All" else get_sport_icon_svg("Cricket-INTL" if lbl == "Internationals" else lbl, 12))}{esc(lbl)}</button>'
         for i, lbl in enumerate(filter_labels)
     )
     rows_html = "".join(
