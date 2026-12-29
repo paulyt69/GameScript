@@ -1410,6 +1410,74 @@
       background: var(--emerald-soft);
     }
 
+    .slate-request-note {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(15, 22, 38, 0.6);
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .slate-request-note a {
+      color: var(--emerald-bright);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .slate-request-note a:hover {
+      text-decoration: underline;
+    }
+
+    .subtabs-wrap {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .subtabs-wrap::-webkit-scrollbar {
+      display: none;
+    }
+
+    .subtabs-wrap:empty {
+      display: none;
+    }
+
+    .subtab-btn {
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 22, 38, 0.75);
+      color: var(--muted);
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .subtab-btn:hover {
+      color: var(--text-secondary);
+      border-color: var(--border-strong);
+    }
+
+    .subtab-btn.active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--emerald-border);
+      color: var(--emerald-bright);
+    }
+
+    .stage-opt:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
     .compliance-box {
       background: rgba(17, 24, 39, 0.72);
       border: 1px solid var(--border);
@@ -1608,6 +1676,7 @@
       </div>
 
       <nav class="tabs-wrap" id="sportTabs" aria-label="Filter matches by sport"></nav>
+      <nav class="subtabs-wrap" id="subTabs" aria-label="Filter sub-category"></nav>
     </div>
   </header>
 
@@ -1666,7 +1735,12 @@
 
   <script>
     (function () {
-      const SPORTS = ["All", "BBL", "WBBL", "NRL", "NRLW", "AFL", "A-League", "NFL", "NBA"];
+      const SPORTS = ["All", "Cricket", "NRL", "AFL", "A-League", "NBA", "NFL"];
+      const CRICKET_INTL_CODES = ["Cricket-INTL", "Test", "ODI", "T20I"];
+      const SUB_TABS = {
+        Cricket: ["All Cricket", "BBL", "WBBL", "Internationals"],
+        NRL: ["All NRL", "NRL", "NRLW"]
+      };
 
       // Dynamic state loaded from ./matches.json
       let SLATE_DATE = "";
@@ -1676,6 +1750,31 @@
       let loadError = null;
 
       let activeSport = "All";
+      let activeSubTab = null;
+
+      function matchesActiveFilter(sportVal) {
+        if (activeSport === "All") return true;
+        if (activeSport === "Cricket") {
+          if (activeSubTab === "BBL") return sportVal === "BBL";
+          if (activeSubTab === "WBBL") return sportVal === "WBBL";
+          if (activeSubTab === "Internationals") return CRICKET_INTL_CODES.includes(sportVal);
+          return sportVal === "BBL" || sportVal === "WBBL" || CRICKET_INTL_CODES.includes(sportVal);
+        }
+        if (activeSport === "NRL") {
+          if (activeSubTab === "NRL") return sportVal === "NRL";
+          if (activeSubTab === "NRLW") return sportVal === "NRLW";
+          return sportVal === "NRL" || sportVal === "NRLW";
+        }
+        return sportVal === activeSport;
+      }
+
+      function isCricketIntl(sportVal) {
+        return CRICKET_INTL_CODES.includes(sportVal);
+      }
+
+      function hasConfirmedStage(m) {
+        return !!(m && m.stages && m.stages.confirmed && Array.isArray(m.stages.confirmed.reads) && m.stages.confirmed.reads.length);
+      }
       const matchStageState = {};
       const nrlRevealState = {};
       const expandedResults = {};
@@ -1735,6 +1834,7 @@
 
 
       const sportTabsEl = document.getElementById("sportTabs");
+      const subTabsEl = document.getElementById("subTabs");
       const appRootEl = document.getElementById("appRoot");
       const toastEl = document.getElementById("toast");
 
@@ -1789,6 +1889,16 @@
           const isActive = sport === activeSport;
           return `<button type="button" class="tab-btn ${isActive ? "active" : ""}" data-sport="${escapeHtml(sport)}">${escapeHtml(sport)}</button>`;
         }).join("");
+        const subs = SUB_TABS[activeSport];
+        if (subs && subs.length) {
+          if (!activeSubTab || !subs.includes(activeSubTab)) activeSubTab = subs[0];
+          subTabsEl.innerHTML = subs.map((sub) => {
+            const isSubActive = sub === activeSubTab;
+            return `<button type="button" class="subtab-btn ${isSubActive ? "active" : ""}" data-subtab="${escapeHtml(sub)}">${escapeHtml(sub)}</button>`;
+          }).join("");
+        } else {
+          subTabsEl.innerHTML = "";
+        }
       }
 
       function getStageBadgeClass(match, stageKey) {
@@ -1797,8 +1907,9 @@
       }
 
       function renderMatchCard(m) {
-        const currentStageKey = matchStageState[m.slug] || m.defaultStage;
-        const stageData = m.stages[currentStageKey];
+        let currentStageKey = matchStageState[m.slug] || m.defaultStage;
+        if (currentStageKey === "confirmed" && !hasConfirmedStage(m)) currentStageKey = "early";
+        const stageData = m.stages[currentStageKey] || m.stages.early;
         const badgeCls = getStageBadgeClass(m, currentStageKey);
 
         return `
@@ -1840,21 +1951,36 @@
         `;
       }
 
+      function getResultsHeading(items) {
+        const months = [];
+        for (const r of items) {
+          if (!r.startIso) continue;
+          const d = new Date(r.startIso);
+          if (isNaN(d.getTime())) continue;
+          const lbl = new Intl.DateTimeFormat("en-AU", { month: "short", year: "numeric", timeZone: "Australia/Sydney" }).format(d);
+          if (!months.includes(lbl)) months.push(lbl);
+        }
+        if (months.length === 1) return `Results Log — ${months[0]}`;
+        if (months.length > 1) return `Results Log — ${months[months.length - 1]} – ${months[0]}`;
+        return "Results Log";
+      }
+
       function renderResultsSection() {
-        if (activeSport !== "All" && activeSport !== "BBL" && activeSport !== "WBBL") return "";
-        const visibleResults = activeSport === "All"
-          ? PRE_LAUNCH_RESULTS
-          : PRE_LAUNCH_RESULTS.filter((r) => r.league === activeSport);
+        const visibleResults = PRE_LAUNCH_RESULTS.filter((r) => matchesActiveFilter(r.league));
         if (!visibleResults.length) return "";
 
         const fullHits = visibleResults.filter((r) => r.outcome === "Hit").length;
-        const nearMisses = visibleResults.filter((r) => r.outcome !== "Hit").length;
+        const oneLegMisses = visibleResults.filter((r) => r.outcome !== "Hit" && (r.legCount - r.hits) === 1).length;
+        const multiLegMisses = visibleResults.filter((r) => r.outcome !== "Hit" && (r.legCount - r.hits) >= 2).length;
         const legsHit = visibleResults.reduce((sum, r) => sum + r.hits, 0);
         const legsTotal = visibleResults.reduce((sum, r) => sum + r.legCount, 0);
 
-        const summaryBadge = nearMisses > 0
-          ? `${fullHits}/${visibleResults.length} Full Hits · ${nearMisses} One-Leg ${nearMisses === 1 ? "Miss" : "Misses"} · ${legsHit}/${legsTotal} Legs Hit`
-          : `${fullHits}/${visibleResults.length} Full ${fullHits === 1 ? "Hit" : "Hits"} · ${legsHit}/${legsTotal} Legs Hit`;
+        const badgeParts = [`${fullHits}/${visibleResults.length} Full ${fullHits === 1 ? "Hit" : "Hits"}`];
+        if (oneLegMisses > 0) badgeParts.push(`${oneLegMisses} One-Leg ${oneLegMisses === 1 ? "Miss" : "Misses"}`);
+        if (multiLegMisses > 0) badgeParts.push(`${multiLegMisses} Multi-Leg ${multiLegMisses === 1 ? "Miss" : "Misses"}`);
+        badgeParts.push(`${legsHit}/${legsTotal} Legs Hit`);
+        const summaryBadge = badgeParts.join(" · ");
+        const resultsHeading = getResultsHeading(visibleResults);
 
         const itemsHtml = visibleResults.map((r) => {
           const isOpen = !!expandedResults[r.id];
@@ -1905,10 +2031,10 @@
               <div>
                 <h2 class="results-title">
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
-                  Results Log &mdash; Dec 2026
+                  ${escapeHtml(resultsHeading)}
                 </h2>
                 <p class="results-sub">
-                  Tracked Dec 2026 results (including pre-launch test runs before launch on 28 Dec). Past results do not indicate future outcomes.
+                  Tracked results (including pre-launch test runs before launch on 28 Dec). Past results do not indicate future outcomes.
                 </p>
               </div>
               <span class="results-summary-pill">${escapeHtml(summaryBadge)}</span>
@@ -1971,7 +2097,7 @@
       }
 
       function renderFeedView() {
-        const filtered = activeSport === "All" ? MATCHES : MATCHES.filter((m) => m.sport === activeSport);
+        const filtered = MATCHES.filter((m) => matchesActiveFilter(m.sport));
         const dateGroups = groupMatchesByDate(filtered);
 
         let groupsHtml = dateGroups.map((group) => {
@@ -2018,6 +2144,11 @@
             </div>
 
             ${groupsHtml}
+            ${(activeSport === "NBA" || activeSport === "NFL") ? `
+              <p class="slate-request-note">
+                Big slate today? Looking for another NBA or NFL matchup? Contact <a href="mailto:hello@gamescript.com.au">hello@gamescript.com.au</a>
+              </p>
+            ` : ""}
             ${renderResultsSection()}
           </div>
         `;
@@ -2030,12 +2161,14 @@
           return;
         }
 
-        const stageKey = matchStageState[match.slug] || match.defaultStage;
-        const stage = match.stages[stageKey];
+        const confirmedReady = hasConfirmedStage(match);
+        let stageKey = matchStageState[match.slug] || match.defaultStage;
+        if (stageKey === "confirmed" && !confirmedReady) stageKey = "early";
+        const stage = match.stages[stageKey] || match.stages.early;
         const badgeCls = getStageBadgeClass(match, stageKey);
         const isScorelinesRevealed = !!nrlRevealState[match.slug];
 
-        const nrlwBanner = match.isNrlw
+        const nrlwBanner = match.sport === "NRLW"
           ? `
             <div class="notice-banner notice-teal">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:2px;" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
@@ -2147,9 +2280,9 @@
                   Early Preview
                   <small>Day before / team list</small>
                 </button>
-                <button type="button" class="stage-opt ${stageKey === "confirmed" ? "active" : ""}" data-stage-slug="${escapeHtml(match.slug)}" data-stage="confirmed">
+                <button type="button" class="stage-opt ${stageKey === "confirmed" ? "active" : ""}" data-stage-slug="${escapeHtml(match.slug)}" data-stage="confirmed" ${confirmedReady ? "" : "disabled"}>
                   Post-Toss / Confirmed
-                  <small>Final teams &amp; conditions</small>
+                  <small>${confirmedReady ? "Final teams &amp; conditions" : "Pending"}</small>
                 </button>
               </div>
               <div class="stage-updated-line">
@@ -2186,9 +2319,9 @@
               <div class="panel-title">
                 <span class="panel-title-left">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 14 15 20 7"></polyline><circle cx="20" cy="7" r="1.5"></circle></svg>
-                  Correlated Player Reads
+                  ${isCricketIntl(match.sport) ? "Standalone Reads" : "Correlated Player Reads"}
                 </span>
-                <span class="panel-badge">${stage.reads.length} legs</span>
+                <span class="panel-badge">${stage.reads.length} ${isCricketIntl(match.sport) ? (stage.reads.length === 1 ? "read" : "reads") : (stage.reads.length === 1 ? "leg" : "legs")}</span>
               </div>
               <div class="reads-list">
                 ${stage.reads
@@ -2289,6 +2422,18 @@
         const btn = e.target.closest("[data-sport]");
         if (!btn) return;
         activeSport = btn.getAttribute("data-sport");
+        activeSubTab = SUB_TABS[activeSport] ? SUB_TABS[activeSport][0] : null;
+        if (getCurrentRoute().view === "detail") {
+          window.location.hash = "#/";
+        } else {
+          renderApp(false);
+        }
+      });
+
+      subTabsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-subtab]");
+        if (!btn) return;
+        activeSubTab = btn.getAttribute("data-subtab");
         if (getCurrentRoute().view === "detail") {
           window.location.hash = "#/";
         } else {
