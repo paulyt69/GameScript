@@ -26,10 +26,17 @@ SYDNEY_TZ = ZoneInfo("Australia/Sydney")
 MATCHES_PATH = Path("matches.json")
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-helium").strip() or "gemini-helium"
 
-ALLOWED_SPORTS = {"BBL", "WBBL", "NRL", "NRLW", "AFL", "A-League", "NFL", "NBA"}
+ALLOWED_SPORTS = {"BBL", "WBBL", "Cricket-INTL", "Test", "ODI", "T20I", "NRL", "NRLW", "AFL", "A-League", "NFL", "NBA"}
 SPORT_CASE_MAP = {
     "bbl": "BBL",
     "wbbl": "WBBL",
+    "cricket-intl": "Cricket-INTL",
+    "cricket intl": "Cricket-INTL",
+    "international": "Cricket-INTL",
+    "internationals": "Cricket-INTL",
+    "test": "Cricket-INTL",
+    "odi": "Cricket-INTL",
+    "t20i": "Cricket-INTL",
     "nrl": "NRL",
     "nrlw": "NRLW",
     "afl": "AFL",
@@ -38,6 +45,13 @@ SPORT_CASE_MAP = {
     "nfl": "NFL",
     "nba": "NBA",
 }
+DATE_SUFFIX_RE = re.compile(r"-\d{4}-\d{2}-\d{2}$")
+
+
+def base_match_id(raw_id: object) -> str:
+    if not isinstance(raw_id, str):
+        return ""
+    return DATE_SUFFIX_RE.sub("", raw_id.strip().lower())
 ISO_OFFSET_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+(10|11):00$")
 SLUG_RE = re.compile(r"^[a-z0-9-]+$")
 
@@ -110,11 +124,11 @@ def is_match_confirmed(m: dict) -> bool:
 
 def split_existing_matches(matches: list[dict], results: list[dict]) -> tuple[list[dict], list[dict]]:
     """Partition active matches into (locked_matches, editable_matches)."""
-    finished_ids = {r.get("id") for r in results if r.get("id")}
+    finished_ids = {base_match_id(r.get("id")) for r in results if r.get("id")}
     locked: list[dict] = []
     editable: list[dict] = []
     for m in matches:
-        if m.get("slug") in finished_ids or is_match_confirmed(m):
+        if base_match_id(m.get("slug")) in finished_ids or is_match_confirmed(m):
             locked.append(m)
         else:
             editable.append(m)
@@ -153,8 +167,9 @@ Current Sydney time: {time_str}
 Target slateDate string: "{slate_str}"
 
 Task (use Google Search grounding to check real, live, up-to-date information):
-1. Check real upcoming fixtures for the next 24 to 48 hours across: BBL, WBBL, NRL, NRLW, AFL, A-League, NFL, NBA.
-   - Keep UP TO 2 featured matches per active sport (e.g., BBL, NBA, NFL, A-League) to keep output concise, fast, and punchy.
+1. Check real upcoming fixtures for the next 24 to 48 hours across: BBL, WBBL, Cricket-INTL (Australia, England, and India men's Tests, ODIs, T20Is), NRL, NRLW, AFL, A-League, NFL, NBA.
+   - BBL, WBBL, Cricket-INTL, NRL, NRLW, AFL, A-League: Include ALL matches starting within the next 24 hours (no marquee filter).
+   - NBA and NFL: Include ALL matches starting within the next 24 hours if there are 5 or fewer; if a slate has more than 5, include up to 5 prioritizing nationally televised / primetime / best combined-record matchups (so big 10-14 game slates stay well within output and timeout limits).
    - DO NOT re-generate or include any LOCKED/confirmed match listed below inside "matches" (saves tokens; Python preserves locked cards automatically until they move to "newResults").
    - Keep inactive/off-season sports empty — NEVER invent fake or placeholder matches.
 2. For each upcoming match, check if the toss / bat flip or final confirmed team sheet / starting XI / lineups have been announced.
@@ -178,16 +193,18 @@ Strict GameScript Rules:
 - ZERO mentions of gambling, betting, wagering, bookmakers, odds, stakes, payouts, bonus bets, promo labels, operators, or meta-omission phrases.
 - ZERO dollar signs ($) or "guaranteed" phrasing.
 Sport-by-Sport Analysis Playbooks (public-safe wording only; apply strictly when building reads & scripts):
+- Cricket-INTL (AU, ENG, IND men's Tests, ODIs, T20Is): Single stage ONLY ("stages": {{"early": ...}}, omit "confirmed"). Output 1-2 standalone high-conviction player/match stat reads per match (no forced 4-leg combo, no post-toss churn; mark any late withdrawal as "Void" if needed). Use "Standalone Reads" / "Key Player Reads" wording only. Factor pitch wear/seam/spin, venue records, series context, and weather.
 - BBL & WBBL: Bat flip is 30 minutes before scheduled start time (e.g., 6:45 pm AEDT for a 7:15 pm AEDT match, with final playing XIs confirmed ~25 min before start / ~6:50 pm AEDT). NEVER claim 18:30 / 45 minutes early. ALWAYS a 4-leg player core (1 batter + 1 bowler per team). Full-match stats only (e.g., "15+ Runs", "20+ Runs", "1+ Wicket"). NO match totals, NO phase-specific props (Powerplay/Power Surge/overs ranges). Evaluate boundary dimensions (<60m square = boundary risk), pitch/new-ball swing (fade openers vs swing/green deck; target openers on flat decks; watch #3 squeeze), venue-specific player splits ("course & distance"), dew/humidity for 2nd innings, frontline death-over bowlers (overs 16-20) over economical middle-overs finger-spinners, never lower-order batters (#5-7), and no H2H double-dipping.
 - NFL: 2-4 positively correlated legs riding ONE clear game script (avoid contradictory RB smash + inflated same-team passing unless chasing). Check Friday status report and official 90-min inactives. Check dome vs outdoor wind (15-20+ mph compresses passing/kicking and boosts rushing/short routes). Prioritize target share, route participation, snap %, red-zone touches, opponent defensive splits (rush yds/gm vs pass yds/gm allowed — don't force RB rushing volume into a top run defense), and major O-line injuries (shift to quick checkdowns/RB receptions).
 - NBA: 2-4 correlated legs built around 1-2 high-usage players and ONE clear game script (avoid stacking competing volume on 3+ stars on the same team). Check early injury/back-to-back rest status and confirmed starters / late scratches (~30 min pre-tip). Factor on/off usage boosts, pace + opponent defensive profile (rim protection, perimeter 3PT allowed, rebounding), and blowout risk (10+ pt spreads = avoid late-game full-match overs for stars who may sit the 4th quarter; watch back-to-back / 3-in-4 travel fatigue).
 - A-League: 3-5 positively correlated legs built around ONE clear script (shootout vs dominant control). Check confirmed starting XIs (~60 min pre-kickoff), missing CBs/GKs/#6s, set-piece/penalty takers, ACL/travel fatigue (Perth/NZ flights), 30°C+ heat (slower 1H, open 2H), rain/wind, last 5 home/away xG/xGA (not misleading scorelines), 2nd-half goal skew, referee/derby friction, and per-90 Shots/SoT & Fouls (last 5-10 starts only, avoiding players subbed at ~60').
 - NRL: Anytime Try Scorer, H2H / Pick Your Own Line, Pick Your Own Over Total, plus optional "projectedScorelines" array (Top 5). ZERO Try Assists, Run Metres, or Tackles.
 - NRLW: 70-minute format, no 6-again rule. Anytime Try Scorer + H2H / Line only. ZERO match totals and ZERO projectedScorelines.
-- "sport" and "league" MUST use exact case: "BBL", "WBBL", "NRL", "NRLW", "AFL", "A-League", "NFL", "NBA".
+- "sport" and "league" MUST use exact case: "BBL", "WBBL", "Cricket-INTL", "NRL", "NRLW", "AFL", "A-League", "NFL", "NBA".
 - For "stages.confirmed", "diffNote" MUST be a single punchy, mobile-first "What changed?" sentence (e.g., "Smith is opening after the toss, so his projected runs moved up." or "No late XI changes — core 4-leg read holds unchanged."). Do not prefix it with "Post-Toss Update:".
 - All "startIso" fields MUST be ISO-8601 strings ending with "+11:00" (AEDT) or "+10:00" (AEST), e.g., "2026-12-29T19:15:00+11:00".
-- Match schema keys: "slug", "sport", "leagueLabel", "teamA", "teamB", "shortA", "shortB", "startIso", "venue", "defaultStage", "statusGroup", "isSample" (false), "anglePreview", "stages" (with "early" and "confirmed").
+- Match schema keys: "slug", "sport", "leagueLabel", "teamA", "teamB", "shortA", "shortB", "startIso", "venue", "defaultStage", "statusGroup", "isSample" (false), "anglePreview", "stages".
+- TOKEN-SAVING SINGLE-STAGE RULE: For unconfirmed "early" matches (and all "Cricket-INTL" matches), output ONLY "stages": {{"early": ...}} and omit "stages.confirmed" (or set it to null). Only populate "stages.confirmed" once toss/inactives/XIs are genuinely confirmed and "defaultStage" is "confirmed".
 - Each stage keys: "badgeText", "updated", "diffNote" (string or null), "script", "conditions" (list of 2-4 {{"label", "value"}}), "reads" (list of {{"player", "team", "angle", "rationale"}}).
 - newResults item keys: "id", "startIso", "league", "match", "venue", "hits", "legCount", "outcome" ("Hit" or "1 Leg Short" etc.), "note", "legs" (list of {{"text", "hit": true/false}}).
 
@@ -327,22 +344,21 @@ def merge_matches(
     - New upcoming matches are appended cleanly.
     - Output is sorted chronologically by startIso ascending (None/TBC last).
     """
-    finished_ids = {r.get("id") for r in merged_results if r.get("id")}
+    finished_ids = {base_match_id(r.get("id")) for r in merged_results if r.get("id")}
     locked_by_slug: dict[str, dict] = {}
     for m in existing_matches:
         slug = m.get("slug")
-        if slug and is_match_confirmed(m) and slug not in finished_ids:
+        if slug and is_match_confirmed(m) and base_match_id(slug) not in finished_ids:
             locked_by_slug[slug] = copy.deepcopy(m)
 
     merged_by_slug: dict[str, dict] = dict(locked_by_slug)
     for inc in incoming_matches:
         if not isinstance(inc, dict):
             continue
-        normalize_match(inc)
         slug = inc.get("slug")
         if not slug:
             continue
-        if slug in finished_ids:
+        if base_match_id(slug) in finished_ids:
             print(f"Skipping finished match '{slug}' from active feed (already in results).", flush=True)
             continue
         if slug in locked_by_slug:
@@ -487,13 +503,23 @@ def validate_payload(data: dict, existing_results: list[dict]) -> None:
             raise ValueError(f"{lbl}: startIso must use +10:00 or +11:00 offset, got '{m['startIso']}'")
         if m["defaultStage"] not in ("early", "confirmed"):
             raise ValueError(f"{lbl}: defaultStage must be 'early' or 'confirmed'")
+        if m["statusGroup"] not in ("early", "confirmed"):
+            raise ValueError(f"{lbl}: statusGroup must be 'early' or 'confirmed'")
         if m["sport"] == "NRLW" and m.get("projectedScorelines"):
             raise ValueError(f"{lbl}: NRLW must not include projectedScorelines")
         stages = m["stages"]
-        if not isinstance(stages, dict) or "early" not in stages or "confirmed" not in stages:
-            raise ValueError(f"{lbl}: stages must include 'early' and 'confirmed'")
+        if not isinstance(stages, dict) or not isinstance(stages.get("early"), dict):
+            raise ValueError(f"{lbl}: stages must include valid 'early' dict")
         validate_stage(stages["early"], f"{lbl}.stages.early", m["sport"])
-        validate_stage(stages["confirmed"], f"{lbl}.stages.confirmed", m["sport"])
+        conf_stage = stages.get("confirmed")
+        if m["defaultStage"] == "confirmed":
+            if not isinstance(conf_stage, dict):
+                raise ValueError(f"{lbl}: defaultStage='confirmed' requires valid stages.confirmed")
+            validate_stage(conf_stage, f"{lbl}.stages.confirmed", m["sport"])
+        elif conf_stage is not None:
+            if not isinstance(conf_stage, dict):
+                raise ValueError(f"{lbl}: stages.confirmed must be a dict or null")
+            validate_stage(conf_stage, f"{lbl}.stages.confirmed", m["sport"])
 
     existing_ids = {r.get("id") for r in existing_results if r.get("id")}
     new_ids = set()
@@ -508,7 +534,6 @@ def validate_payload(data: dict, existing_results: list[dict]) -> None:
     if missing:
         raise ValueError(f"Refusing to overwrite: existing result IDs were dropped: {sorted(missing)}")
 
-    check_compliance(data)
 
 
 def main() -> int:
@@ -520,6 +545,7 @@ def main() -> int:
 
     if "--validate-only" in sys.argv:
         validate_payload(existing, existing.get("results", []))
+        check_compliance(existing)
         print(
             f"DRY-RUN OK: {len(existing['matches'])} match(es), "
             f"{len(existing['results'])} result(s) passed schema & compliance checks."
@@ -553,6 +579,12 @@ def main() -> int:
         for i, nr in enumerate(new_results_raw):
             normalize_result(nr)
             validate_result_item(nr, f"newResults[{i}]")
+
+        check_compliance({
+            "slateDate": model_delta["slateDate"],
+            "matches": model_delta["matches"],
+            "newResults": new_results_raw,
+        })
 
         merged_results = merge_results(existing.get("results", []), new_results_raw)
         merged_matches = merge_matches(
