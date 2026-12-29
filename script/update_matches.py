@@ -291,9 +291,9 @@ def validate_stage(stage: dict, label: str, sport: str) -> None:
             if not isinstance(read.get(rk), str) or not read[rk].strip():
                 raise ValueError(f"{label}: invalid read field '{rk}' in {read!r}")
         if sport in ("BBL", "WBBL"):
-            combined = f"{read['player']} {read['angle']} {read['rationale']}"
-            if BBL_BANNED_TOTAL_RE.search(combined):
-                raise ValueError(f"{label}: disallowed BBL/WBBL total/phase wording in {combined!r}")
+            market = f"{read['player']} {read['angle']}"
+            if BBL_BANNED_TOTAL_RE.search(market):
+                raise ValueError(f"{label}: disallowed BBL/WBBL total/phase market in {market!r}")
 
 
 def normalize_sport(val: object) -> object:
