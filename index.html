@@ -1521,6 +1521,46 @@
       text-decoration: underline;
     }
 
+    /* Sport accent tokens */
+    .sport-cricket { --sport-accent: #10B981; --sport-tint: rgba(16, 185, 129, 0.14); --sport-border: rgba(16, 185, 129, 0.38); }
+    .sport-nrl     { --sport-accent: #38BDF8; --sport-tint: rgba(56, 189, 248, 0.14); --sport-border: rgba(56, 189, 248, 0.38); }
+    .sport-afl     { --sport-accent: #EF4444; --sport-tint: rgba(239, 68, 68, 0.14);  --sport-border: rgba(239, 68, 68, 0.38); }
+    .sport-aleague { --sport-accent: #06B6D4; --sport-tint: rgba(6, 182, 212, 0.14);  --sport-border: rgba(6, 182, 212, 0.38); }
+    .sport-nba     { --sport-accent: #F97316; --sport-tint: rgba(249, 115, 22, 0.14); --sport-border: rgba(249, 115, 22, 0.38); }
+    .sport-nfl     { --sport-accent: #3B82F6; --sport-tint: rgba(59, 130, 246, 0.14); --sport-border: rgba(59, 130, 246, 0.38); }
+
+    .match-card {
+      border-left: 3px solid var(--sport-accent, var(--emerald));
+    }
+
+    .league-pill.sport-tinted {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--sport-accent, var(--emerald-bright));
+      background: var(--sport-tint, var(--emerald-soft));
+      border-color: var(--sport-border, var(--emerald-border));
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sport-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      line-height: 0;
+    }
+
+    .hit-badge, .miss-badge {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     .compliance-box {
       background: rgba(17, 24, 39, 0.72);
       border: 1px solid var(--border);
@@ -1818,6 +1858,74 @@
       function hasConfirmedStage(m) {
         return !!(m && m.stages && m.stages.confirmed && Array.isArray(m.stages.confirmed.reads) && m.stages.confirmed.reads.length);
       }
+
+      function getSportFamily(sportVal) {
+        const s = String(sportVal || "");
+        if (s === "Cricket" || s === "BBL" || s === "WBBL" || CRICKET_INTL_CODES.includes(s)) return "cricket";
+        if (s === "NRL" || s === "NRLW") return "nrl";
+        if (s === "AFL") return "afl";
+        if (s === "A-League") return "aleague";
+        if (s === "NBA") return "nba";
+        if (s === "NFL") return "nfl";
+        return "cricket";
+      }
+
+      function getSportClass(sportVal) {
+        return "sport-" + getSportFamily(sportVal);
+      }
+
+      function getSportIconSvg(sportVal, size) {
+        const fam = getSportFamily(sportVal);
+        const px = size || 13;
+        const wrap = (inner) => `<span class="sport-icon" aria-hidden="true"><svg width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${inner}</svg></span>`;
+        if (fam === "cricket") {
+          return wrap('<circle cx="12" cy="12" r="9"></circle><path d="M7.2 7.2c2.2 2.4 3.4 4.1 5.6 6.5"></path><path d="M11.2 11.2c2.2 2.4 3.4 4.1 5.6 6.5" stroke-dasharray="1.8 2"></path><path d="M6.8 9.2l2.1-2.1"></path><path d="M15.1 17.1l2.1-2.1"></path>');
+        }
+        if (fam === "nrl") {
+          return wrap('<ellipse cx="12" cy="12" rx="10" ry="6.2" transform="rotate(-18 12 12)"></ellipse><path d="M4.2 14.6c4.2-2.6 11.4-4.9 15.6-5.2"></path>');
+        }
+        if (fam === "afl") {
+          return wrap('<ellipse cx="12" cy="12" rx="6.5" ry="10" transform="rotate(20 12 12)"></ellipse><line x1="12" y1="2.4" x2="12" y2="21.6" transform="rotate(20 12 12)"></line>');
+        }
+        if (fam === "aleague") {
+          return wrap('<circle cx="12" cy="12" r="9.2"></circle><polygon points="12,7.8 15.8,10.5 14.3,14.8 9.7,14.8 8.2,10.5"></polygon><line x1="12" y1="2.8" x2="12" y2="7.8"></line><line x1="20.6" y1="9" x2="15.8" y2="10.5"></line><line x1="17.2" y1="19.5" x2="14.3" y2="14.8"></line><line x1="6.8" y1="19.5" x2="9.7" y2="14.8"></line><line x1="3.4" y1="9" x2="8.2" y2="10.5"></line>');
+        }
+        if (fam === "nba") {
+          return wrap('<circle cx="12" cy="12" r="9.2"></circle><line x1="2.8" y1="12" x2="21.2" y2="12"></line><line x1="12" y1="2.8" x2="12" y2="21.2"></line><path d="M5.6 5.6c2.6 2.6 2.6 10.2 0 12.8"></path><path d="M18.4 5.6c-2.6 2.6-2.6 10.2 0 12.8"></path>');
+        }
+        if (fam === "nfl") {
+          return wrap('<ellipse cx="12" cy="12" rx="10" ry="6" transform="rotate(-35 12 12)"></ellipse><g transform="rotate(-35 12 12)"><line x1="8" y1="12" x2="16" y2="12"></line><line x1="9.5" y1="10" x2="9.5" y2="14"></line><line x1="12" y1="9.7" x2="12" y2="14.3"></line><line x1="14.5" y1="10" x2="14.5" y2="14"></line></g>');
+        }
+        return "";
+      }
+
+      function formatReadLabel(sportVal, count) {
+        const n = Number(count || 0);
+        if (isCricketIntl(sportVal)) return n === 1 ? "1 Standalone Read" : `${n} Standalone Reads`;
+        if ((sportVal === "BBL" || sportVal === "WBBL" || sportVal === "NBA" || sportVal === "NFL") && n >= 4) {
+          return `${n}-Leg Combo Read`;
+        }
+        return n === 1 ? "1 Stat Pick" : `${n} Stat Picks`;
+      }
+
+      function datedMatchSlug(item) {
+        const raw = String((item && (item.slug || item.id)) || "match").trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "match";
+        if (/-\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+        const iso = item && (item.startIso || item.dateIso);
+        if (iso) {
+          const d = new Date(iso);
+          if (!isNaN(d.getTime())) {
+            const parts = new Intl.DateTimeFormat("en-AU", {
+              year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Australia/Sydney"
+            }).formatToParts(d);
+            const y = (parts.find((p) => p.type === "year") || {}).value;
+            const m = (parts.find((p) => p.type === "month") || {}).value;
+            const day = (parts.find((p) => p.type === "day") || {}).value;
+            if (y && m && day) return `${raw}-${y}-${m}-${day}`;
+          }
+        }
+        return raw;
+      }
       const matchStageState = {};
       const nrlRevealState = {};
       const expandedResults = {};
@@ -1930,7 +2038,8 @@
       function renderTabs() {
         sportTabsEl.innerHTML = SPORTS.map((sport) => {
           const isActive = sport === activeSport;
-          return `<button type="button" class="tab-btn ${isActive ? "active" : ""}" data-sport="${escapeHtml(sport)}">${escapeHtml(sport)}</button>`;
+          const iconHtml = sport === "All" ? "" : getSportIconSvg(sport, 13);
+          return `<button type="button" class="tab-btn ${isActive ? "active" : ""}" data-sport="${escapeHtml(sport)}">${iconHtml}${escapeHtml(sport)}</button>`;
         }).join("");
         const subs = SUB_TABS[activeSport];
         if (subs && subs.length) {
@@ -1956,10 +2065,10 @@
         const badgeCls = getStageBadgeClass(m, currentStageKey);
 
         return `
-          <button type="button" class="match-card" data-open-match="${escapeHtml(m.slug)}">
+          <button type="button" class="match-card ${getSportClass(m.sport)}" data-open-match="${escapeHtml(m.slug)}">
             <div class="card-top">
               <div class="league-row">
-                <span class="league-pill">${escapeHtml(m.leagueLabel)}</span>
+                <span class="league-pill sport-tinted ${getSportClass(m.sport)}">${getSportIconSvg(m.sport, 12)}${escapeHtml(m.leagueLabel)}</span>
                 ${m.isSample ? `<span class="sample-tag">${m.isOffseason ? "Template" : "Sample"}</span>` : ""}
               </div>
               <span class="stage-badge ${badgeCls}">${escapeHtml(stageData.badgeText)}</span>
@@ -1984,7 +2093,7 @@
             </div>
 
             <div class="card-footer">
-              <span>${stageData.reads.length} correlated reads</span>
+              <span>${escapeHtml(formatReadLabel(m.sport, stageData.reads.length))}</span>
               <span class="card-cta">
                 Open script
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -2027,7 +2136,7 @@
               <button type="button" class="result-toggle" data-toggle-result="${escapeHtml(r.id)}" aria-expanded="${isOpen ? "true" : "false"}">
                 <div class="result-main">
                   <div class="result-match-line">
-                    <span class="league-pill">${escapeHtml(r.league)}</span>
+                    <span class="league-pill sport-tinted ${getSportClass(r.league)}">${getSportIconSvg(r.league, 11)}${escapeHtml(r.league)}</span>
                     <span>${escapeHtml(r.match)}</span>
                   </div>
                   <div class="result-meta">${escapeHtml(formatIsoTime(r.startIso))} &middot; ${r.hits}/${r.legCount} legs</div>
@@ -2057,7 +2166,7 @@
                 `
                   )
                   .join("")}
-                <a class="result-page-link" href="./matches/${escapeHtml(String(r.id || "").replace(/-\d{4}-\d{2}-\d{2}$/, ""))}/">Open full result page &rarr;</a>
+                <a class="result-page-link" href="./matches/${escapeHtml(datedMatchSlug(r))}/">Open full result page &rarr;</a>
               </div>
             </div>
           `;
@@ -2292,7 +2401,7 @@
             <section class="detail-hero">
               <div class="detail-hero-top">
                 <div class="league-row">
-                  <span class="league-pill">${escapeHtml(match.leagueLabel)}</span>
+                  <span class="league-pill sport-tinted ${getSportClass(match.sport)}">${getSportIconSvg(match.sport, 12)}${escapeHtml(match.leagueLabel)}</span>
                   ${match.isSample ? `<span class="sample-tag">${match.isOffseason ? "Off-Season" : "Preview"}</span>` : ""}
                 </div>
                 <span class="stage-badge ${badgeCls}">${escapeHtml(stage.badgeText)}</span>
@@ -2309,7 +2418,7 @@
                   ${escapeHtml(match.venue)}
                 </span>
               </div>
-              <div class="route-preview">gamescript.com.au/#/match/${escapeHtml(match.slug)}</div>
+              <div class="route-preview">https://gamescript.com.au/matches/${escapeHtml(datedMatchSlug(match))}/</div>
             </section>
 
             ${wbblBanner}
@@ -2360,9 +2469,9 @@
               <div class="panel-title">
                 <span class="panel-title-left">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 14 15 20 7"></polyline><circle cx="20" cy="7" r="1.5"></circle></svg>
-                  ${isCricketIntl(match.sport) ? "Standalone Reads" : "Correlated Player Reads"}
+                  ${isCricketIntl(match.sport) ? "Standalone Reads" : ((match.sport === "BBL" || match.sport === "WBBL" || match.sport === "NBA" || match.sport === "NFL") && stage.reads.length >= 4 ? "Combo Read" : "Stat Picks")}
                 </span>
-                <span class="panel-badge">${stage.reads.length} ${isCricketIntl(match.sport) ? (stage.reads.length === 1 ? "read" : "reads") : (stage.reads.length === 1 ? "leg" : "legs")}</span>
+                <span class="panel-badge">${escapeHtml(formatReadLabel(match.sport, stage.reads.length))}</span>
               </div>
               <div class="reads-list">
                 ${stage.reads
@@ -2511,7 +2620,13 @@
 
         const copyBtn = e.target.closest("#copyRouteBtn");
         if (copyBtn) {
-          copyTextSafe(window.location.href);
+          const r = getCurrentRoute();
+          if (r.view === "detail") {
+            const m = MATCHES.find((x) => x.slug === r.slug);
+            copyTextSafe(m ? `https://gamescript.com.au/matches/${datedMatchSlug(m)}/` : window.location.href);
+          } else {
+            copyTextSafe(window.location.href);
+          }
           return;
         }
 
