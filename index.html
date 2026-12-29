@@ -670,14 +670,18 @@
     }
 
     .results-summary-pill {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: var(--emerald-bright);
       background: var(--emerald-soft);
       border: 1px solid var(--emerald-border);
-      padding: 4px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
+      padding: 5px 11px;
+      border-radius: 14px;
+      white-space: normal;
+      max-width: 100%;
+      line-height: 1.35;
+      text-align: center;
+      display: inline-block;
     }
 
     .result-card {
@@ -1478,6 +1482,45 @@
       pointer-events: none;
     }
 
+    .archive-cta-row {
+      display: flex;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .archive-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--emerald-bright);
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      padding: 8px 16px;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .archive-cta-btn:hover {
+      background: rgba(16, 185, 129, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .result-page-link {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--emerald-bright);
+      text-decoration: none;
+    }
+
+    .result-page-link:hover {
+      text-decoration: underline;
+    }
+
     .compliance-box {
       background: rgba(17, 24, 39, 0.72);
       border: 1px solid var(--border);
@@ -1970,19 +2013,13 @@
         if (!visibleResults.length) return "";
 
         const fullHits = visibleResults.filter((r) => r.outcome === "Hit").length;
-        const oneLegMisses = visibleResults.filter((r) => r.outcome !== "Hit" && (r.legCount - r.hits) === 1).length;
-        const multiLegMisses = visibleResults.filter((r) => r.outcome !== "Hit" && (r.legCount - r.hits) >= 2).length;
         const legsHit = visibleResults.reduce((sum, r) => sum + r.hits, 0);
         const legsTotal = visibleResults.reduce((sum, r) => sum + r.legCount, 0);
-
-        const badgeParts = [`${fullHits}/${visibleResults.length} Full ${fullHits === 1 ? "Hit" : "Hits"}`];
-        if (oneLegMisses > 0) badgeParts.push(`${oneLegMisses} One-Leg ${oneLegMisses === 1 ? "Miss" : "Misses"}`);
-        if (multiLegMisses > 0) badgeParts.push(`${multiLegMisses} Multi-Leg ${multiLegMisses === 1 ? "Miss" : "Misses"}`);
-        badgeParts.push(`${legsHit}/${legsTotal} Legs Hit`);
-        const summaryBadge = badgeParts.join(" · ");
+        const summaryBadge = `${fullHits}/${visibleResults.length} Full Hits · ${legsHit}/${legsTotal} Legs Hit`;
         const resultsHeading = getResultsHeading(visibleResults);
 
-        const itemsHtml = visibleResults.map((r) => {
+        const recentResults = visibleResults.slice(0, 10);
+        const itemsHtml = recentResults.map((r) => {
           const isOpen = !!expandedResults[r.id];
           const isHit = r.outcome === "Hit";
           return `
@@ -2020,6 +2057,7 @@
                 `
                   )
                   .join("")}
+                <a class="result-page-link" href="./matches/${escapeHtml(String(r.id || "").replace(/-\d{4}-\d{2}-\d{2}$/, ""))}/">Open full result page &rarr;</a>
               </div>
             </div>
           `;
@@ -2040,8 +2078,11 @@
               <span class="results-summary-pill">${escapeHtml(summaryBadge)}</span>
             </div>
             ${itemsHtml}
+            <div class="archive-cta-row">
+              <a class="archive-cta-btn" href="./archive/">View Full Archive &rarr;</a>
+            </div>
             <p class="results-footnote">
-              Tap any row above to inspect individual hit and missed legs. Updated after matches conclude.
+              ${visibleResults.length > 10 ? `Showing latest 10 of ${visibleResults.length} results. ` : ""}Tap any row above to inspect individual hit and missed legs.
             </p>
           </section>
         `;
