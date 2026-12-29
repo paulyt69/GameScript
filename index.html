@@ -424,38 +424,43 @@
     .date-divider {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
-      margin: 14px 0 10px;
+      margin: 22px 0 10px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
     }
 
     .date-group:first-child .date-divider {
-      margin-top: 2px;
+      margin-top: 6px;
     }
 
     .date-divider-label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--emerald-bright);
+      color: #F1F5F9;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 3px 10px;
+      border-radius: 8px;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
     .date-divider-label.is-tbc {
-      color: var(--muted);
+      color: #CBD5E1;
     }
 
     .date-divider-line {
-      height: 1px;
-      flex: 1;
-      background: linear-gradient(90deg, var(--border-strong), rgba(148, 163, 184, 0.08));
+      display: none;
     }
 
     .date-divider-count {
-      font-size: 0.68rem;
-      font-weight: 600;
-      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #CBD5E1;
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -1521,13 +1526,53 @@
       text-decoration: underline;
     }
 
-    /* Sport accent tokens */
-    .sport-cricket { --sport-accent: #10B981; --sport-tint: rgba(16, 185, 129, 0.14); --sport-border: rgba(16, 185, 129, 0.38); }
-    .sport-nrl     { --sport-accent: #38BDF8; --sport-tint: rgba(56, 189, 248, 0.14); --sport-border: rgba(56, 189, 248, 0.38); }
-    .sport-afl     { --sport-accent: #EF4444; --sport-tint: rgba(239, 68, 68, 0.14);  --sport-border: rgba(239, 68, 68, 0.38); }
-    .sport-aleague { --sport-accent: #06B6D4; --sport-tint: rgba(6, 182, 212, 0.14);  --sport-border: rgba(6, 182, 212, 0.38); }
-    .sport-nba     { --sport-accent: #F97316; --sport-tint: rgba(249, 115, 22, 0.14); --sport-border: rgba(249, 115, 22, 0.38); }
-    .sport-nfl     { --sport-accent: #3B82F6; --sport-tint: rgba(59, 130, 246, 0.14); --sport-border: rgba(59, 130, 246, 0.38); }
+    /* Final approved sport accent tokens */
+    .sport-cricket { --sport-accent: #06B6D4; --sport-tint: rgba(6, 182, 212, 0.12);  --sport-border: rgba(6, 182, 212, 0.44);  --sport-ink: #062028; }
+    .sport-nrl     { --sport-accent: #22C55E; --sport-tint: rgba(34, 197, 94, 0.12);  --sport-border: rgba(34, 197, 94, 0.44);  --sport-ink: #052212; }
+    .sport-afl     { --sport-accent: #EF4444; --sport-tint: rgba(239, 68, 68, 0.12);  --sport-border: rgba(239, 68, 68, 0.44);  --sport-ink: #ffffff; }
+    .sport-aleague { --sport-accent: #EAB308; --sport-tint: rgba(234, 179, 8, 0.12);  --sport-border: rgba(234, 179, 8, 0.46);  --sport-ink: #1f1702; }
+    .sport-nba     { --sport-accent: #F97316; --sport-tint: rgba(249, 115, 22, 0.12); --sport-border: rgba(249, 115, 22, 0.44); --sport-ink: #1f0e02; }
+    .sport-nfl     { --sport-accent: #3B82F6; --sport-tint: rgba(59, 130, 246, 0.12); --sport-border: rgba(59, 130, 246, 0.46); --sport-ink: #ffffff; }
+
+    /* Color-coded top tabs (even when inactive) & crisp white active 'All' tab */
+    .tab-btn[data-sport="All"].active {
+      background: #F8FAFC;
+      border-color: #F8FAFC;
+      color: #0B1220;
+    }
+
+    .tab-btn[class*="sport-"] {
+      background: var(--sport-tint);
+      border-color: var(--sport-border);
+      color: var(--sport-accent);
+    }
+
+    .tab-btn[class*="sport-"]:hover {
+      filter: brightness(1.15);
+    }
+
+    .tab-btn[class*="sport-"].active {
+      background: var(--sport-accent);
+      border-color: var(--sport-accent);
+      color: var(--sport-ink);
+    }
+
+    .subtab-btn[class*="sport-"] {
+      background: var(--sport-tint);
+      border-color: var(--sport-border);
+      color: var(--sport-accent);
+    }
+
+    .subtab-btn[class*="sport-"].active {
+      background: var(--sport-accent);
+      border-color: var(--sport-accent);
+      color: var(--sport-ink);
+    }
+
+    .match-card .card-footer > span:first-child {
+      color: var(--sport-accent, var(--muted));
+      font-weight: 700;
+    }
 
     .match-card {
       border-left: 3px solid var(--sport-accent, var(--emerald));
@@ -2039,14 +2084,15 @@
         sportTabsEl.innerHTML = SPORTS.map((sport) => {
           const isActive = sport === activeSport;
           const iconHtml = sport === "All" ? "" : getSportIconSvg(sport, 13);
-          return `<button type="button" class="tab-btn ${isActive ? "active" : ""}" data-sport="${escapeHtml(sport)}">${iconHtml}${escapeHtml(sport)}</button>`;
+          const cls = sport === "All" ? "" : ` ${getSportClass(sport)}`;
+          return `<button type="button" class="tab-btn${cls} ${isActive ? "active" : ""}" data-sport="${escapeHtml(sport)}">${iconHtml}${escapeHtml(sport)}</button>`;
         }).join("");
         const subs = SUB_TABS[activeSport];
         if (subs && subs.length) {
           if (!activeSubTab || !subs.includes(activeSubTab)) activeSubTab = subs[0];
           subTabsEl.innerHTML = subs.map((sub) => {
             const isSubActive = sub === activeSubTab;
-            return `<button type="button" class="subtab-btn ${isSubActive ? "active" : ""}" data-subtab="${escapeHtml(sub)}">${escapeHtml(sub)}</button>`;
+            return `<button type="button" class="subtab-btn ${getSportClass(activeSport)} ${isSubActive ? "active" : ""}" data-subtab="${escapeHtml(sub)}">${escapeHtml(sub)}</button>`;
           }).join("");
         } else {
           subTabsEl.innerHTML = "";
