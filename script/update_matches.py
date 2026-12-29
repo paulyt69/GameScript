@@ -48,7 +48,7 @@ BANNED_PATTERNS = [
     re.compile(r"\bbet(?:s|ting|tor|tors)?\b", re.I),
     re.compile(r"\bbookmaker\w*", re.I),
     re.compile(r"\bodds\b", re.I),
-    re.compile(r"\bstake\w*", re.I),
+    re.compile(r"\bstak(?:e|ed|ing)\b", re.I),
     re.compile(r"\bpayout\w*", re.I),
     re.compile(r"\bpromo\w*", re.I),
     re.compile(r"\bbonus\w*", re.I),
