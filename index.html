@@ -412,6 +412,54 @@
       flex-shrink: 0;
     }
 
+    /* Date Divider Groups */
+    .date-group {
+      margin-bottom: 18px;
+    }
+
+    .date-group:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .date-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0 10px;
+    }
+
+    .date-group:first-child .date-divider {
+      margin-top: 2px;
+    }
+
+    .date-divider-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--emerald-bright);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .date-divider-label.is-tbc {
+      color: var(--muted);
+    }
+
+    .date-divider-line {
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, var(--border-strong), rgba(148, 163, 184, 0.08));
+    }
+
+    .date-divider-count {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     /* Match Cards Grid */
     .cards-grid {
       display: grid;
@@ -1845,46 +1893,73 @@
         `;
       }
 
+      function getDayKeyAndLabel(isoStr) {
+        if (!isoStr) return { key: "TBC", label: "TBC", ts: Infinity };
+        try {
+          const d = new Date(isoStr);
+          if (isNaN(d.getTime())) return { key: "TBC", label: "TBC", ts: Infinity };
+          const tzOpts = tzMode === "sydney" ? { timeZone: "Australia/Sydney" } : {};
+          const partFmt = new Intl.DateTimeFormat("en-AU", {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            ...tzOpts
+          });
+          const parts = partFmt.formatToParts(d);
+          const y = (parts.find((p) => p.type === "year") || {}).value || "0000";
+          const m = (parts.find((p) => p.type === "month") || {}).value || "00";
+          const day = (parts.find((p) => p.type === "day") || {}).value || "00";
+          const label = new Intl.DateTimeFormat("en-AU", {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+            ...tzOpts
+          }).format(d).replace(/,\s+/g, " ");
+          return { key: `${y}-${m}-${day}`, label, ts: d.getTime() };
+        } catch (e) {
+          return { key: "TBC", label: "TBC", ts: Infinity };
+        }
+      }
+
+      function groupMatchesByDate(matches) {
+        const enriched = matches.map((match) => ({
+          match,
+          ...getDayKeyAndLabel(match.startIso)
+        }));
+        enriched.sort((a, b) => {
+          if (a.ts !== b.ts) return a.ts - b.ts;
+          return String(a.match.teamA || "").localeCompare(String(b.match.teamA || ""));
+        });
+        const groups = [];
+        for (const item of enriched) {
+          const last = groups[groups.length - 1];
+          if (last && last.key === item.key) {
+            last.items.push(item.match);
+          } else {
+            groups.push({ key: item.key, label: item.label, items: [item.match] });
+          }
+        }
+        return groups;
+      }
+
       function renderFeedView() {
         const filtered = activeSport === "All" ? MATCHES : MATCHES.filter((m) => m.sport === activeSport);
-        const confirmed = filtered.filter((m) => m.statusGroup === "confirmed");
-        const early = filtered.filter((m) => m.statusGroup === "early");
-        const offseason = filtered.filter((m) => m.statusGroup === "offseason");
+        const dateGroups = groupMatchesByDate(filtered);
 
-        let groupsHtml = "";
-        if (confirmed.length) {
-          groupsHtml += `
-            <section class="section-group">
-              <div class="section-head">
-                <h2 class="section-title">Confirmed Teams / Post-Toss <span class="section-count">${confirmed.length}</span></h2>
-                <span class="section-note">Final script active</span>
+        let groupsHtml = dateGroups.map((group) => {
+          const isTbc = group.key === "TBC";
+          const countLabel = `${group.items.length} ${group.items.length === 1 ? "match" : "matches"}`;
+          return `
+            <section class="date-group" aria-label="${escapeHtml(group.label)}">
+              <div class="date-divider">
+                <span class="date-divider-label ${isTbc ? "is-tbc" : ""}">${escapeHtml(group.label)}</span>
+                <span class="date-divider-line" aria-hidden="true"></span>
+                <span class="date-divider-count">${escapeHtml(countLabel)}</span>
               </div>
-              <div class="cards-grid">${confirmed.map(renderMatchCard).join("")}</div>
+              <div class="cards-grid">${group.items.map(renderMatchCard).join("")}</div>
             </section>
           `;
-        }
-        if (early.length) {
-          groupsHtml += `
-            <section class="section-group">
-              <div class="section-head">
-                <h2 class="section-title">Early Previews <span class="section-count">${early.length}</span></h2>
-                <span class="section-note">Awaiting toss / late mail</span>
-              </div>
-              <div class="cards-grid">${early.map(renderMatchCard).join("")}</div>
-            </section>
-          `;
-        }
-        if (offseason.length) {
-          groupsHtml += `
-            <section class="section-group">
-              <div class="section-head">
-                <h2 class="section-title">Off-Season Template <span class="section-count">${offseason.length}</span></h2>
-                <span class="section-note">Next season preview</span>
-              </div>
-              <div class="cards-grid">${offseason.map(renderMatchCard).join("")}</div>
-            </section>
-          `;
-        }
+        }).join("");
 
         if (!filtered.length) {
           groupsHtml = `
