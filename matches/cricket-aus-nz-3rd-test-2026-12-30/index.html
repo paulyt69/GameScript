@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Australia vs New Zealand Preview &amp; Stats | GameScript</title>
-  <meta name="description" content="Men&#x27;s Test · Day 5 preview and player-stat reads for Australia vs New Zealand at MCG, Melbourne. Day 5 decider with Australia leading by 87 at 233/4 under coo" />
+  <meta name="description" content="Test Match preview and player-stat reads for Australia vs New Zealand at MCG, Melbourne. Day 5 MCG setup after extreme heat; Smith unbeaten on 64 with new bal" />
   <link rel="canonical" href="https://gamescript.com.au/matches/cricket-aus-nz-3rd-test-2026-12-30/" />
   <meta property="og:title" content="Australia vs New Zealand Preview &amp; Stats | GameScript" />
-  <meta property="og:description" content="Men&#x27;s Test · Day 5 preview and player-stat reads for Australia vs New Zealand at MCG, Melbourne. Day 5 decider with Australia leading by 87 at 233/4 under coo" />
+  <meta property="og:description" content="Test Match preview and player-stat reads for Australia vs New Zealand at MCG, Melbourne. Day 5 MCG setup after extreme heat; Smith unbeaten on 64 with new bal" />
   <meta property="og:url" content="https://gamescript.com.au/matches/cricket-aus-nz-3rd-test-2026-12-30/" />
   <meta property="og:type" content="article" />
   <meta name="theme-color" content="#090d16" />
@@ -82,12 +82,12 @@ a { color: inherit; text-decoration: none; }
 }
 .badge-hit { font-size: 0.72rem; font-weight: 800; color: #062118; background: var(--emerald-bright); padding: 3px 10px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
 .badge-miss { font-size: 0.72rem; font-weight: 800; color: #fde68a; background: var(--amber-soft); border: 1px solid var(--amber-border); padding: 3px 10px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
-.sport-cricket { --sport-accent: #10B981; --sport-tint: rgba(16,185,129,0.14); --sport-border: rgba(16,185,129,0.38); }
-.sport-nrl     { --sport-accent: #38BDF8; --sport-tint: rgba(56,189,248,0.14); --sport-border: rgba(56,189,248,0.38); }
-.sport-afl     { --sport-accent: #EF4444; --sport-tint: rgba(239,68,68,0.14);  --sport-border: rgba(239,68,68,0.38); }
-.sport-aleague { --sport-accent: #06B6D4; --sport-tint: rgba(6,182,212,0.14);  --sport-border: rgba(6,182,212,0.38); }
-.sport-nba     { --sport-accent: #F97316; --sport-tint: rgba(249,115,22,0.14); --sport-border: rgba(249,115,22,0.38); }
-.sport-nfl     { --sport-accent: #3B82F6; --sport-tint: rgba(59,130,246,0.14); --sport-border: rgba(59,130,246,0.38); }
+.sport-cricket { --sport-accent: #06B6D4; --sport-tint: rgba(6,182,212,0.12);  --sport-border: rgba(6,182,212,0.44);  --sport-ink: #062028; }
+.sport-nrl     { --sport-accent: #22C55E; --sport-tint: rgba(34,197,94,0.12);  --sport-border: rgba(34,197,94,0.44);  --sport-ink: #052212; }
+.sport-afl     { --sport-accent: #EF4444; --sport-tint: rgba(239,68,68,0.12);  --sport-border: rgba(239,68,68,0.44);  --sport-ink: #ffffff; }
+.sport-aleague { --sport-accent: #EAB308; --sport-tint: rgba(234,179,8,0.12);  --sport-border: rgba(234,179,8,0.46);  --sport-ink: #1f1702; }
+.sport-nba     { --sport-accent: #F97316; --sport-tint: rgba(249,115,22,0.12); --sport-border: rgba(249,115,22,0.44); --sport-ink: #1f0e02; }
+.sport-nfl     { --sport-accent: #3B82F6; --sport-tint: rgba(59,130,246,0.12); --sport-border: rgba(59,130,246,0.46); --sport-ink: #ffffff; }
 .sport-pill { display: inline-flex; align-items: center; gap: 5px; color: var(--sport-accent, var(--emerald-bright)); background: var(--sport-tint, var(--emerald-soft)); border: 1px solid var(--sport-border, var(--emerald-border)); }
 .sport-card-accent { border-left: 3px solid var(--sport-accent, var(--emerald)); }
 .sport-icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; line-height: 0; }
@@ -137,10 +137,13 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
 .archive-filters { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
 .archive-filters::-webkit-scrollbar { display: none; }
 .filter-btn {
-  flex-shrink: 0; font-size: 0.76rem; font-weight: 700; color: var(--muted);
+  flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;
+  font-size: 0.76rem; font-weight: 700; color: var(--muted);
   background: var(--card); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; cursor: pointer;
 }
-.filter-btn.active { color: #062118; background: var(--emerald-bright); border-color: var(--emerald-bright); }
+.filter-btn[data-filter="All"].active { color: #0B1220; background: #F8FAFC; border-color: #F8FAFC; }
+.filter-btn[class*="sport-"] { color: var(--sport-accent); background: var(--sport-tint); border-color: var(--sport-border); }
+.filter-btn[class*="sport-"].active { color: var(--sport-ink); background: var(--sport-accent); border-color: var(--sport-accent); }
 .summary-pill {
   display: inline-block; font-size: 0.74rem; font-weight: 700; color: var(--emerald-bright);
   background: var(--emerald-soft); border: 1px solid var(--emerald-border);
@@ -201,7 +204,7 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
     </div>
     <section class="hero sport-card-accent sport-cricket">
       <div class="hero-top">
-        <span class="league-pill sport-pill sport-cricket"><span class="sport-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M7.2 7.2c2.2 2.4 3.4 4.1 5.6 6.5"></path><path d="M11.2 11.2c2.2 2.4 3.4 4.1 5.6 6.5" stroke-dasharray="1.8 2"></path><path d="M6.8 9.2l2.1-2.1"></path><path d="M15.1 17.1l2.1-2.1"></path></svg></span>Men&#x27;s Test · Day 5</span>
+        <span class="league-pill sport-pill sport-cricket"><span class="sport-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M7.2 7.2c2.2 2.4 3.4 4.1 5.6 6.5"></path><path d="M11.2 11.2c2.2 2.4 3.4 4.1 5.6 6.5" stroke-dasharray="1.8 2"></path><path d="M6.8 9.2l2.1-2.1"></path><path d="M15.1 17.1l2.1-2.1"></path></svg></span>Test Match</span>
         <span class="badge-stage">Early Preview</span>
       </div>
       <h1>Australia vs New Zealand</h1>
@@ -209,11 +212,11 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
     </section>
     <section class="panel">
       <h2>Early Preview <span class="panel-badge">2 Standalone Reads</span></h2>
-      <p class="meta" style="margin-bottom:10px">Updated Tue 29 Dec, 21:19 AEDT</p>
+      <p class="meta" style="margin-bottom:10px">29 Dec, 21:48 AEDT</p>
       
-      <p class="script-text">Steve Smith (64*) and Josh Inglis (30*) resume at 233/4 needing to navigate an extended first session after Australia erased New Zealand&#x27;s 146-run lead. A cool change to 20°C and variable bounce keep the seamers firmly in play.</p>
-      <div class="cond-grid" style="margin-bottom:12px"><div class="cond-chip"><div class="cond-label">Match State</div><div class="cond-value">Day 5 · AUS 233/4 (lead 87)</div></div><div class="cond-chip"><div class="cond-label">Pitch</div><div class="cond-value">Wearing MCG deck, variable bounce</div></div><div class="cond-chip"><div class="cond-label">Weather</div><div class="cond-value">Cloudy 20°C, light shower risk</div></div></div>
-      <div><div class="read-row"><span class="read-idx">1</span><div style="flex:1"><div class="read-head"><div><span class="read-player">Steve Smith</span><span class="read-team">AUS</span></div><span class="read-angle">80+ 2nd-Innings Runs</span></div><div class="read-rat">Resumes set on 64 not out and anchors Australia&#x27;s bid to push the lead into defending territory.</div></div></div><div class="read-row"><span class="read-idx">2</span><div style="flex:1"><div class="read-head"><div><span class="read-player">Kyle Jamieson</span><span class="read-team">NZ</span></div><span class="read-angle">1+ Day 5 Wicket</span></div><div class="read-rat">Already exploited low bounce to remove Travis Head on Day 4 and thrives on rough MCG cracks.</div></div></div></div>
+      <p class="script-text">Australia head into Day 5 at 233/4 leading by 87, needing Steve Smith (64*) to survive a cooler, overcast morning with the second new ball just overs away. New Zealand hold the series edge at 1-0 and rely on Kyle Jamieson to crack open the middle order on a surface showing variable bounce.</p>
+      <div class="cond-grid" style="margin-bottom:12px"><div class="cond-chip"><div class="cond-label">Match State</div><div class="cond-value">Day 4 stumps: AUS 233/4 (lead by 87)</div></div><div class="cond-chip"><div class="cond-label">Pitch</div><div class="cond-value">Day 5 wear, variable bounce &amp; low skidders</div></div><div class="cond-chip"><div class="cond-label">Weather</div><div class="cond-value">18-22°C, cloudy, light PM shower risk</div></div><div class="cond-chip"><div class="cond-label">Series</div><div class="cond-value">NZ lead 1-0 (4-Test series)</div></div></div>
+      <div><div class="read-row"><span class="read-idx">1</span><div style="flex:1"><div class="read-head"><div><span class="read-player">Steve Smith</span><span class="read-team">AUS</span></div><span class="read-angle">80+ 2nd-Innings Runs</span></div><div class="read-rat">Resumes unbeaten on 64 off 154 balls with an unbroken 64-run stand alongside Josh Inglis and strong MCG composure.</div></div></div><div class="read-row"><span class="read-idx">2</span><div style="flex:1"><div class="read-head"><div><span class="read-player">Kyle Jamieson</span><span class="read-team">NZ</span></div><span class="read-angle">1+ Day 5 Wicket</span></div><div class="read-rat">Already removed Weatherald and Head on Day 4 and gets first use of the imminent second new ball under cooler skies.</div></div></div></div>
     </section>
 
   </main>
