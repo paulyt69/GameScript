@@ -230,7 +230,7 @@
     {
       "slug": "cricket-aus-nz-3rd-test",
       "sport": "Cricket-INTL",
-      "leagueLabel": "Men's Test · 3rd Test (Day 5)",
+      "leagueLabel": "Men's Test · Day 5",
       "teamA": "Australia",
       "teamB": "New Zealand",
       "shortA": "AUS",
@@ -240,43 +240,39 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Smith 80+ 2nd-Innings Runs · Jamieson 1+ Day 5 Wicket",
+      "anglePreview": "Day 5 decider with Australia leading by 87 at 233/4 under cool overcast skies.",
       "stages": {
         "early": {
-          "badgeText": "Standalone Reads · Day 5 Preview",
-          "updated": "Updated 29 Dec, 20:51 AEDT",
+          "badgeText": "Standalone Reads",
+          "updated": "Updated Tue 29 Dec, 21:19 AEDT",
           "diffNote": null,
-          "script": "Australia resume Day 5 on 233/4 (87 ahead) after Steve Smith (64*) and Josh Inglis (30*) battled through 41°C heat to wipe out a 146-run deficit. A sharp cool change brings cloudy 20°C skies, light shower risk, and extra seam assistance on a pitch showing variable bounce.",
+          "script": "Steve Smith (64*) and Josh Inglis (30*) resume at 233/4 needing to navigate an extended first session after Australia erased New Zealand's 146-run lead. A cool change to 20°C and variable bounce keep the seamers firmly in play.",
           "conditions": [
             {
               "label": "Match State",
-              "value": "AUS 233/4 (lead by 87)"
+              "value": "Day 5 · AUS 233/4 (lead 87)"
             },
             {
-              "label": "Series",
-              "value": "NZ lead 1-0 (4-Test series)"
+              "label": "Pitch",
+              "value": "Wearing MCG deck, variable bounce"
             },
             {
               "label": "Weather",
-              "value": "20°C, cloudy, light shower risk"
-            },
-            {
-              "label": "Start Time",
-              "value": "10:00 AEDT early start"
+              "value": "Cloudy 20°C, light shower risk"
             }
           ],
           "reads": [
             {
               "player": "Steve Smith",
-              "team": "Australia",
+              "team": "AUS",
               "angle": "80+ 2nd-Innings Runs",
-              "rationale": "Resumes set on 64* from 154 balls with Australia relying on his anchor role to build a defensible fourth-innings target."
+              "rationale": "Resumes set on 64 not out and anchors Australia's bid to push the lead into defending territory."
             },
             {
               "player": "Kyle Jamieson",
-              "team": "New Zealand",
+              "team": "NZ",
               "angle": "1+ Day 5 Wicket",
-              "rationale": "Already removed both Australian openers on Day 4 and gains ideal overhead seam conditions under the Melbourne cool change."
+              "rationale": "Already exploited low bounce to remove Travis Head on Day 4 and thrives on rough MCG cracks."
             }
           ]
         }
@@ -285,7 +281,7 @@
     {
       "slug": "nba-bulls-hawks",
       "sport": "NBA",
-      "leagueLabel": "NBA · Regular Season",
+      "leagueLabel": "NBA Regular Season",
       "teamA": "Chicago Bulls",
       "teamB": "Atlanta Hawks",
       "shortA": "CHI",
@@ -295,55 +291,51 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "NAW 20+ Pts · Daniels 6+ Reb · Giddey 6+ Ast / 10+ Pts",
+      "anglePreview": "Short-handed Hawks wings lean heavily on Alexander-Walker and Daniels against Giddey's Bulls.",
       "stages": {
         "early": {
-          "badgeText": "Early Look · Lineups ~30m Pre-Tip",
-          "updated": "Updated 29 Dec, 20:51 AEDT",
+          "badgeText": "Pre-Tip Read",
+          "updated": "Updated Tue 29 Dec, 21:19 AEDT",
           "diffNote": null,
-          "script": "Two top-three pace teams meet with Atlanta heavily shorthanded — Jalen Johnson, Aaron Wiggins, and Asa Newell are out while CJ McCollum is questionable — pushing massive offensive usage onto Nickeil Alexander-Walker and board duty onto Dyson Daniels. With Jalen Smith sidelined for Chicago, Josh Giddey steers transition creation in an up-tempo script.",
+          "script": "With Jalen Johnson, Aaron Wiggins, and multiple frontcourt options ruled out for Atlanta, usage funnels straight to Nickeil Alexander-Walker and Dyson Daniels. Chicago counters through Josh Giddey running tempo with Jalen Smith sidelined.",
           "conditions": [
             {
-              "label": "Pace",
-              "value": "CHI 2nd · ATL 3rd fastest"
+              "label": "Hawks Injuries",
+              "value": "Johnson & Wiggins out; McCollum Q"
             },
             {
-              "label": "ATL Out",
-              "value": "J. Johnson, A. Wiggins, A. Newell"
+              "label": "Bulls Injuries",
+              "value": "Smith out; Claxton questionable"
             },
             {
-              "label": "CHI Status",
-              "value": "J. Smith out · N. Claxton quest."
-            },
-            {
-              "label": "Lineups",
-              "value": "Confirmed ~30m pre-tip"
+              "label": "Lineup Status",
+              "value": "Provisional (~30m pre-tip)"
             }
           ],
           "reads": [
             {
               "player": "Nickeil Alexander-Walker",
-              "team": "Atlanta Hawks",
+              "team": "ATL",
               "angle": "20+ Points",
-              "rationale": "Averages 20.1 PPG as Atlanta's primary scoring option with Jalen Johnson ruled out against Chicago's bottom-three defense."
+              "rationale": "Leads Atlanta at 20.5 PPG with expanded scoring volume alongside Jalen Johnson's absence."
             },
             {
               "player": "Dyson Daniels",
-              "team": "Atlanta Hawks",
+              "team": "ATL",
               "angle": "6+ Rebounds",
-              "rationale": "Leads the Hawks at 8.4 RPG with extra frontcourt minutes available in a fast-paced game against a depleted Bulls interior."
+              "rationale": "Averages 8.4 RPG this season and fills glass duties without Atlanta's starting forward."
             },
             {
               "player": "Josh Giddey",
-              "team": "Chicago Bulls",
+              "team": "CHI",
               "angle": "6+ Assists",
-              "rationale": "Orchestrates Chicago's rapid half-court and transition offense while averaging a team-high 8.9 APG this season."
+              "rationale": "Primary playmaker averaging 8.9 APG who drives Chicago's half-court and transition creation."
             },
             {
               "player": "Josh Giddey",
-              "team": "Chicago Bulls",
+              "team": "CHI",
               "angle": "10+ Points",
-              "rationale": "Consistently sits above double digits in high-possession matchups as a high-minute lead creator."
+              "rationale": "High-minute ball-handling role secures a reliable rim and pull-up scoring floor."
             }
           ]
         }
@@ -352,7 +344,7 @@
     {
       "slug": "nba-magic-hornets",
       "sport": "NBA",
-      "leagueLabel": "NBA · Regular Season",
+      "leagueLabel": "NBA Regular Season",
       "teamA": "Orlando Magic",
       "teamB": "Charlotte Hornets",
       "shortA": "ORL",
@@ -362,49 +354,45 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Miller 20+ Pts · Reid 6+ Reb · Carter Jr. 8+ Reb",
+      "anglePreview": "Banchero and Wagner stay out as Miller and probable Reid clash with Carter Jr. inside.",
       "stages": {
         "early": {
-          "badgeText": "Early Look · Lineups ~30m Pre-Tip",
-          "updated": "Updated 29 Dec, 20:51 AEDT",
+          "badgeText": "Pre-Tip Read",
+          "updated": "Updated Tue 29 Dec, 21:19 AEDT",
           "diffNote": null,
-          "script": "Charlotte hosts Orlando six days after knocking off the Magic 129-114 on the road, riding red-hot perimeter shooting behind Brandon Miller and probable frontcourt scorer Naz Reid. Orlando remains without Paolo Banchero, Franz Wagner, Goga Bitadze, and Jonathan Isaac, funneling extra glass work directly to Wendell Carter Jr.",
+          "script": "Orlando remains severely depleted up front without Paolo Banchero, Franz Wagner, and Goga Bitadze, funneling glass work to Wendell Carter Jr. Charlotte beat Orlando by 15 six days ago and expects Naz Reid back alongside red-hot Brandon Miller.",
           "conditions": [
             {
-              "label": "ORL Out",
-              "value": "Banchero, Wagner, Bitadze, Isaac"
+              "label": "Magic Injuries",
+              "value": "Banchero, Wagner & Bitadze out"
             },
             {
-              "label": "CHA Status",
-              "value": "N. Reid & M. Diabate probable"
+              "label": "Hornets Status",
+              "value": "Reid & Diabate probable; White out"
             },
             {
-              "label": "Last H2H",
-              "value": "CHA won 129-114 (23 Dec)"
-            },
-            {
-              "label": "Lineups",
-              "value": "Confirmed ~30m pre-tip"
+              "label": "Lineup Status",
+              "value": "Provisional (~30m pre-tip)"
             }
           ],
           "reads": [
             {
               "player": "Brandon Miller",
-              "team": "Charlotte Hornets",
+              "team": "CHA",
               "angle": "20+ Points",
-              "rationale": "Fresh off Player of the Week honors, including 35 points against Orlando and 33 against Miami."
+              "rationale": "Just poured in 35 against Orlando and 33 against Miami with Coby White and Kon Knueppel out."
             },
             {
               "player": "Naz Reid",
-              "team": "Charlotte Hornets",
+              "team": "CHA",
               "angle": "6+ Rebounds",
-              "rationale": "Listed probable (patellar tendinopathy) after grabbing 9 boards in last week's win over this same Orlando side."
+              "rationale": "Probable to return after grabbing 9 boards versus Orlando last week; averages 8.7 RPG."
             },
             {
               "player": "Wendell Carter Jr.",
-              "team": "Orlando Magic",
+              "team": "ORL",
               "angle": "8+ Rebounds",
-              "rationale": "Absorbs heavy frontcourt minutes and rebounding share with Bitadze, Banchero, Wagner, and Isaac all sidelined."
+              "rationale": "Carries Orlando's interior rebounding load with Bitadze and Banchero sidelined."
             }
           ]
         }
@@ -413,7 +401,7 @@
     {
       "slug": "nba-heat-mavericks",
       "sport": "NBA",
-      "leagueLabel": "NBA · Regular Season",
+      "leagueLabel": "NBA Regular Season",
       "teamA": "Miami Heat",
       "teamB": "Dallas Mavericks",
       "shortA": "MIA",
@@ -423,55 +411,51 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Giannis 25+ Pts / 10+ Reb · Flagg 25+ Pts / 6+ Ast",
+      "anglePreview": "Giannis attacks a shorthanded Dallas frontcourt while Flagg drives the red-hot Mavs.",
       "stages": {
         "early": {
-          "badgeText": "Early Look · Lineups ~30m Pre-Tip",
-          "updated": "Updated 29 Dec, 20:51 AEDT",
+          "badgeText": "Pre-Tip Read",
+          "updated": "Updated Tue 29 Dec, 21:19 AEDT",
           "diffNote": null,
-          "script": "A marquee NBC/Peacock clash pits a fully healthy Heat attack (2nd in PPG, 26th allowed) against a red-hot Dallas team missing Kyrie Irving, P.J. Washington, and Dereck Lively II. Expect a tight, high-usage superstar duel driven by Giannis Antetokounmpo in the paint and reigning Player of the Week Cooper Flagg running the Mavericks offense.",
+          "script": "Full-strength Miami enters on a three-game skid eager to bully a Dallas paint missing Dereck Lively II and P.J. Washington. On the other side, Cooper Flagg orchestrates everything for the Mavericks with Kyrie Irving still sidelined.",
           "conditions": [
             {
-              "label": "Broadcast",
-              "value": "NBC / Peacock"
+              "label": "Heat Health",
+              "value": "Full main rotation available"
             },
             {
-              "label": "MIA Health",
-              "value": "Clean rotation injury report"
+              "label": "Mavs Injuries",
+              "value": "Irving, Lively II & Washington out"
             },
             {
-              "label": "DAL Out",
-              "value": "Irving, Washington, Lively II"
-            },
-            {
-              "label": "Lineups",
-              "value": "Confirmed ~30m pre-tip"
+              "label": "Form Edge",
+              "value": "DAL won 7 of 8; MIA lost 3 straight"
             }
           ],
           "reads": [
             {
               "player": "Giannis Antetokounmpo",
-              "team": "Miami Heat",
+              "team": "MIA",
               "angle": "25+ Points",
-              "rationale": "Averages 27.2 PPG and attacks a Dallas interior missing both Lively II and P.J. Washington."
+              "rationale": "Averages 27.2 PPG and faces limited interior resistance with Lively II and Washington out."
             },
             {
               "player": "Giannis Antetokounmpo",
-              "team": "Miami Heat",
+              "team": "MIA",
               "angle": "10+ Rebounds",
-              "rationale": "Ranks fourth league-wide at 12.3 RPG against a shorthanded Mavericks frontcourt rotation."
+              "rationale": "Pulls down 12.3 RPG on the year against a small-ball Dallas frontcourt rotation."
             },
             {
               "player": "Cooper Flagg",
-              "team": "Dallas Mavericks",
+              "team": "DAL",
               "angle": "25+ Points",
-              "rationale": "Averages 27.6 PPG this season and faces a Miami defense conceding 117.6 points per contest."
+              "rationale": "Coming off a 41-point eruption against Phoenix while owning top usage with Irving out."
             },
             {
               "player": "Cooper Flagg",
-              "team": "Dallas Mavericks",
+              "team": "DAL",
               "angle": "6+ Assists",
-              "rationale": "Carries primary ball-handling responsibility without Kyrie Irving, averaging 8.2 APG across 29 outings."
+              "rationale": "Functions as Dallas's primary hub and dished 15 assists in Saturday's win."
             }
           ]
         }
@@ -480,7 +464,7 @@
     {
       "slug": "nba-spurs-grizzlies",
       "sport": "NBA",
-      "leagueLabel": "NBA · Regular Season",
+      "leagueLabel": "NBA Regular Season",
       "teamA": "San Antonio Spurs",
       "teamB": "Memphis Grizzlies",
       "shortA": "SAS",
@@ -490,55 +474,51 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Castle 15+ Pts / 6+ Ast · Coward 15+ Pts · Spencer 5+ Ast",
+      "anglePreview": "Guard-heavy matchup as Fox and Jerome sit out while Wembanyama remains questionable.",
       "stages": {
         "early": {
-          "badgeText": "Early Look · Lineups ~30m Pre-Tip",
-          "updated": "Updated 29 Dec, 20:51 AEDT",
+          "badgeText": "Pre-Tip Read",
+          "updated": "Updated Tue 29 Dec, 21:19 AEDT",
           "diffNote": null,
-          "script": "Western Conference leaders San Antonio (28-6) travel to Memphis (22-12) without De'Aaron Fox and Keldon Johnson, while Victor Wembanyama is questionable with a left ankle sprain. Both depleted backcourts lean heavily on their young creators, setting up high-usage playmaking scripts for Stephon Castle, Cedric Coward, and Cam Spencer.",
+          "script": "League-leading San Antonio (28-6) travels without De'Aaron Fox and Keldon Johnson while Victor Wembanyama carries a questionable tag, putting Stephon Castle on the ball. Memphis counters with extra perimeter reps for Cedric Coward and Cam Spencer minus Ty Jerome.",
           "conditions": [
             {
-              "label": "Records",
-              "value": "SAS 28-6 · MEM 22-12"
+              "label": "Spurs Status",
+              "value": "Fox & Johnson out; Wemby questionable"
             },
             {
-              "label": "SAS Status",
-              "value": "Wembanyama quest. · Fox/Johnson out"
+              "label": "Grizzlies Injuries",
+              "value": "Jerome, Jackson & Post out"
             },
             {
-              "label": "MEM Out",
-              "value": "Ty Jerome, GG Jackson, Q. Post"
-            },
-            {
-              "label": "Lineups",
-              "value": "Confirmed ~30m pre-tip"
+              "label": "Lineup Status",
+              "value": "Provisional (~30m pre-tip)"
             }
           ],
           "reads": [
             {
               "player": "Stephon Castle",
-              "team": "San Antonio Spurs",
+              "team": "SAS",
               "angle": "15+ Points",
-              "rationale": "Averages 17.8 PPG with expanded on-ball scoring volume while De'Aaron Fox and Keldon Johnson remain out."
+              "rationale": "Averaging 18.1 PPG over his last 20 games as San Antonio's lead backcourt scorer without Fox."
             },
             {
               "player": "Stephon Castle",
-              "team": "San Antonio Spurs",
+              "team": "SAS",
               "angle": "6+ Assists",
-              "rationale": "Runs the Spurs offense as lead guard, averaging 7.5 APG across his last 20 games."
+              "rationale": "Holds primary creation duties and has averaged 7.5 APG across his past 20 outings."
             },
             {
               "player": "Cedric Coward",
-              "team": "Memphis Grizzlies",
+              "team": "MEM",
               "angle": "15+ Points",
-              "rationale": "Averaging 22.8 PPG over his last 10 games as Memphis's top perimeter scoring option."
+              "rationale": "Draws elevated wing scoring volume for a Memphis squad missing multiple rotation scorers."
             },
             {
               "player": "Cam Spencer",
-              "team": "Memphis Grizzlies",
+              "team": "MEM",
               "angle": "5+ Assists",
-              "rationale": "Steps into primary creation duties with Ty Jerome sidelined, leading Memphis at 6.2 APG."
+              "rationale": "Steps into steady half-court facilitation with Ty Jerome still sidelined."
             }
           ]
         }
@@ -547,7 +527,7 @@
     {
       "slug": "nba-rockets-lakers",
       "sport": "NBA",
-      "leagueLabel": "NBA · Regular Season",
+      "leagueLabel": "NBA Regular Season",
       "teamA": "Houston Rockets",
       "teamB": "Los Angeles Lakers",
       "shortA": "HOU",
@@ -557,55 +537,102 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Sengun 20+ Pts / 8+ Reb · Durant 20+ Pts · Reaves 20+ Pts",
+      "anglePreview": "West top-three clash with Sengun and Durant facing Reaves and questionable Doncic.",
       "stages": {
         "early": {
-          "badgeText": "Early Look · Lineups ~30m Pre-Tip",
-          "updated": "Updated 29 Dec, 20:51 AEDT",
+          "badgeText": "Pre-Tip Read",
+          "updated": "Updated Tue 29 Dec, 21:19 AEDT",
           "diffNote": null,
-          "script": "Two Western Conference contenders collide as a fully healthy Houston squad (22-9, 1st in PPG) visits LA (24-8) with Luka Doncic upgraded to questionable (quad contusion). Regardless of Doncic's minutes cap, Houston's frontcourt hub Alperen Sengun and Kevin Durant drive scoring efficiency while Austin Reaves anchors the Lakers backcourt.",
+          "script": "Full-strength Houston (22-9) leans on Alperen Sengun and Kevin Durant to rebound from a surprise slip against Oklahoma City. Second-seeded Los Angeles (24-8) awaits word on Luka Doncic (quad), leaving Austin Reaves primed for heavy on-ball touches off a 40-point night.",
           "conditions": [
             {
-              "label": "Records",
-              "value": "HOU 22-9 · LAL 24-8"
+              "label": "Rockets Health",
+              "value": "Zero main-roster injuries"
             },
             {
-              "label": "HOU Health",
-              "value": "Full rotation available"
+              "label": "Lakers Status",
+              "value": "Doncic Q (quad); Reaves available"
             },
             {
-              "label": "LAL Status",
-              "value": "L. Doncic questionable (quad)"
-            },
-            {
-              "label": "Lineups",
-              "value": "Confirmed ~30m pre-tip"
+              "label": "Standings Stakes",
+              "value": "West #2 LAL vs #3 HOU"
             }
           ],
           "reads": [
             {
               "player": "Alperen Sengun",
-              "team": "Houston Rockets",
+              "team": "HOU",
               "angle": "20+ Points",
-              "rationale": "Scoring 22.6 PPG over his last 20 games as Houston's central half-court scoring hub."
+              "rationale": "Scoring 22.6 PPG over his last 20 games as the focal point of Houston's half-court offence."
             },
             {
               "player": "Alperen Sengun",
-              "team": "Houston Rockets",
+              "team": "HOU",
               "angle": "8+ Rebounds",
-              "rationale": "Leads Houston at 9.2 RPG for a team ranking sixth in the league in total rebounding margin."
+              "rationale": "Team leader at 9.2 RPG for a Rockets side carrying a +5.8 rebounding margin."
             },
             {
               "player": "Kevin Durant",
-              "team": "Houston Rockets",
+              "team": "HOU",
               "angle": "20+ Points",
-              "rationale": "Paces Houston on the season at 21.5 PPG with reliable late-clock shot creation in a tight West showdown."
+              "rationale": "Leads Houston at 21.5 PPG on the season and thrives in tight national-spotlight contests."
             },
             {
               "player": "Austin Reaves",
-              "team": "Los Angeles Lakers",
+              "team": "LAL",
               "angle": "20+ Points",
-              "rationale": "Dropped 40 points and 9 assists in Sunday's win over Memphis with Doncic sidelined or potentially limited."
+              "rationale": "Off the injury report after dropping 40 and 9 assists on Memphis while Doncic stays questionable."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "cricket-sa-eng-2nd-test",
+      "sport": "Cricket-INTL",
+      "leagueLabel": "Men's Test · Day 5",
+      "teamA": "South Africa",
+      "teamB": "England",
+      "shortA": "SA",
+      "shortB": "ENG",
+      "startIso": "2026-12-30T19:00:00+11:00",
+      "venue": "SuperSport Park, Centurion",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "South Africa hold command chasing 409 defence after Rabada jolts England early on Day 4.",
+      "stages": {
+        "early": {
+          "badgeText": "Standalone Reads",
+          "updated": "Updated Tue 29 Dec, 21:19 AEDT",
+          "diffNote": null,
+          "script": "England sit in deep trouble chasing 409 during Day 4 play at Centurion after Kagiso Rabada ripped out three early wickets (63/4 live). If weather or resistance carries the Test into Day 5, England's hopes rest squarely on Joe Root holding off South Africa's relentless seamers.",
+          "conditions": [
+            {
+              "label": "Match State",
+              "value": "Day 4 live · ENG 63/4 (target 409)"
+            },
+            {
+              "label": "Series Context",
+              "value": "ENG lead 3-Test series 1-0"
+            },
+            {
+              "label": "Weather",
+              "value": "Overcast, storm interruptions possible"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Joe Root",
+              "team": "ENG",
+              "angle": "40+ 4th-Innings Runs",
+              "rationale": "England's most composed defence against uneven Centurion bounce with the top order already gone."
+            },
+            {
+              "player": "Kagiso Rabada",
+              "team": "SA",
+              "angle": "1+ Remaining Wicket",
+              "rationale": "Has 3/36 already in the innings and dominates with pace and bounce under heavy Centurion skies."
             }
           ]
         }
@@ -614,7 +641,7 @@
     {
       "slug": "bbl-scorchers-thunder",
       "sport": "BBL",
-      "leagueLabel": "BBL|16 · Match 17",
+      "leagueLabel": "BBL|16 Match 17",
       "teamA": "Perth Scorchers",
       "teamB": "Sydney Thunder",
       "shortA": "SCO",
@@ -624,55 +651,51 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Marsh 20+ Runs · Morris 1+ Wkt · Warner 15+ Runs · Boult 1+ Wkt",
+      "anglePreview": "Scorchers quicks and Marsh aim to rebound at home against Warner and Boult.",
       "stages": {
         "early": {
-          "badgeText": "Early Look · Bat Flip 18:45 AEDT",
-          "updated": "Updated 29 Dec, 20:51 AEDT",
+          "badgeText": "Pre-Bat-Flip Read",
+          "updated": "Updated Tue 29 Dec, 21:19 AEDT",
           "diffNote": null,
-          "script": "Perth looks to rebound at home after a Boxing Day slip against the Stars, hosting a Sydney Thunder side still chasing their first win outside Sydney this campaign. Optus Stadium's true bounce and spacious outfield favour disciplined top-order batters and high-pace strike bowlers operating through the surge and death overs.",
+          "script": "Perth name an unchanged 14-player squad looking to bounce back on a lively, high-bounce Optus Stadium deck after their Boxing Day stumble. Sydney Thunder bring in Will Bosisto for Reiley Mark, relying on David Warner up top and Trent Boult's swing to break their road drought.",
           "conditions": [
             {
-              "label": "Bat Flip",
-              "value": "18:45 AEDT (XIs ~18:50 AEDT)"
-            },
-            {
-              "label": "Surface",
-              "value": "True pace and bounce"
+              "label": "Pitch",
+              "value": "Pace & bounce, big square boundaries"
             },
             {
               "label": "Weather",
-              "value": "28°C, sunny, dry breeze"
+              "value": "Sunny 28°C, afternoon breeze"
             },
             {
-              "label": "Form",
-              "value": "SCO 2-1 · THU 2-2"
+              "label": "Bat Flip",
+              "value": "Pending (~30m pre-start)"
             }
           ],
           "reads": [
             {
               "player": "Mitchell Marsh",
-              "team": "Perth Scorchers",
+              "team": "SCO",
               "angle": "20+ Runs",
-              "rationale": "Showed strong early touch on Boxing Day and thrives on the consistent bounce at his home venue."
+              "rationale": "Thrives on Optus Stadium's true bounce opening the batting with a strong home platform."
             },
             {
               "player": "Lance Morris",
-              "team": "Perth Scorchers",
+              "team": "SCO",
               "angle": "1+ Wicket",
-              "rationale": "Coming off a four-wicket haul at Optus Stadium where his raw pace extracts steep bounce."
+              "rationale": "Coming off a four-wicket haul here on Boxing Day while spearheading Perth's pace attack."
             },
             {
               "player": "David Warner",
-              "team": "Sydney Thunder",
+              "team": "THU",
               "angle": "15+ Runs",
-              "rationale": "Top-scored twice already in BBL|16, including Sunday's 35-run victory over Melbourne Renegades."
+              "rationale": "In crisp touch with 142 BBL|16 runs, including a match-winning 40 against the Renegades."
             },
             {
               "player": "Trent Boult",
-              "team": "Sydney Thunder",
+              "team": "THU",
               "angle": "1+ Wicket",
-              "rationale": "Leads Thunder's new-ball and late-overs attack, generating key movement under Perth's evening breeze."
+              "rationale": "Takes both new-ball swing and death overs with 6 wickets across 4 games so far."
             }
           ]
         }
@@ -681,65 +704,61 @@
     {
       "slug": "aleague-roar-glory",
       "sport": "A-League",
-      "leagueLabel": "A-League Men · Round 10",
+      "leagueLabel": "A-League Men Round 10",
       "teamA": "Brisbane Roar",
       "teamB": "Perth Glory",
-      "shortA": "BRR",
+      "shortA": "BRI",
       "shortB": "PER",
       "startIso": "2026-12-30T19:40:00+11:00",
       "venue": "Kayo Stadium, Redcliffe",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Vidic 1+ SoT · Nam 1+ Chance · Postolachi 2+ Shots · Hore 1+ Shot",
+      "anglePreview": "Brisbane seek controlled home rebound against travel-weary, winless-away Glory.",
       "stages": {
         "early": {
-          "badgeText": "Early Look · XIs ~60m Pre-Kickoff",
-          "updated": "Updated 29 Dec, 20:51 AEDT",
+          "badgeText": "Pre-XI Read",
+          "updated": "Updated Tue 29 Dec, 21:19 AEDT",
           "diffNote": null,
-          "script": "Brisbane carry a strong home possession edge (54.5% avg) and earlier 2-1 win over Perth into Redcliffe against a Glory side winless away with just 35.6% average possession. Expect the Roar front line to generate sustained box volume while former Brisbane midfielder Henry Hore leads Perth's counterattacking attempts.",
+          "script": "Sixth-placed Brisbane aim to respond from their first loss of the campaign against a ninth-placed Perth side winless in 15 straight away trips. Expect disciplined territorial control from the Roar with Tae-hee Nam pulling strings while ex-Roar attacker Henry Hore looks to counter.",
           "conditions": [
             {
-              "label": "XIs Confirmed",
-              "value": "~60 min pre-kickoff"
-            },
-            {
-              "label": "Last H2H",
-              "value": "BRR won 2-1 (23 Oct 2026)"
+              "label": "Conditions",
+              "value": "Light rain possible, humid Redcliffe night"
             },
             {
               "label": "Travel",
-              "value": "PER long cross-country flight"
+              "value": "Perth cross-country road trip"
             },
             {
-              "label": "Team News",
-              "value": "BRR missing Emmett Shaw (leg)"
+              "label": "Lineup Status",
+              "value": "XIs pending (~60m pre-kickoff)"
             }
           ],
           "reads": [
             {
               "player": "Justin Vidic",
-              "team": "Brisbane Roar",
+              "team": "BRI",
               "angle": "1+ Shot on Target",
-              "rationale": "Brisbane's top scorer already netted against Perth in October's 2-1 meeting and leads the line centrally."
+              "rationale": "Leads Brisbane's scoring chart and anchors central box presence at Kayo Stadium."
             },
             {
               "player": "Tae-hee Nam",
-              "team": "Brisbane Roar",
+              "team": "BRI",
               "angle": "1+ Chance Created",
-              "rationale": "Primary playmaker linking midfield to attack with set-piece delivery and a goal in the last H2H."
+              "rationale": "Primary link-up playmaker and set-piece outlet driving Brisbane's final-third entries."
             },
             {
               "player": "Virgiliu Postolachi",
-              "team": "Brisbane Roar",
+              "team": "BRI",
               "angle": "2+ Shots",
-              "rationale": "Occupies central box spaces alongside Vidic against a Glory defense conceding heavy territorial volume."
+              "rationale": "Finds regular shooting volume in the box against a defence conceding nine across eight matches."
             },
             {
               "player": "Henry Hore",
-              "team": "Perth Glory",
+              "team": "PER",
               "angle": "1+ Shot",
-              "rationale": "Dynamic midfielder returning to face his former club with green light to test from distance on transitions."
+              "rationale": "Scored at Sydney FC on the weekend and returns to Redcliffe as Glory's sharpest counter outlet."
             }
           ]
         }
@@ -748,7 +767,7 @@
     {
       "slug": "aleague-mariners-city",
       "sport": "A-League",
-      "leagueLabel": "A-League Men · Round 11",
+      "leagueLabel": "A-League Men Round 11",
       "teamA": "Central Coast Mariners",
       "teamB": "Melbourne City",
       "shortA": "CCM",
@@ -758,49 +777,45 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Caputo 1+ SoT · Nabbout 2+ Shots · Lavale 1+ Shot",
+      "anglePreview": "In-form City test the Mariners' league-worst defence in Gosford's NYE fixture.",
       "stages": {
         "early": {
-          "badgeText": "Early Look · XIs ~60m Pre-Kickoff",
-          "updated": "Updated 29 Dec, 20:51 AEDT",
+          "badgeText": "Pre-XI Read",
+          "updated": "Updated Tue 29 Dec, 21:19 AEDT",
           "diffNote": null,
-          "script": "Melbourne City arrive in Gosford with momentum after beating Auckland FC 3-0, meeting a Central Coast side with just one win from nine games and conceding 1.50+ goals per home match. City should control territory and create box entries for Max Caputo and Andrew Nabbout while breakout striker Oliver Lavale anchors Marinets' direct counters.",
+          "script": "Melbourne City arrive riding a 3-0 win over Auckland FC and face a Central Coast side that has conceded a league-high 18 goals in nine games. City should dictate sustained pressure through Max Caputo and Andrew Nabbout while Oliver Lavale carries nearly all of the Mariners' reply threat.",
           "conditions": [
             {
-              "label": "XIs Confirmed",
-              "value": "~60 min pre-kickoff"
+              "label": "Form Split",
+              "value": "MCY unbeaten in 3; CCM 1 win in 9"
             },
             {
-              "label": "Last Outing",
-              "value": "MCY won 3-0 · CCM lost 3-0"
+              "label": "Defence",
+              "value": "Mariners conceded 18 (league worst)"
             },
             {
-              "label": "Table",
-              "value": "MCY 14 pts · CCM 6 pts (1-3-5)"
-            },
-            {
-              "label": "Referee",
-              "value": "Eric Saba"
+              "label": "Lineup Status",
+              "value": "XIs pending (~60m pre-kickoff)"
             }
           ],
           "reads": [
             {
               "player": "Max Caputo",
-              "team": "Melbourne City",
+              "team": "MCY",
               "angle": "1+ Shot on Target",
-              "rationale": "Back from hamstring recovery minutes and remains City's primary central penalty-box finisher."
+              "rationale": "Fresh off finding the net against Auckland FC while leading City's central forward line."
             },
             {
               "player": "Andrew Nabbout",
-              "team": "Melbourne City",
+              "team": "MCY",
               "angle": "2+ Shots",
-              "rationale": "Experienced forward leading City's pressing and transition shots against a leaky Mariners back line."
+              "rationale": "Tops City with 2 goals and averages 2.1 shots per appearance, hitting 2+ in 71% of games."
             },
             {
               "player": "Oliver Lavale",
-              "team": "Central Coast Mariners",
+              "team": "CCM",
               "angle": "1+ Shot",
-              "rationale": "Scored 6 goals from 22 shots (13 on target) in 9 league matches as Central Coast's focal point."
+              "rationale": "Responsible for six of Central Coast's nine goals while averaging 2.5 shots per match."
             }
           ]
         }
@@ -809,7 +824,7 @@
     {
       "slug": "bbl-strikers-stars",
       "sport": "BBL",
-      "leagueLabel": "BBL|16 · Match 18",
+      "leagueLabel": "BBL|16 Match 18",
       "teamA": "Adelaide Strikers",
       "teamB": "Melbourne Stars",
       "shortA": "STR",
@@ -819,55 +834,51 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Short 20+ Runs · Rauf 1+ Wkt · Maxwell 20+ Runs · Siddle 1+ Wkt",
+      "anglePreview": "Short and Rauf host Maxwell and Siddle in the New Year's Eve Adelaide Oval showcase.",
       "stages": {
         "early": {
-          "badgeText": "Early Look · Bat Flip 18:45 AEDT",
-          "updated": "Updated 29 Dec, 20:51 AEDT",
+          "badgeText": "Pre-Bat-Flip Read",
+          "updated": "Updated Tue 29 Dec, 21:19 AEDT",
           "diffNote": null,
-          "script": "A New Year's Eve rematch at Adelaide Oval after the Stars chased down 155 at the MCG on 18 December. Short square boundaries reward crisp powerplay and middle-overs strokeplay for Matt Short and Glenn Maxwell, while strike quicks Haris Rauf and Peter Siddle lead high-leverage death-overs wicket hunts.",
+          "script": "The marquee New Year's Eve clash returns to Adelaide Oval where straight boundaries reward clean strikers and hard-length seamers hold the square pockets. Expect Matt Short and Glenn Maxwell to set the tempo with Haris Rauf and Peter Siddle hunting late wickets.",
           "conditions": [
             {
+              "label": "Venue",
+              "value": "Adelaide Oval (long straight, shorter square)"
+            },
+            {
+              "label": "Match Context",
+              "value": "BBL|16 Match 18 · NYE fixture"
+            },
+            {
               "label": "Bat Flip",
-              "value": "18:45 AEDT (18:15 local ACDT)"
-            },
-            {
-              "label": "Dimensions",
-              "value": "Short square · long straight"
-            },
-            {
-              "label": "Last H2H",
-              "value": "STA won by 5 wkts (18 Dec)"
-            },
-            {
-              "label": "Pitch",
-              "value": "Even bounce · NYE evening dew risk"
+              "value": "Pending (~30m pre-start)"
             }
           ],
           "reads": [
             {
               "player": "Matt Short",
-              "team": "Adelaide Strikers",
+              "team": "STR",
               "angle": "20+ Runs",
-              "rationale": "Captain and opener who thrives on Adelaide Oval's true surface and short square boundaries."
+              "rationale": "Opens on his home deck with 113 BBL|16 runs at a 141 strike rate and prime Powerplay matchups."
             },
             {
               "player": "Haris Rauf",
-              "team": "Adelaide Strikers",
+              "team": "STR",
               "angle": "1+ Wicket",
-              "rationale": "Took 3/25 against Melbourne Stars on 18 December and owns key death-overs bowling assignments."
+              "rationale": "Operates as Adelaide's premier high-pace death bowler hunting wickets across overs 16-20."
             },
             {
               "player": "Glenn Maxwell",
-              "team": "Melbourne Stars",
+              "team": "STA",
               "angle": "20+ Runs",
-              "rationale": "Blasted 53 off 34 balls in this exact matchup 13 days ago with clean power to target the short sides."
+              "rationale": "Stars' leading season scorer (80+ runs) who thrives against pace on true Adelaide surfaces."
             },
             {
               "player": "Peter Siddle",
-              "team": "Melbourne Stars",
+              "team": "STA",
               "angle": "1+ Wicket",
-              "rationale": "Stars skipper operates at the crunch overs and knows Adelaide Oval's lengths better than anyone."
+              "rationale": "Veteran skipper leads Melbourne's attack with 5 wickets at 6.16 economy in BBL|16."
             }
           ]
         }
