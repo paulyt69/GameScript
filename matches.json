@@ -4,35 +4,36 @@
     {
       "slug": "bbl-scorchers-thunder",
       "sport": "BBL",
-      "leagueLabel": "BBL|16",
+      "leagueLabel": "BBL",
       "teamA": "Perth Scorchers",
       "teamB": "Sydney Thunder",
       "shortA": "SCO",
       "shortB": "THU",
       "startIso": "2026-12-30T19:15:00+11:00",
-      "venue": "Optus Stadium, Perth",
-      "defaultStage": "early",
-      "statusGroup": "early",
+      "venue": "Perth Stadium, Perth",
+      "defaultStage": "confirmed",
+      "statusGroup": "confirmed",
+      "confirmationNote": "Bat flip confirmed: Sydney Thunder won the flip and elected to bat first. Core 4-leg read stands.",
       "isSample": false,
-      "anglePreview": "Bounce and pace duel at Optus Stadium with Marsh, Warner, Morris and Boult headlining.",
+      "anglePreview": "Perth pace bounce vs Thunder's new-ball pair under lights",
       "stages": {
         "early": {
-          "badgeText": "Early Read · Pre-Toss",
-          "updated": "30 Dec 2026, 5:51 pm AEDT",
-          "diffNote": null,
-          "script": "Optus Stadium's true bounce rewards clean top-order hitting while giving high-release quicks early movement and death-over wicket chances. Both sides lean on their marquee openers and strike pacers.",
+          "badgeText": "Bat Flip Confirmed",
+          "updated": "Wed 30 Dec, 19:02 AEDT",
+          "diffNote": "Sydney Thunder won the bat flip and elected to bat first; core 4-leg read stands.",
+          "script": "On a lively Perth Stadium deck with pace and bounce, Thunder will look to set a competitive total after winning the flip while Perth rely on frontline quicks and top-order power.",
           "conditions": [
             {
-              "label": "Toss Window",
-              "value": "Bat flip ~6:45 pm AEDT (4:15 pm local start)"
+              "label": "Toss",
+              "value": "Thunder won bat flip, batting first"
             },
             {
-              "label": "Venue Profile",
-              "value": "True bounce, pace-friendly lengths at Perth Stadium"
+              "label": "Venue",
+              "value": "Perth Stadium (pace & bounce)"
             },
             {
-              "label": "Status",
-              "value": "Awaiting final playing XIs"
+              "label": "Weather",
+              "value": "Clear, mild afternoon"
             }
           ],
           "reads": [
@@ -40,25 +41,25 @@
               "player": "Mitchell Marsh",
               "team": "Perth Scorchers",
               "angle": "20+ Runs",
-              "rationale": "Strong home venue record and high-volume top-order role on a bouncy Perth deck."
+              "rationale": "Marsh averages 35 this season and loves the true bounce at Perth Stadium."
             },
             {
               "player": "Lance Morris",
               "team": "Perth Scorchers",
               "angle": "1+ Wicket",
-              "rationale": "Extra pace and bounce at Optus Stadium keep him firmly in wicket-taking lanes."
+              "rationale": "Morris leads the competition with 11 wickets in three outings on this surface."
             },
             {
               "player": "David Warner",
               "team": "Sydney Thunder",
               "angle": "15+ Runs",
-              "rationale": "Anchors the Thunder top order with proven boundary volume against hard-length pace."
+              "rationale": "Warner has posted 142 runs across four matches and anchors Thunder's top order batting first."
             },
             {
               "player": "Trent Boult",
               "team": "Sydney Thunder",
               "angle": "1+ Wicket",
-              "rationale": "Premier new-ball swing and death-over threat for Sydney Thunder."
+              "rationale": "Boult provides new-ball threat and death-over wicket potential under Perth lights."
             }
           ]
         }
@@ -67,35 +68,35 @@
     {
       "slug": "aleague-roar-glory",
       "sport": "A-League",
-      "leagueLabel": "A-League Men · R10",
+      "leagueLabel": "A-League",
       "teamA": "Brisbane Roar",
       "teamB": "Perth Glory",
       "shortA": "BRI",
       "shortB": "PER",
       "startIso": "2026-12-30T19:40:00+11:00",
-      "venue": "Kayo Stadium, Redcliffe",
+      "venue": "Suncorp Stadium, Brisbane",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Roar look to bounce back at home against a winless Glory side travelling east.",
+      "anglePreview": "Roar pressing volume at home against travel-weary Glory",
       "stages": {
         "early": {
-          "badgeText": "Early Read · Pre-Lineup",
-          "updated": "30 Dec 2026, 5:51 pm AEDT",
+          "badgeText": "Pre-XI Preview",
+          "updated": "Wed 30 Dec, 19:02 AEDT",
           "diffNote": null,
-          "script": "Brisbane control possession and limit chances at home, while Perth face cross-country travel fatigue trying to stay compact. Expect disciplined build-up with steady shot volume from the attacking midfielders.",
+          "script": "Brisbane carry home control and steady attacking volume into Suncorp Stadium, while Perth look to strike in transition against an open back line.",
           "conditions": [
             {
-              "label": "Kick-off",
-              "value": "7:40 pm AEDT (6:40 pm local)"
+              "label": "Lineups",
+              "value": "Awaiting confirmed XIs (~60m pre-kick)"
             },
             {
               "label": "Venue",
-              "value": "Kayo Stadium, Redcliffe"
+              "value": "Suncorp Stadium, Brisbane"
             },
             {
-              "label": "Lineups",
-              "value": "Expected ~6:40 pm AEDT"
+              "label": "Travel",
+              "value": "Perth cross-country flight"
             }
           ],
           "reads": [
@@ -103,25 +104,25 @@
               "player": "Justin Vidic",
               "team": "Brisbane Roar",
               "angle": "1+ Shot on Target",
-              "rationale": "Primary central outlet inside the box for a Roar side pushing the top four."
+              "rationale": "Focal point in the penalty area with steady home shot volume."
             },
             {
               "player": "Tae-hee Nam",
               "team": "Brisbane Roar",
               "angle": "1+ Shot",
-              "rationale": "Creative hub who consistently looks to test the keeper from the edge of the area."
+              "rationale": "Operates between the lines and takes frequent looks from the edge of the box."
             },
             {
               "player": "Virgiliu Postolachi",
-              "team": "Perth Glory",
+              "team": "Brisbane Roar",
               "angle": "2+ Shots",
-              "rationale": "Focal point in transition whenever Perth break forward."
+              "rationale": "Active shooter leading the Roar attack across recent home fixtures."
             },
             {
               "player": "Henry Hore",
               "team": "Perth Glory",
               "angle": "1+ Shot",
-              "rationale": "Returning against his former club with reliable late-run shooting volume."
+              "rationale": "Key transition outlet against his former club."
             }
           ]
         }
@@ -130,35 +131,31 @@
     {
       "slug": "nba-wizards-raptors",
       "sport": "NBA",
-      "leagueLabel": "NBA Regular Season",
+      "leagueLabel": "NBA",
       "teamA": "Washington Wizards",
       "teamB": "Toronto Raptors",
       "shortA": "WAS",
       "shortB": "TOR",
       "startIso": "2026-12-31T11:30:00+11:00",
-      "venue": "Scotiabank Arena, Toronto",
+      "venue": "Capital One Arena, Washington",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "NBA TV matchup featuring high-usage playmaking and transition scoring.",
+      "anglePreview": "High-pace offensive script anchored by primary ball-handlers",
       "stages": {
         "early": {
-          "badgeText": "Early Read · Pre-Inactives",
-          "updated": "30 Dec 2026, 5:51 pm AEDT",
+          "badgeText": "Early Read",
+          "updated": "Wed 30 Dec, 19:02 AEDT",
           "diffNote": null,
-          "script": "Two sub-.500 Eastern Conference sides playing fast create ample scoring and assist opportunities for the primary ball-handlers.",
+          "script": "A fast-paced Eastern Conference matchup favors high-usage perimeter creators generating both scoring and playmaking volume.",
           "conditions": [
             {
-              "label": "Tip-off",
-              "value": "11:30 am AEDT (NBA TV)"
-            },
-            {
-              "label": "Matchup",
-              "value": "Wizards (12-21) at Raptors (13-19)"
-            },
-            {
               "label": "Status",
-              "value": "Monitor late scratches ~30 min pre-tip"
+              "value": "Awaiting final pre-tip inactives"
+            },
+            {
+              "label": "Pace",
+              "value": "Up-tempo perimeter script"
             }
           ],
           "reads": [
@@ -166,19 +163,19 @@
               "player": "Trae Young",
               "team": "Washington Wizards",
               "angle": "20+ Points",
-              "rationale": "Leads Washington in usage and gets clean perimeter looks against Toronto."
+              "rationale": "Primary offensive engine with heavy usage and perimeter volume."
             },
             {
               "player": "Trae Young",
               "team": "Washington Wizards",
               "angle": "8+ Assists",
-              "rationale": "High pick-and-roll volume sets up shooters and rollers all night."
+              "rationale": "Commands pick-and-roll creation in a favorable pace spot."
             },
             {
               "player": "RJ Barrett",
               "team": "Toronto Raptors",
               "angle": "20+ Points",
-              "rationale": "Aggressive downhill scorer facing a soft Washington interior defense."
+              "rationale": "Consistent downhill scorer against a porous Wizards interior."
             }
           ]
         }
@@ -187,35 +184,31 @@
     {
       "slug": "nba-celtics-bulls",
       "sport": "NBA",
-      "leagueLabel": "NBA Regular Season",
+      "leagueLabel": "NBA",
       "teamA": "Boston Celtics",
       "teamB": "Chicago Bulls",
       "shortA": "BOS",
       "shortB": "CHI",
       "startIso": "2026-12-31T12:00:00+11:00",
-      "venue": "United Center, Chicago",
+      "venue": "TD Garden, Boston",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Boston's perimeter spacing meets Chicago's up-tempo ball movement.",
+      "anglePreview": "Boston perimeter spacing against Chicago's transition pace",
       "stages": {
         "early": {
-          "badgeText": "Early Read · Pre-Inactives",
-          "updated": "30 Dec 2026, 5:51 pm AEDT",
+          "badgeText": "Early Read",
+          "updated": "Wed 30 Dec, 19:02 AEDT",
           "diffNote": null,
-          "script": "Boston's top-tier offense generates clean catch-and-shoot threes against Chicago, while the Bulls push pace to keep playmaking volume elevated.",
+          "script": "Boston's three-point volume and wing creation lead the way at TD Garden, while Josh Giddey keeps Chicago moving in transition.",
           "conditions": [
             {
-              "label": "Tip-off",
-              "value": "12:00 pm AEDT"
+              "label": "Status",
+              "value": "Awaiting final pre-tip inactives"
             },
             {
               "label": "Matchup",
-              "value": "Celtics (24-8) at Bulls (13-18)"
-            },
-            {
-              "label": "Status",
-              "value": "Monitor late scratches ~30 min pre-tip"
+              "value": "High 3PT volume vs fast pace"
             }
           ],
           "reads": [
@@ -223,19 +216,19 @@
               "player": "Jayson Tatum",
               "team": "Boston Celtics",
               "angle": "20+ Points",
-              "rationale": "Steady scoring floor as Boston's primary offensive initiator."
+              "rationale": "Leads Boston in scoring volume against a middling Bulls wing defense."
             },
             {
               "player": "Derrick White",
               "team": "Boston Celtics",
               "angle": "2+ Three-Pointers Made",
-              "rationale": "Benefits from Tatum drive-and-kicks against Chicago's perimeter coverage."
+              "rationale": "Reliable catch-and-shoot threat as Boston stretches the floor."
             },
             {
               "player": "Josh Giddey",
               "team": "Chicago Bulls",
               "angle": "6+ Assists",
-              "rationale": "Orchestrates Chicago's half-court and transition offense with heavy touch volume."
+              "rationale": "Primary playmaker pushing tempo and finding cutters."
             }
           ]
         }
@@ -244,35 +237,31 @@
     {
       "slug": "nba-knicks-jazz",
       "sport": "NBA",
-      "leagueLabel": "NBA Regular Season",
+      "leagueLabel": "NBA",
       "teamA": "New York Knicks",
       "teamB": "Utah Jazz",
       "shortA": "NYK",
       "shortB": "UTA",
       "startIso": "2026-12-31T13:00:00+11:00",
-      "venue": "Delta Center, Salt Lake City",
+      "venue": "Madison Square Garden, New York",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "New York's core starters look to control the glass and half-court tempo in Utah.",
+      "anglePreview": "Knicks home control built around Brunson and Towns",
       "stages": {
         "early": {
-          "badgeText": "Early Read · Pre-Inactives",
-          "updated": "30 Dec 2026, 5:51 pm AEDT",
+          "badgeText": "Early Read",
+          "updated": "Wed 30 Dec, 19:02 AEDT",
           "diffNote": null,
-          "script": "The Knicks lean heavily on their starting unit's efficiency against a rebuilding Jazz squad struggling to string together defensive stops.",
+          "script": "New York's structured half-court offense should control the tempo at MSG, feeding interior rebounding and perimeter scoring.",
           "conditions": [
             {
-              "label": "Tip-off",
-              "value": "1:00 pm AEDT"
-            },
-            {
-              "label": "Matchup",
-              "value": "Knicks (16-16) at Jazz (9-24)"
-            },
-            {
               "label": "Status",
-              "value": "Monitor late scratches ~30 min pre-tip"
+              "value": "Awaiting final pre-tip inactives"
+            },
+            {
+              "label": "Venue",
+              "value": "Madison Square Garden"
             }
           ],
           "reads": [
@@ -280,19 +269,19 @@
               "player": "Jalen Brunson",
               "team": "New York Knicks",
               "angle": "20+ Points",
-              "rationale": "Controls the Knicks' half-court offense with favorable perimeter matchups."
+              "rationale": "Focal point in half-court sets with high mid-range efficiency."
             },
             {
               "player": "Karl-Anthony Towns",
               "team": "New York Knicks",
               "angle": "10+ Rebounds",
-              "rationale": "Strong glass presence against a high-miss Utah offense."
+              "rationale": "Commands the defensive glass against Utah's frontcourt."
             },
             {
               "player": "Mikal Bridges",
               "team": "New York Knicks",
               "angle": "15+ Points",
-              "rationale": "Reliable secondary scoring wing in a soft defensive matchup."
+              "rationale": "Steady secondary scorer operating off ball movement and cuts."
             }
           ]
         }
@@ -301,35 +290,31 @@
     {
       "slug": "nba-76ers-suns",
       "sport": "NBA",
-      "leagueLabel": "NBA Regular Season",
+      "leagueLabel": "NBA",
       "teamA": "Philadelphia 76ers",
       "teamB": "Phoenix Suns",
       "shortA": "PHI",
       "shortB": "PHX",
       "startIso": "2026-12-31T13:00:00+11:00",
-      "venue": "Mortgage Matchup Center, Phoenix",
+      "venue": "Wells Fargo Center, Philadelphia",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Guard-heavy showcase between Tyrese Maxey and Devin Booker in Phoenix.",
+      "anglePreview": "Guard-led scoring duel between Maxey and Booker",
       "stages": {
         "early": {
-          "badgeText": "Early Read · Pre-Inactives",
-          "updated": "30 Dec 2026, 5:51 pm AEDT",
+          "badgeText": "Early Read",
+          "updated": "Wed 30 Dec, 19:02 AEDT",
           "diffNote": null,
-          "script": "A competitive cross-conference matchup puts both teams' lead guards in heavy minute, high-usage closing roles.",
+          "script": "Both teams lean heavily on elite perimeter guards to create advantage in what projects as a competitive half-court battle.",
           "conditions": [
             {
-              "label": "Tip-off",
-              "value": "1:00 pm AEDT"
+              "label": "Status",
+              "value": "Awaiting final pre-tip inactives"
             },
             {
               "label": "Matchup",
-              "value": "76ers (21-11) at Suns (16-16)"
-            },
-            {
-              "label": "Status",
-              "value": "Monitor late scratches ~30 min pre-tip"
+              "value": "High-usage backcourt clash"
             }
           ],
           "reads": [
@@ -337,19 +322,19 @@
               "player": "Tyrese Maxey",
               "team": "Philadelphia 76ers",
               "angle": "20+ Points",
-              "rationale": "Primary perimeter scorer with speed to pressure Phoenix's point-of-attack defense."
+              "rationale": "High-volume scorer attacking the paint and perimeter."
             },
             {
               "player": "Devin Booker",
               "team": "Phoenix Suns",
               "angle": "20+ Points",
-              "rationale": "High-volume midrange and free-throw engine at home."
+              "rationale": "Primary scoring option carrying consistent usage on the road."
             },
             {
               "player": "Devin Booker",
               "team": "Phoenix Suns",
               "angle": "4+ Assists",
-              "rationale": "Draws extra attention in pick-and-roll action to create open looks."
+              "rationale": "Draws extra attention and kicks out to perimeter shooters."
             }
           ]
         }
@@ -358,35 +343,31 @@
     {
       "slug": "nba-rockets-warriors",
       "sport": "NBA",
-      "leagueLabel": "NBA Regular Season",
+      "leagueLabel": "NBA",
       "teamA": "Houston Rockets",
       "teamB": "Golden State Warriors",
       "shortA": "HOU",
       "shortB": "GSW",
       "startIso": "2026-12-31T14:00:00+11:00",
-      "venue": "Chase Center, San Francisco",
+      "venue": "Toyota Center, Houston",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "NBA TV nightcap pitting Houston's young core against Golden State on a back-to-back.",
+      "anglePreview": "Rockets interior physicality vs Warriors pace and cutting",
       "stages": {
         "early": {
-          "badgeText": "Early Read · Pre-Inactives",
-          "updated": "30 Dec 2026, 5:51 pm AEDT",
+          "badgeText": "Early Read",
+          "updated": "Wed 30 Dec, 19:02 AEDT",
           "diffNote": null,
-          "script": "Houston play on a back-to-back after facing the Lakers, leaning on interior scoring and athletic cuts against a Golden State defense that fights hard at home.",
+          "script": "Houston play through their interior hub and athletic wings at home, while Golden State counter with secondary guard creation.",
           "conditions": [
             {
-              "label": "Tip-off",
-              "value": "2:00 pm AEDT (NBA TV)"
-            },
-            {
-              "label": "Matchup",
-              "value": "Rockets (22-9) at Warriors (16-17)"
-            },
-            {
               "label": "Status",
-              "value": "Monitor Rockets back-to-back rest news"
+              "value": "Awaiting final pre-tip inactives"
+            },
+            {
+              "label": "Fatigue",
+              "value": "Houston on back-to-back turnaround"
             }
           ],
           "reads": [
@@ -394,19 +375,19 @@
               "player": "Alperen Sengun",
               "team": "Houston Rockets",
               "angle": "20+ Points",
-              "rationale": "Strong paint matchup against an undersized Warriors frontcourt."
+              "rationale": "Key interior mismatch against a smaller Warriors frontline."
             },
             {
               "player": "Amen Thompson",
               "team": "Houston Rockets",
               "angle": "12+ Points",
-              "rationale": "Thrives in transition and as a cutter off Sengun's post playmaking."
+              "rationale": "Relentless cutter and transition finisher benefiting from Sengun's passing."
             },
             {
               "player": "Brandin Podziemski",
               "team": "Golden State Warriors",
               "angle": "15+ Points",
-              "rationale": "Elevated backcourt usage and shot volume at Chase Center."
+              "rationale": "Active perimeter scorer gaining steady shot volume in the backcourt."
             }
           ]
         }
@@ -415,7 +396,7 @@
     {
       "slug": "aleague-mariners-city",
       "sport": "A-League",
-      "leagueLabel": "A-League Men · R10",
+      "leagueLabel": "A-League",
       "teamA": "Central Coast Mariners",
       "teamB": "Melbourne City",
       "shortA": "CCM",
@@ -425,25 +406,21 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "New Year's Eve clash in Gosford with City's front line driving shot volume.",
+      "anglePreview": "New Year's Eve clash in Gosford with City attacking control",
       "stages": {
         "early": {
-          "badgeText": "Early Read · Pre-Lineup",
-          "updated": "30 Dec 2026, 5:51 pm AEDT",
+          "badgeText": "Early Read",
+          "updated": "Wed 30 Dec, 19:02 AEDT",
           "diffNote": null,
-          "script": "Melbourne City look to dictate tempo and generate quality looks through their attacking trio on the New Year's Eve road trip.",
+          "script": "Melbourne City look to dictate possession and funnel chances to their front three in the traditional New Year's Eve fixture on the Central Coast.",
           "conditions": [
             {
-              "label": "Kick-off",
-              "value": "7:00 pm AEDT"
+              "label": "Lineups",
+              "value": "Confirmed ~60m pre-kickoff"
             },
             {
               "label": "Venue",
-              "value": "Industree Group Stadium, Gosford"
-            },
-            {
-              "label": "Lineups",
-              "value": "Expected ~6:00 pm AEDT Thu"
+              "value": "Industree Group Stadium"
             }
           ],
           "reads": [
@@ -451,19 +428,19 @@
               "player": "Max Caputo",
               "team": "Melbourne City",
               "angle": "1+ Shot on Target",
-              "rationale": "Leads the line for City and gets consistent service inside the box."
+              "rationale": "Penalty-box presence receiving regular service from wide areas."
             },
             {
               "player": "Andrew Nabbout",
               "team": "Melbourne City",
               "angle": "2+ Shots",
-              "rationale": "Direct wide runner who cuts inside regularly to test the keeper."
+              "rationale": "Direct winger who consistently tests the keeper from inside and out."
             },
             {
               "player": "Oliver Lavale",
               "team": "Central Coast Mariners",
               "angle": "1+ Shot",
-              "rationale": "Energetic home forward pressing high and creating quick shooting angles."
+              "rationale": "Primary home forward outlet in transition moments."
             }
           ]
         }
@@ -472,35 +449,31 @@
     {
       "slug": "bbl-strikers-stars",
       "sport": "BBL",
-      "leagueLabel": "BBL|16",
+      "leagueLabel": "BBL",
       "teamA": "Adelaide Strikers",
       "teamB": "Melbourne Stars",
       "shortA": "STR",
       "shortB": "STA",
       "startIso": "2026-12-31T19:15:00+11:00",
-      "venue": "Adelaide Oval",
+      "venue": "Adelaide Oval, Adelaide",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "New Year's Eve blockbuster at Adelaide Oval headlined by Short, Rauf, Maxwell and Siddle.",
+      "anglePreview": "NYE blockbuster at Adelaide Oval with strong batting deck",
       "stages": {
         "early": {
-          "badgeText": "Early Read · Pre-Toss",
-          "updated": "30 Dec 2026, 5:51 pm AEDT",
+          "badgeText": "Early Read",
+          "updated": "Wed 30 Dec, 19:02 AEDT",
           "diffNote": null,
-          "script": "Adelaide Oval's true pitch and short square boundaries reward aggressive top-order hitting while giving high-pace and death-over bowlers strong wicket-taking opportunities.",
+          "script": "Adelaide Oval's true surface rewards aggressive top-order strokeplay, while frontline seamers remain key targets through the powerplay and death overs.",
           "conditions": [
             {
-              "label": "Toss Window",
-              "value": "Bat flip ~6:45 pm AEDT (6:45 pm local start)"
+              "label": "Bat Flip",
+              "value": "Expected ~18:45 AEDT (30m pre-start)"
             },
             {
-              "label": "Squad Update",
-              "value": "Strikers named 14-player squad (Tom Straker in)"
-            },
-            {
-              "label": "Status",
-              "value": "Awaiting final playing XIs"
+              "label": "Venue",
+              "value": "Adelaide Oval (true bounce)"
             }
           ],
           "reads": [
@@ -508,25 +481,25 @@
               "player": "Matt Short",
               "team": "Adelaide Strikers",
               "angle": "20+ Runs",
-              "rationale": "Thrives opening on Adelaide Oval's true bounce with full powerplay freedom."
+              "rationale": "Strikers' premier top-order batter thrives on Adelaide Oval's true pace."
             },
             {
               "player": "Haris Rauf",
-              "team": "Adelaide Strikers",
+              "team": "Melbourne Stars",
               "angle": "1+ Wicket",
-              "rationale": "Second on the BBL|16 wicket-taking chart with 10 wickets and prime death overs."
+              "rationale": "Frontline death-over strike bowler with reliable wicket-taking upside."
             },
             {
               "player": "Glenn Maxwell",
               "team": "Melbourne Stars",
               "angle": "20+ Runs",
-              "rationale": "High boundary ceiling on Adelaide Oval's short square boundaries."
+              "rationale": "Enters in strong form with the Stars chasing three straight wins."
             },
             {
               "player": "Peter Siddle",
-              "team": "Melbourne Stars",
+              "team": "Adelaide Strikers",
               "angle": "1+ Wicket",
-              "rationale": "Experienced hard-length and death-over option who knows Adelaide Oval well."
+              "rationale": "Veteran death-over operator who excels at his home ground."
             }
           ]
         }
