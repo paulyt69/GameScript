@@ -594,6 +594,9 @@ def merge_matches(
                         updated_card[k] = inc[k]
                 merged_by_slug[slug] = updated_card
                 continue
+        if prev and prev.get("editorPick") and not inc.get("editorPick"):
+            inc = copy.deepcopy(inc)
+            inc["editorPick"] = copy.deepcopy(prev["editorPick"])
         merged_by_slug[slug] = inc
 
     def _sort_key(m: dict) -> tuple[int, float, str]:
@@ -755,6 +758,14 @@ def validate_payload(data: dict, existing_results: list[dict]) -> None:
             if not (isinstance(stages.get("early"), dict) and bool(stages["early"].get("reads"))):
                 raise ValueError(f"{lbl}: defaultStage='confirmed' requires valid stages.confirmed or stages.early")
 
+    editor_picks = data.get("editorPicks")
+    if editor_picks is not None:
+        if not isinstance(editor_picks, list):
+            raise ValueError("'editorPicks' must be a list if present")
+        for i, ep in enumerate(editor_picks):
+            validate_result_item(ep, f"editorPicks[{i}]")
+            check_compliance(ep)
+
     existing_ids = {r.get("id") for r in existing_results if r.get("id")}
     new_ids = set()
     for i, r in enumerate(data["results"]):
@@ -901,6 +912,33 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
 .related-link:hover { border-color: var(--emerald-border); background: var(--card-hover); }
 .archive-filters { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
 .archive-filters::-webkit-scrollbar { display: none; }
+.ed-toggle-row {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid var(--border);
+  margin: 0 0 12px;
+}
+.ed-toggle-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.ed-toggle-btn.active {
+  background: rgba(52, 211, 153, 0.18);
+  color: #a7f3d0;
+}
+.archive-row-static { cursor: default; }
 .filter-btn {
   flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;
   font-size: 0.76rem; font-weight: 700; color: var(--muted);
@@ -1168,6 +1206,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
     """Generate matches/<slug>/index.html, archive/index.html, sitemap.xml, and robots.txt."""
     matches = data.get("matches") or []
     results = data.get("results") or []
+    editor_picks = data.get("editorPicks") or []
     today_str = dt.datetime.now(SYDNEY_TZ).strftime("%Y-%m-%d")
 
     matches_dir = out_dir / "matches"
@@ -1329,55 +1368,86 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
     full_hits = sum(1 for r in results if r.get("outcome") == "Hit")
     legs_hit = sum(int(r.get("hits", 0)) for r in results)
     legs_total = sum(int(r.get("legCount", 0)) for r in results)
-    all_time_summary = f"{full_hits}/{len(results)} Full Hits · {legs_hit}/{legs_total} Legs Hit"
+    all_time_summary = (
+        f"{full_hits}/{len(results)} Full Hits · {legs_hit}/{legs_total} Legs Hit"
+        if results else "0 Results"
+    )
 
-    filter_labels = ["All", "Cricket", "BBL", "WBBL", "Internationals", "NRL", "NRLW", "AFL", "A-League", "NBA", "NFL"]
+    filter_labels = ["All", "Cricket", "NRL", "AFL", "A-League", "NBA", "NFL"]
     filters_html = "".join(
-        f'<button type="button" class="filter-btn {("" if lbl == "All" else get_sport_class("Cricket-INTL" if lbl == "Internationals" else lbl))} {"active" if i == 0 else ""}" data-filter="{esc(lbl)}">{("" if lbl == "All" else get_sport_icon_svg("Cricket-INTL" if lbl == "Internationals" else lbl, 12))}{esc(lbl)}</button>'
+        f'<button type="button" class="filter-btn {("" if lbl == "All" else get_sport_class(lbl))} {"active" if i == 0 else ""}" data-filter="{esc(lbl)}">{("" if lbl == "All" else get_sport_icon_svg(lbl, 12))}{esc(lbl)}</button>'
         for i, lbl in enumerate(filter_labels)
     )
-    rows_html = "".join(
-        f'<a class="archive-row sport-card-accent {get_sport_class(r.get("league"))}" href="{SITE_URL}/matches/{esc(dated_match_slug(r))}/" '
-        f'data-league="{esc(r.get("league"))}" data-hit="{1 if r.get("outcome") == "Hit" else 0}" '
-        f'data-hits="{int(r.get("hits", 0))}" data-legs="{int(r.get("legCount", 0))}">'
-        f'<div><div class="archive-title"><span class="league-pill sport-pill {get_sport_class(r.get("league"))}">{get_sport_icon_svg(r.get("league"), 11)}{esc(r.get("league"))}</span>'
-        f'<span>{esc(r.get("match"))}</span></div>'
-        f'<div class="archive-meta">{esc(format_syd_date(r.get("startIso")))} &middot; {esc(r.get("venue"))} &middot; {int(r.get("hits", 0))}/{int(r.get("legCount", 0))} legs</div></div>'
-        f'<span class="{"badge-hit" if r.get("outcome") == "Hit" else "badge-miss"}">{esc(r.get("outcome"))}</span>'
-        f'</a>'
-        for r in results
+
+    def _archive_row_html(r: dict, source: str, is_link: bool) -> str:
+        lg = str(r.get("league") or "")
+        sc = get_sport_class(lg)
+        hits = int(r.get("hits", 0))
+        leg_count = int(r.get("legCount", 0))
+        outcome = str(r.get("outcome") or "")
+        is_hit = outcome == "Hit"
+        style_attr = ' style="display:none"' if source == "editor" else ""
+        attrs = (
+            f'class="archive-row{"" if is_link else " archive-row-static"} sport-card-accent {sc}" '
+            f'data-source="{esc(source)}" data-league="{esc(lg)}" '
+            f'data-hit="{1 if is_hit else 0}" data-hits="{hits}" data-legs="{leg_count}"{style_attr}'
+        )
+        inner = (
+            f'<div><div class="archive-title"><span class="league-pill sport-pill {sc}">{get_sport_icon_svg(lg, 11)}{esc(lg)}</span>'
+            f'<span>{esc(r.get("match"))}</span></div>'
+            f'<div class="archive-meta">{esc(format_syd_date(r.get("startIso")))} &middot; {esc(r.get("venue"))} &middot; {hits}/{leg_count} legs</div></div>'
+            f'<span class="{"badge-hit" if is_hit else "badge-miss"}">{esc(outcome)}</span>'
+        )
+        if is_link:
+            return f'<a {attrs} href="{SITE_URL}/matches/{esc(dated_match_slug(r))}/">{inner}</a>'
+        return f'<div {attrs}>{inner}</div>'
+
+    model_rows_html = "".join(_archive_row_html(r, "model", True) for r in results)
+    editor_rows_html = "".join(_archive_row_html(r, "editor", False) for r in editor_picks)
+    source_tabs_html = (
+        '<div class="ed-toggle-row" id="archiveSourceTabs" role="tablist" aria-label="Results source">'
+        '<button type="button" class="ed-toggle-btn active" data-source-tab="model" role="tab" aria-selected="true">GameScript Reads</button>'
+        '<button type="button" class="ed-toggle-btn" data-source-tab="editor" role="tab" aria-selected="false">Editor&#39;s Picks</button>'
+        '</div>'
+        if editor_picks else ""
     )
+
     archive_body = f"""    <div class="back-row"><a href="{SITE_URL}/">&larr; Back to Live Slate</a></div>
     <section class="hero">
       <h1>GameScript Results Archive</h1>
       <p class="meta">Complete permanent log of verified reads (including pre-launch test runs before 28 Dec 2026). Past results do not indicate future outcomes.</p>
       <span class="summary-pill" id="archiveSummary">{esc(all_time_summary)}</span>
     </section>
+    {source_tabs_html}
     <div class="archive-filters" id="archiveFilters" role="tablist" aria-label="Filter archive by sport">{filters_html}</div>
-    <div id="archiveList">{rows_html or '<p class="meta">No results logged yet.</p>'}</div>
+    <div id="archiveList">{model_rows_html}{editor_rows_html}</div>
     <p class="meta" id="archiveEmpty" style="display:none;padding:18px 0;text-align:center">No archived results for this sport yet.</p>"""
 
     archive_js = """  <script>
     (function () {
-      var INTL = ["Cricket-INTL", "Test", "ODI", "T20I"];
+      var CRICKET = ["BBL", "WBBL", "Cricket-INTL", "Test", "ODI", "T20I"];
+      var RL = ["NRL", "NRLW", "RLWC", "Women's WC", "State of Origin"];
+      var activeSource = "model";
+      var activeFilter = "All";
       var btns = document.querySelectorAll(".filter-btn");
+      var tabBar = document.getElementById("archiveSourceTabs");
+      var tabBtns = tabBar ? tabBar.querySelectorAll("[data-source-tab]") : [];
       var rows = Array.prototype.slice.call(document.querySelectorAll(".archive-row"));
       var summaryEl = document.getElementById("archiveSummary");
       var emptyEl = document.getElementById("archiveEmpty");
-      function matches(filter, league) {
+
+      function matchesSport(filter, league) {
         if (filter === "All") return true;
-        if (filter === "Cricket") return league === "BBL" || league === "WBBL" || INTL.indexOf(league) !== -1;
-        if (filter === "Internationals") return INTL.indexOf(league) !== -1;
+        if (filter === "Cricket") return CRICKET.indexOf(league) !== -1;
+        if (filter === "NRL") return RL.indexOf(league) !== -1;
         return league === filter;
       }
-      document.getElementById("archiveFilters").addEventListener("click", function (e) {
-        var btn = e.target.closest("[data-filter]");
-        if (!btn) return;
-        var f = btn.getAttribute("data-filter");
-        btns.forEach(function (b) { b.classList.toggle("active", b === btn); });
+
+      function render() {
         var count = 0, full = 0, lHit = 0, lTot = 0;
         rows.forEach(function (row) {
-          var show = matches(f, row.getAttribute("data-league"));
+          var sameSrc = (row.getAttribute("data-source") || "model") === activeSource;
+          var show = sameSrc && matchesSport(activeFilter, row.getAttribute("data-league") || "");
           row.style.display = show ? "" : "none";
           if (show) {
             count++;
@@ -1388,7 +1458,31 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         });
         emptyEl.style.display = count ? "none" : "block";
         summaryEl.textContent = count ? (full + "/" + count + " Full Hits · " + lHit + "/" + lTot + " Legs Hit") : "0 Results";
+      }
+
+      if (tabBar) {
+        tabBar.addEventListener("click", function (e) {
+          var tb = e.target.closest("[data-source-tab]");
+          if (!tb) return;
+          activeSource = tb.getAttribute("data-source-tab") || "model";
+          tabBtns.forEach(function (b) {
+            var isOn = b === tb;
+            b.classList.toggle("active", isOn);
+            b.setAttribute("aria-selected", isOn ? "true" : "false");
+          });
+          render();
+        });
+      }
+
+      document.getElementById("archiveFilters").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-filter]");
+        if (!btn) return;
+        activeFilter = btn.getAttribute("data-filter") || "All";
+        btns.forEach(function (b) { b.classList.toggle("active", b === btn); });
+        render();
       });
+
+      render();
     })();
   </script>"""
 
@@ -2045,6 +2139,8 @@ def main() -> int:
             "matches": merged_matches,
             "results": merged_results,
         }
+        if isinstance(existing.get("editorPicks"), list) and existing["editorPicks"]:
+            candidate["editorPicks"] = copy.deepcopy(existing["editorPicks"])
         validate_payload(candidate, existing.get("results", []))
     except Exception as exc:
         print(f"UPDATE ABORTED (existing matches.json preserved): {exc}", file=sys.stderr, flush=True)
