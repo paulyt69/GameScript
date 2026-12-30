@@ -1038,6 +1038,21 @@
       margin-bottom: 2px;
     }
 
+    .stage-live {
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+    }
+
+    .stage-updated {
+      color: var(--muted);
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
     .stage-status-note {
       margin-top: 10px;
       font-size: 0.79rem;
@@ -1544,7 +1559,7 @@
     }
 
     /* Final approved sport accent tokens */
-    .sport-cricket { --sport-accent: #06B6D4; --sport-tint: rgba(6, 182, 212, 0.12);  --sport-border: rgba(6, 182, 212, 0.44);  --sport-ink: #062028; }
+    .sport-cricket { --sport-accent: #EC4899; --sport-tint: rgba(236, 72, 153, 0.12); --sport-border: rgba(236, 72, 153, 0.44); --sport-ink: #2A0A1A; }
     .sport-nrl     { --sport-accent: #22C55E; --sport-tint: rgba(34, 197, 94, 0.12);  --sport-border: rgba(34, 197, 94, 0.44);  --sport-ink: #052212; }
     .sport-afl     { --sport-accent: #EF4444; --sport-tint: rgba(239, 68, 68, 0.12);  --sport-border: rgba(239, 68, 68, 0.44);  --sport-ink: #ffffff; }
     .sport-aleague { --sport-accent: #EAB308; --sport-tint: rgba(234, 179, 8, 0.12);  --sport-border: rgba(234, 179, 8, 0.46);  --sport-ink: #1f1702; }
@@ -2146,48 +2161,91 @@
         };
       }
 
-      function getStatusPillLabel(match, stage, isConfirmed) {
-        if (match && match.isOffseason) return (stage && stage.badgeText) || "Off-Season";
-        if (isConfirmed) {
-          return isCricketFamily(match && match.sport) ? "Post-Toss · Confirmed" : "Lineups Confirmed";
+      function getUpdatedPillLabel(match, stage) {
+        const raw = (match && (match.updatedAt || match.lastUpdated)) || (stage && stage.updated) || "";
+        const s = String(raw).trim();
+        if (!s) return "Updated recently";
+        if (/^updated\b/i.test(s)) return s;
+        return "Updated " + s;
+      }
+
+      function getStatusModel(match, stage, isConfirmed) {
+        if (match && match.isOffseason) {
+          return {
+            label: (stage && stage.badgeText) || "Off-Season",
+            cls: "stage-offseason",
+            mode: "offseason",
+          };
         }
+        // Priority 1 — Clock-driven In Progress (ALL sports, overrides confirmed/Post-Toss/Final Teams/early)
         if (isMatchPastStart(match)) {
-          return "In Progress";
+          return {
+            label: "In Progress",
+            cls: "stage-live",
+            mode: "live",
+          };
         }
-        return "Early Read";
+        // Priority 2 — Upgrade badges ONLY for BBL/WBBL & NRL/NRLW when confirmed before kickoff
+        const sport = String((match && match.sport) || "");
+        if (isConfirmed && (sport === "BBL" || sport === "WBBL")) {
+          return {
+            label: "Post-Toss",
+            cls: "stage-confirmed",
+            mode: "post-toss",
+          };
+        }
+        if (isConfirmed && (sport === "NRL" || sport === "NRLW")) {
+          return {
+            label: "Final Teams",
+            cls: "stage-confirmed",
+            mode: "final-teams",
+          };
+        }
+        // Priority 3 — Default clean timestamp (no "Early Read" / "Pending" pills)
+        return {
+          label: getUpdatedPillLabel(match, stage),
+          cls: "stage-updated",
+          mode: "default",
+        };
       }
 
       function getStageBadgeClass(match, stageKey) {
         if (match.isOffseason) return "stage-offseason";
-        return stageKey === "confirmed" ? "stage-confirmed" : "stage-early";
+        return stageKey === "confirmed" ? "stage-confirmed" : "stage-updated";
       }
 
       function getStatusBannerHtml(match, stage, isConfirmed) {
-        const rawChange = match.whatChanged || (stage && (stage.whatChanged || stage.diffNote)) || "";
-        const cleanedChange = String(rawChange).replace(/^(Post-Toss Update|What changed)\s*:\s*/i, "").trim();
-        const isNoChangeMsg = /^(no (?:late )?(?:xi |lineup |toss )?changes|unchanged)/i.test(cleanedChange);
-        if (isConfirmed && cleanedChange && !isNoChangeMsg) {
-          return `<div class="stage-diff-box"><span class="stage-diff-label">What changed</span>${escapeHtml(cleanedChange)}</div>`;
-        }
-        if (isConfirmed) {
-          const defaultClean = isCricketFamily(match.sport)
-            ? "Post-toss confirmed: no changes, read stands."
-            : "Confirmed: no changes, read stands.";
-          const note = String(match.confirmationNote || (stage && stage.confirmationNote) || cleanedChange || defaultClean).trim();
-          return `<div class="stage-status-note confirmed-clean">${escapeHtml(note)}</div>`;
-        }
+        // Priority 1 — Live / past kickoff (ALL sports)
         if (isMatchPastStart(match)) {
           return `<div class="stage-status-note">Match underway &middot; Pre-game read locked for tracking.</div>`;
         }
-        const checkTarget = isCricketFamily(match.sport) ? "toss/XIs" : "lineups";
-        return `<div class="stage-status-note">Provisional read &middot; Check back after ${checkTarget} confirm.</div>`;
+        // Check for notable pre-game changes on ANY sport
+        const rawChange = match.whatChanged || (stage && (stage.whatChanged || stage.diffNote)) || "";
+        const cleanedChange = String(rawChange).replace(/^(Post-Toss Update|What changed)\s*:\s*/i, "").trim();
+        const isNoChangeMsg = /^(no (?:late )?(?:xi |lineup |toss )?changes|unchanged)/i.test(cleanedChange);
+        if (cleanedChange && !isNoChangeMsg) {
+          return `<div class="stage-diff-box"><span class="stage-diff-label">What changed</span>${escapeHtml(cleanedChange)}</div>`;
+        }
+        // Priority 2 — Upgrade confirmation notes ONLY for BBL/WBBL & NRL/NRLW
+        const sport = String((match && match.sport) || "");
+        if (isConfirmed && (sport === "BBL" || sport === "WBBL")) {
+          const note = String(match.confirmationNote || (stage && stage.confirmationNote) || "Post-toss confirmed: no changes, read stands.").trim();
+          return `<div class="stage-status-note confirmed-clean">${escapeHtml(note)}</div>`;
+        }
+        if (isConfirmed && (sport === "NRL" || sport === "NRLW")) {
+          const note = String(match.confirmationNote || (stage && stage.confirmationNote) || "Final teams confirmed: no changes, read stands.").trim();
+          return `<div class="stage-status-note confirmed-clean">${escapeHtml(note)}</div>`;
+        }
+        // Priority 3 — No "Provisional read · Check back after lineups confirm." banner!
+        return "";
       }
 
       function renderMatchCard(m) {
         const isConfirmed = isMatchConfirmedStatus(m);
-        const { stageKey: currentStageKey, stage: stageData } = getActiveStage(m);
-        const badgeCls = getStageBadgeClass(m, currentStageKey);
-        const pillLabel = getStatusPillLabel(m, stageData, isConfirmed);
+        const { stage: stageData } = getActiveStage(m);
+        const statusModel = getStatusModel(m, stageData, isConfirmed);
+        const badgeCls = statusModel.cls;
+        const pillLabel = statusModel.label;
 
         return `
           <button type="button" class="match-card ${getSportClass(m.sport)}" data-open-match="${escapeHtml(m.slug)}">
@@ -2437,9 +2495,10 @@
         }
 
         const isConfirmed = isMatchConfirmedStatus(match);
-        const { stageKey, stage } = getActiveStage(match);
-        const badgeCls = getStageBadgeClass(match, stageKey);
-        const pillLabel = getStatusPillLabel(match, stage, isConfirmed);
+        const { stage } = getActiveStage(match);
+        const statusModel = getStatusModel(match, stage, isConfirmed);
+        const badgeCls = statusModel.cls;
+        const pillLabel = statusModel.label;
         const statusBannerHtml = getStatusBannerHtml(match, stage, isConfirmed);
         const isScorelinesRevealed = !!nrlRevealState[match.slug];
 
@@ -2562,7 +2621,7 @@
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
                   The Script
                 </span>
-                <span class="panel-badge">${stageKey === "confirmed" ? "Final Read" : "Initial Read"}</span>
+                <span class="panel-badge">${statusModel.mode === "live" ? "Locked" : (statusModel.mode === "post-toss" ? "Post-Toss" : (statusModel.mode === "final-teams" ? "Final Teams" : "Match Script"))}</span>
               </div>
               <p class="script-text">${escapeHtml(stage.script)}</p>
               <div class="conditions-grid">
