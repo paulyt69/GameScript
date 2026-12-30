@@ -1428,7 +1428,9 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
 # standard HTTP requests without browser auth, so BBL/WBBL/Cricket-INTL
 # are intentionally left to the Gemini pass.
 # =====================================================================
-ESPN_USER_AGENT = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
+ESPN_PLAIN_UA = "GameScriptBot/1.0"
+ESPN_CURL_UA = "curl/8.5.0"
+ESPN_BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 ESPN_SPORT_PATHS: dict[str, str] = {
     "NBA": "basketball/nba",
     "NFL": "football/nfl",
@@ -1436,26 +1438,72 @@ ESPN_SPORT_PATHS: dict[str, str] = {
 }
 
 
-def _espn_fetch_json(url: str, timeout: int = 15) -> dict | None:
+def _read_json_url(url: str, user_agent: str, timeout: int = 15) -> dict:
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": ESPN_USER_AGENT,
+            "User-Agent": user_agent,
             "Accept": "application/json",
             "Accept-Encoding": "gzip",
             "Connection": "close",
         },
     )
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw = resp.read()
-            if resp.headers.get("Content-Encoding", "").lower() == "gzip":
-                raw = gzip.decompress(raw)
-            data = json.loads(raw.decode("utf-8"))
-            return data if isinstance(data, dict) else None
-    except Exception as exc:
-        print(f"ESPN fetch skipped ({url}): {type(exc).__name__}: {exc}", flush=True)
-        return None
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        raw = resp.read()
+        if resp.headers.get("Content-Encoding", "").lower() == "gzip":
+            raw = gzip.decompress(raw)
+        data = json.loads(raw.decode("utf-8"))
+        if not isinstance(data, dict):
+            raise ValueError(f"Expected JSON object from {url}")
+        return data
+
+
+def fetch_espn_json(path: str, timeout: int = 15) -> dict | None:
+    """Fetch ESPN public JSON with site.web.api.espn.com primary and 403 fallback chain."""
+    if not path.startswith("/"):
+        path = "/" + path
+
+    attempts: list[tuple[str, str]] = [
+        (f"https://site.web.api.espn.com{path}", ESPN_PLAIN_UA),
+        (f"https://site.web.api.espn.com{path}", ESPN_BROWSER_UA),
+        (f"https://site.api.espn.com{path}", ESPN_CURL_UA),
+    ]
+    last_exc: Exception | None = None
+    for idx, (url, ua) in enumerate(attempts, 1):
+        try:
+            data = _read_json_url(url, ua, timeout=timeout)
+            return data
+        except urllib.error.HTTPError as exc:
+            last_exc = exc
+            if exc.code == 403 and idx < len(attempts):
+                continue
+            print(f"ESPN fetch failed ({url}, attempt {idx}): HTTP {exc.code} {exc.reason}", flush=True)
+            if exc.code != 403:
+                return None
+        except Exception as exc:
+            last_exc = exc
+            print(f"ESPN fetch skipped ({url}, attempt {idx}): {type(exc).__name__}: {exc}", flush=True)
+            return None
+
+    # Attempt 4 (scoreboard-only fallback via cdn.espn.com for NBA/NFL if all 3 returned 403)
+    if "/scoreboard" in path:
+        cdn_map = {
+            "/sports/basketball/nba/scoreboard": "https://cdn.espn.com/core/nba/scoreboard?xhr=1&limit=50",
+            "/sports/football/nfl/scoreboard": "https://cdn.espn.com/core/nfl/scoreboard?xhr=1&limit=50",
+        }
+        for key, cdn_url in cdn_map.items():
+            if key in path:
+                try:
+                    cdn_data = _read_json_url(cdn_url, ESPN_BROWSER_UA, timeout=timeout)
+                    sb_data = (cdn_data.get("content") or {}).get("sbData")
+                    if isinstance(sb_data, dict):
+                        return sb_data
+                except Exception as exc:
+                    last_exc = exc
+                break
+
+    print(f"ESPN fetch exhausted fallbacks ({path}): {type(last_exc).__name__}: {last_exc}", flush=True)
+    return None
 
 
 def _norm_token(s: str) -> str:
@@ -1512,8 +1560,8 @@ def _espn_find_final_event(m: dict, scoreboard_cache: dict[tuple[str, str], list
         d_str = (start_utc + dt.timedelta(days=offset_days)).strftime("%Y%m%d")
         key = (sport, d_str)
         if key not in scoreboard_cache:
-            url = f"https://site.api.espn.com/apis/site/v2/sports/{path}/scoreboard?dates={d_str}"
-            sb = _espn_fetch_json(url)
+            sb_path = f"/apis/site/v2/sports/{path}/scoreboard?dates={d_str}"
+            sb = fetch_espn_json(sb_path)
             scoreboard_cache[key] = list((sb or {}).get("events") or [])
         for ev in scoreboard_cache[key]:
             comps = ev.get("competitions") or []
@@ -1834,11 +1882,8 @@ def espn_auto_settle_matches(
         if not ev or not ev.get("id"):
             continue
 
-        summary_url = (
-            f"https://site.api.espn.com/apis/site/v2/sports/"
-            f"{ESPN_SPORT_PATHS[sport]}/summary?event={ev['id']}"
-        )
-        summary = _espn_fetch_json(summary_url)
+        summary_path = f"/apis/site/v2/sports/{ESPN_SPORT_PATHS[sport]}/summary?event={ev['id']}"
+        summary = fetch_espn_json(summary_path)
         if not summary:
             continue
 
