@@ -136,6 +136,33 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
 .related-link:hover { border-color: var(--emerald-border); background: var(--card-hover); }
 .archive-filters { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
 .archive-filters::-webkit-scrollbar { display: none; }
+.ed-toggle-row {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid var(--border);
+  margin: 0 0 12px;
+}
+.ed-toggle-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.ed-toggle-btn.active {
+  background: rgba(52, 211, 153, 0.18);
+  color: #a7f3d0;
+}
+.archive-row-static { cursor: default; }
 .filter-btn {
   flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;
   font-size: 0.76rem; font-weight: 700; color: var(--muted);
