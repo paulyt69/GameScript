@@ -148,6 +148,38 @@
       line-height: 1.2;
     }
 
+    .header-archive-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+      line-height: 1.2;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .header-archive-pill:hover {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: var(--emerald-border);
+      color: var(--text);
+    }
+
+    @media (max-width: 420px) {
+      .header-archive-pill {
+        font-size: 0.7rem;
+        padding: 4px 8px;
+      }
+      .topbar-actions {
+        gap: 6px;
+      }
+    }
+
     .tip-links {
       display: flex;
       flex-direction: column;
@@ -1856,6 +1888,7 @@
           <span class="brand-text">Game<span>Script</span></span>
         </a>
         <div class="topbar-actions">
+          <a href="./archive/" class="header-archive-pill">Archive</a>
           <span class="age-pill">18+</span>
           <button type="button" class="support-btn" id="openSupportTop" aria-label="Support GameScript">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2040,6 +2073,11 @@
           }
         }
         return raw;
+      }
+
+      function editorPickSlug(item) {
+        const base = datedMatchSlug(item).replace(/^ed-/, "");
+        return base.startsWith("editor-") ? base : `editor-${base}`;
       }
       const matchStageState = {};
       const nrlRevealState = {};
@@ -2441,7 +2479,7 @@
                 `
                   )
                   .join("")}
-                ${isEditorTab ? "" : `<a class="result-page-link" href="./matches/${escapeHtml(datedMatchSlug(r))}/">Open full result page &rarr;</a>`}
+                <a class="result-page-link" href="./matches/${escapeHtml(isEditorTab ? editorPickSlug(r) : datedMatchSlug(r))}/">Open full result page &rarr;</a>
               </div>
             </div>
           `;
