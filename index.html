@@ -1044,6 +1044,12 @@
       border: 1px solid rgba(245, 158, 11, 0.42);
     }
 
+    .stage-awaiting {
+      color: #cbd5e1;
+      background: rgba(100, 116, 139, 0.16);
+      border: 1px solid rgba(148, 163, 184, 0.34);
+    }
+
     .stage-updated {
       color: var(--muted);
       background: rgba(148, 163, 184, 0.08);
@@ -2142,11 +2148,42 @@
         return ds === "confirmed" || sg === "confirmed";
       }
 
-      function isMatchPastStart(match) {
-        if (!match || !match.startIso) return false;
+      const SPORT_DURATION_MINUTES = {
+        "A-League": 135,
+        "NBA": 165,
+        "NRL": 150,
+        "NRLW": 150,
+        "AFL": 180,
+        "NFL": 210,
+        "BBL": 240,
+        "WBBL": 240,
+        "T20I": 240,
+        "ODI": 510,
+        "Test": 510,
+        "Cricket-INTL": 510,
+      };
+
+      function getTypicalDurationMinutes(match) {
+        const sport = String((match && match.sport) || "");
+        if (Object.prototype.hasOwnProperty.call(SPORT_DURATION_MINUTES, sport)) {
+          return SPORT_DURATION_MINUTES[sport];
+        }
+        return 180;
+      }
+
+      function getMatchClockState(match, nowMs) {
+        if (!match || !match.startIso) return "upcoming";
         const ts = Date.parse(match.startIso);
-        if (!Number.isFinite(ts)) return false;
-        return Date.now() >= ts;
+        if (!Number.isFinite(ts)) return "upcoming";
+        const now = Number.isFinite(nowMs) ? nowMs : Date.now();
+        const elapsedMin = (now - ts) / 60000;
+        if (elapsedMin < 0) return "upcoming";
+        if (elapsedMin >= getTypicalDurationMinutes(match)) return "awaiting";
+        return "live";
+      }
+
+      function isMatchPastStart(match) {
+        return getMatchClockState(match) !== "upcoming";
       }
 
       function getActiveStage(match) {
@@ -2177,8 +2214,16 @@
             mode: "offseason",
           };
         }
-        // Priority 1 — Clock-driven In Progress (ALL sports, overrides confirmed/Post-Toss/Final Teams/early)
-        if (isMatchPastStart(match)) {
+        // Priority 1 — Clock-driven In Progress / Awaiting Result (ALL sports, overrides confirmed/Post-Toss/Final Teams/early)
+        const clockState = getMatchClockState(match);
+        if (clockState === "awaiting") {
+          return {
+            label: "Awaiting Result",
+            cls: "stage-awaiting",
+            mode: "awaiting",
+          };
+        }
+        if (clockState === "live") {
           return {
             label: "In Progress",
             cls: "stage-live",
@@ -2215,8 +2260,12 @@
       }
 
       function getStatusBannerHtml(match, stage, isConfirmed) {
-        // Priority 1 — Live / past kickoff (ALL sports)
-        if (isMatchPastStart(match)) {
+        // Priority 1 — Live / Awaiting Result (ALL sports)
+        const clockState = getMatchClockState(match);
+        if (clockState === "awaiting") {
+          return `<div class="stage-status-note">Match likely finished &middot; Waiting on final stats to log the result.</div>`;
+        }
+        if (clockState === "live") {
           return `<div class="stage-status-note">Match underway &middot; Pre-game read locked for tracking.</div>`;
         }
         // Check for notable pre-game changes on ANY sport
@@ -2621,7 +2670,7 @@
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
                   The Script
                 </span>
-                <span class="panel-badge">${statusModel.mode === "live" ? "Locked" : (statusModel.mode === "post-toss" ? "Post-Toss" : (statusModel.mode === "final-teams" ? "Final Teams" : "Match Script"))}</span>
+                <span class="panel-badge">${(statusModel.mode === "live" || statusModel.mode === "awaiting") ? "Locked" : (statusModel.mode === "post-toss" ? "Post-Toss" : (statusModel.mode === "final-teams" ? "Final Teams" : "Match Script"))}</span>
               </div>
               <p class="script-text">${escapeHtml(stage.script)}</p>
               <div class="conditions-grid">
