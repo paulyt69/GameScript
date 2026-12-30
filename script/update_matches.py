@@ -106,6 +106,38 @@ ALEAGUE_BANNED_STAT_RE = re.compile(
 
 STALE_LOCKED_HOURS = 5
 
+SPORT_DURATION_MINUTES: dict[str, int] = {
+    "A-League": 135,
+    "NBA": 165,
+    "NRL": 150,
+    "NRLW": 150,
+    "AFL": 180,
+    "NFL": 210,
+    "BBL": 240,
+    "WBBL": 240,
+    "T20I": 240,
+    "ODI": 510,
+    "Test": 510,
+    "Cricket-INTL": 510,
+}
+
+
+def get_match_clock_state(m: dict, now_syd: dt.datetime) -> str:
+    """Return 'upcoming', 'live', or 'awaiting' based on typical per-sport duration past startIso."""
+    iso = m.get("startIso")
+    if not iso:
+        return "upcoming"
+    try:
+        start_dt = parse_iso_timestamp(str(iso))
+    except Exception:
+        return "upcoming"
+    elapsed_min = (now_syd - start_dt).total_seconds() / 60.0
+    if elapsed_min < 0:
+        return "upcoming"
+    sport = str(m.get("sport") or "")
+    duration_min = SPORT_DURATION_MINUTES.get(sport, 180)
+    return "awaiting" if elapsed_min >= duration_min else "live"
+
 
 def summarize_existing_results(results: list[dict]) -> str:
     if not results:
@@ -255,6 +287,23 @@ Already logged results (DO NOT re-return or duplicate these):
 """
 
 
+def format_usage_metadata(body: dict, label: str = "main") -> str | None:
+    """Format Gemini usageMetadata into one concise log line, or None if missing."""
+    if not isinstance(body, dict):
+        return None
+    usage = body.get("usageMetadata")
+    if not isinstance(usage, dict) or not usage:
+        return None
+    prompt_t = usage.get("promptTokenCount", 0)
+    output_t = usage.get("candidatesTokenCount", 0)
+    thoughts_t = usage.get("thoughtsTokenCount", 0)
+    total_t = usage.get("totalTokenCount", 0)
+    return (
+        f"Token usage ({label}): "
+        f"prompt={prompt_t}, output={output_t}, thoughts={thoughts_t}, total={total_t}"
+    )
+
+
 def call_gemini_rest(
     prompt: str,
     api_key: str,
@@ -263,6 +312,7 @@ def call_gemini_rest(
     temperature: float = 0.15,
     json_mode: bool = False,
     timeout: int = 180,
+    label: str = "main",
 ) -> str:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent?key={api_key}"
     gen_config: dict = {
@@ -291,6 +341,10 @@ def call_gemini_rest(
     except urllib.error.HTTPError as e:
         err_text = e.read().decode("utf-8", errors="replace")[:500]
         raise RuntimeError(f"Gemini API HTTP {e.code}: {err_text}") from e
+
+    usage_line = format_usage_metadata(body, label=label)
+    if usage_line:
+        print(usage_line, flush=True)
 
     candidates = body.get("candidates") or []
     if not candidates:
@@ -341,6 +395,7 @@ def parse_json_with_repair(raw_text: str, api_key: str) -> dict:
             temperature=0.0,
             json_mode=True,
             timeout=60,
+            label="repair",
         )
         repaired_str = extract_json_text(repaired_raw)
         return json.loads(repaired_str)
@@ -1036,20 +1091,22 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         early_stage = stages.get("early")
         active_stage = conf_stage if (is_conf and isinstance(conf_stage, dict) and conf_stage.get("reads")) else (early_stage or conf_stage or {})
         now_syd_static = dt.datetime.now(SYDNEY_TZ)
-        is_past_start = False
-        if m.get("startIso"):
-            try:
-                is_past_start = now_syd_static >= parse_iso_timestamp(str(m["startIso"]))
-            except Exception:
-                is_past_start = False
+        clock_state = get_match_clock_state(m, now_syd_static)
 
         raw_change = m.get("whatChanged") or active_stage.get("whatChanged") or active_stage.get("diffNote") or ""
         cleaned_change = re.sub(r"^(Post-Toss Update|What changed)\s*:\s*", "", str(raw_change), flags=re.I).strip()
         is_no_change = bool(re.match(r"^(no (?:late )?(?:xi |lineup |toss )?changes|unchanged)", cleaned_change, flags=re.I))
 
-        if is_past_start:
-            # Priority 1 — Clock-driven In Progress (ALL sports)
+        pill_extra_cls = ""
+        if clock_state == "awaiting":
+            # Priority 1b — Beyond typical per-sport duration (ALL sports)
+            pill_label = "Awaiting Result"
+            pill_extra_cls = " badge-awaiting"
+            status_banner = '<p class="meta" style="margin-bottom:10px">Match likely finished &middot; Waiting on final stats to log the result.</p>'
+        elif clock_state == "live":
+            # Priority 1a — Clock-driven In Progress (ALL sports)
             pill_label = "In Progress"
+            pill_extra_cls = " badge-live"
             status_banner = '<p class="meta" style="margin-bottom:10px">Match underway &middot; Pre-game read locked for tracking.</p>'
         elif is_conf and sport in ("BBL", "WBBL"):
             # Priority 2 — Upgrade badge for BBL/WBBL
@@ -1093,7 +1150,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
     <section class="hero sport-card-accent {get_sport_class(sport)}">
       <div class="hero-top">
         <span class="league-pill sport-pill {get_sport_class(sport)}">{get_sport_icon_svg(sport, 12)}{esc(m.get("leagueLabel") or sport)}</span>
-        <span class="badge-stage">{esc(pill_label)}</span>
+        <span class="badge-stage{pill_extra_cls}">{esc(pill_label)}</span>
       </div>
       <h1>{esc(matchup)}</h1>
       <p class="meta">{esc(format_syd_date(m.get("startIso")))} &middot; {esc(m.get("venue"))}</p>
