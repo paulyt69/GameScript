@@ -1038,6 +1038,23 @@
       margin-bottom: 2px;
     }
 
+    .stage-status-note {
+      margin-top: 10px;
+      font-size: 0.79rem;
+      color: var(--muted);
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      line-height: 1.4;
+    }
+
+    .stage-status-note.confirmed-clean {
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.28);
+    }
+
     /* Detail Panels */
     .panel {
       background: var(--card);
@@ -2099,16 +2116,65 @@
         }
       }
 
+      function isCricketFamily(sportVal) {
+        return getSportFamily(sportVal) === "cricket";
+      }
+
+      function isMatchConfirmedStatus(match) {
+        if (!match) return false;
+        const ds = String(match.defaultStage || "").toLowerCase();
+        const sg = String(match.statusGroup || "").toLowerCase();
+        return ds === "confirmed" || sg === "confirmed";
+      }
+
+      function getActiveStage(match) {
+        if (!match || !match.stages) return { stageKey: "early", stage: { reads: [], conditions: [], script: "", updated: "", badgeText: "Early Read" } };
+        const isConfirmed = isMatchConfirmedStatus(match);
+        if (isConfirmed && hasConfirmedStage(match)) {
+          return { stageKey: "confirmed", stage: match.stages.confirmed };
+        }
+        return {
+          stageKey: isConfirmed ? "confirmed" : "early",
+          stage: match.stages.early || match.stages.confirmed || { reads: [], conditions: [], script: "", updated: "", badgeText: "Early Read" }
+        };
+      }
+
+      function getStatusPillLabel(match, stage, isConfirmed) {
+        if (match && match.isOffseason) return (stage && stage.badgeText) || "Off-Season";
+        if (isConfirmed) {
+          return isCricketFamily(match && match.sport) ? "Post-Toss · Confirmed" : "Lineups Confirmed";
+        }
+        return "Early Read";
+      }
+
       function getStageBadgeClass(match, stageKey) {
         if (match.isOffseason) return "stage-offseason";
         return stageKey === "confirmed" ? "stage-confirmed" : "stage-early";
       }
 
+      function getStatusBannerHtml(match, stage, isConfirmed) {
+        const rawChange = match.whatChanged || (stage && (stage.whatChanged || stage.diffNote)) || "";
+        const cleanedChange = String(rawChange).replace(/^(Post-Toss Update|What changed)\s*:\s*/i, "").trim();
+        const isNoChangeMsg = /^(no (?:late )?(?:xi |lineup |toss )?changes|unchanged)/i.test(cleanedChange);
+        if (isConfirmed && cleanedChange && !isNoChangeMsg) {
+          return `<div class="stage-diff-box"><span class="stage-diff-label">What changed</span>${escapeHtml(cleanedChange)}</div>`;
+        }
+        if (isConfirmed) {
+          const defaultClean = isCricketFamily(match.sport)
+            ? "Post-toss confirmed: no changes, read stands."
+            : "Confirmed: no changes, read stands.";
+          const note = String(match.confirmationNote || (stage && stage.confirmationNote) || cleanedChange || defaultClean).trim();
+          return `<div class="stage-status-note confirmed-clean">${escapeHtml(note)}</div>`;
+        }
+        const checkTarget = isCricketFamily(match.sport) ? "toss/XIs" : "lineups";
+        return `<div class="stage-status-note">Provisional read &middot; Check back after ${checkTarget} confirm.</div>`;
+      }
+
       function renderMatchCard(m) {
-        let currentStageKey = matchStageState[m.slug] || m.defaultStage;
-        if (currentStageKey === "confirmed" && !hasConfirmedStage(m)) currentStageKey = "early";
-        const stageData = m.stages[currentStageKey] || m.stages.early;
+        const isConfirmed = isMatchConfirmedStatus(m);
+        const { stageKey: currentStageKey, stage: stageData } = getActiveStage(m);
         const badgeCls = getStageBadgeClass(m, currentStageKey);
+        const pillLabel = getStatusPillLabel(m, stageData, isConfirmed);
 
         return `
           <button type="button" class="match-card ${getSportClass(m.sport)}" data-open-match="${escapeHtml(m.slug)}">
@@ -2117,7 +2183,7 @@
                 <span class="league-pill sport-tinted ${getSportClass(m.sport)}">${getSportIconSvg(m.sport, 12)}${escapeHtml(m.leagueLabel)}</span>
                 ${m.isSample ? `<span class="sample-tag">${m.isOffseason ? "Template" : "Sample"}</span>` : ""}
               </div>
-              <span class="stage-badge ${badgeCls}">${escapeHtml(stageData.badgeText)}</span>
+              <span class="stage-badge ${badgeCls}">${escapeHtml(pillLabel)}</span>
             </div>
 
             <div class="matchup">
@@ -2357,11 +2423,11 @@
           return;
         }
 
-        const confirmedReady = hasConfirmedStage(match);
-        let stageKey = matchStageState[match.slug] || match.defaultStage;
-        if (stageKey === "confirmed" && !confirmedReady) stageKey = "early";
-        const stage = match.stages[stageKey] || match.stages.early;
+        const isConfirmed = isMatchConfirmedStatus(match);
+        const { stageKey, stage } = getActiveStage(match);
         const badgeCls = getStageBadgeClass(match, stageKey);
+        const pillLabel = getStatusPillLabel(match, stage, isConfirmed);
+        const statusBannerHtml = getStatusBannerHtml(match, stage, isConfirmed);
         const isScorelinesRevealed = !!nrlRevealState[match.slug];
 
         const nrlwBanner = match.sport === "NRLW"
@@ -2450,7 +2516,7 @@
                   <span class="league-pill sport-tinted ${getSportClass(match.sport)}">${getSportIconSvg(match.sport, 12)}${escapeHtml(match.leagueLabel)}</span>
                   ${match.isSample ? `<span class="sample-tag">${match.isOffseason ? "Off-Season" : "Preview"}</span>` : ""}
                 </div>
-                <span class="stage-badge ${badgeCls}">${escapeHtml(stage.badgeText)}</span>
+                <span class="stage-badge ${badgeCls}">${escapeHtml(pillLabel)}</span>
               </div>
 
               <h1 class="detail-matchup">${escapeHtml(match.teamA)}<span class="teams-vs">vs</span>${escapeHtml(match.teamB)}</h1>
@@ -2470,22 +2536,11 @@
             ${wbblBanner}
             ${nrlwBanner}
 
-            <section class="stage-switcher-wrap" aria-label="Match stage toggle">
-              <div class="stage-switcher">
-                <button type="button" class="stage-opt ${stageKey === "early" ? "active" : ""}" data-stage-slug="${escapeHtml(match.slug)}" data-stage="early">
-                  Early Preview
-                  <small>Day before / team list</small>
-                </button>
-                <button type="button" class="stage-opt ${stageKey === "confirmed" ? "active" : ""}" data-stage-slug="${escapeHtml(match.slug)}" data-stage="confirmed" ${confirmedReady ? "" : "disabled"}>
-                  Post-Toss / Confirmed
-                  <small>${confirmedReady ? "Final teams &amp; conditions" : "Pending"}</small>
-                </button>
-              </div>
+            <section class="stage-switcher-wrap" aria-label="Match status">
               <div class="stage-updated-line">
                 <span>${escapeHtml(stage.updated)}</span>
                 ${renderTzToggle()}
               </div>
-              ${stage.diffNote ? `<div class="stage-diff-box"><span class="stage-diff-label">What changed</span>${escapeHtml(stage.diffNote.replace(/^(Post-Toss Update|What changed)\s*:\s*/i, ""))}</div>` : ""}
             </section>
 
             <section class="panel" aria-label="The Script">
@@ -2519,7 +2574,8 @@
                 </span>
                 <span class="panel-badge">${escapeHtml(formatReadLabel(match.sport, stage.reads.length))}</span>
               </div>
-              <div class="reads-list">
+              ${statusBannerHtml}
+              <div class="reads-list" style="margin-top: 10px;">
                 ${stage.reads
                   .map(
                     (r, i) => `
