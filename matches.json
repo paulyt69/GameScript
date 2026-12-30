@@ -2,115 +2,6 @@
   "slateDate": "Wed 30 Dec 2026",
   "matches": [
     {
-      "slug": "aleague-victory-phoenix",
-      "sport": "A-League",
-      "leagueLabel": "A-League Men · Round 10",
-      "teamA": "Melbourne Victory",
-      "teamB": "Wellington Phoenix",
-      "shortA": "MVC",
-      "shortB": "WEL",
-      "startIso": "2026-12-29T19:45:00+11:00",
-      "venue": "AAMI Park, Melbourne",
-      "defaultStage": "confirmed",
-      "statusGroup": "confirmed",
-      "isSample": false,
-      "anglePreview": "Heat-delayed kick-off at 7:45 pm AEDT points to a cagey opening half opening up after drinks for attacking regulars.",
-      "stages": {
-        "early": {
-          "badgeText": "Pre-Lineup Read",
-          "updated": "Updated Tue 29 Dec, 18:10 AEDT",
-          "diffNote": null,
-          "script": "Extreme heat pushed kick-off back 45 minutes, which typically slows early tempo before gaps emerge in the second half. Ladder-leading Wellington bring steady shot volume into a Victory side hunting a home response.",
-          "conditions": [
-            {
-              "label": "Conditions",
-              "value": "31°C, partly cloudy"
-            },
-            {
-              "label": "Schedule",
-              "value": "Heat-delayed to 19:45 AEDT"
-            },
-            {
-              "label": "Team News",
-              "value": "Victory miss Grimaldi (injury)"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Corban Piper",
-              "team": "WEL",
-              "angle": "1+ Shot on Target",
-              "rationale": "Phoenix's focal point leads the side with five goals and regularly works the keeper."
-            },
-            {
-              "player": "Kazuki Nagasawa",
-              "team": "WEL",
-              "angle": "1+ Chance Created",
-              "rationale": "Primary creator sitting behind the forwards and driving Wellington's supply lines."
-            },
-            {
-              "player": "Guillermo May",
-              "team": "MVC",
-              "angle": "2+ Shots",
-              "rationale": "Victory's central forward should see high box volume if Victory chase the contest late."
-            },
-            {
-              "player": "Keegan Jelacic",
-              "team": "MVC",
-              "angle": "1+ Shot on Target",
-              "rationale": "Consistent attacking outlet carrying added responsibility with Grimaldi sidelined."
-            }
-          ]
-        },
-        "confirmed": {
-          "badgeText": "Confirmed XIs",
-          "updated": "Updated Tue 29 Dec, 19:45 AEDT",
-          "diffNote": "All four tracked attackers start in confirmed XIs — Piper leads the Phoenix line while May and Jelacic anchor Victory's 3-5-2.",
-          "script": "Confirmed team sheets lock in both sides' primary attackers after the 45-minute heat delay at AAMI Park. Expect a measured first half in 31°C heat before stretched transitions open up chances for Piper, May and Jelacic late.",
-          "conditions": [
-            {
-              "label": "Conditions",
-              "value": "31°C, partly cloudy"
-            },
-            {
-              "label": "Kick-Off",
-              "value": "19:45 AEDT (APL heat policy)"
-            },
-            {
-              "label": "Formations",
-              "value": "MVC 3-5-2 vs WEL 4-4-2"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Corban Piper",
-              "team": "WEL",
-              "angle": "1+ Shot on Target",
-              "rationale": "Confirmed starting up top with five league goals and heavy penalty-box touches."
-            },
-            {
-              "player": "Kazuki Nagasawa",
-              "team": "WEL",
-              "angle": "1+ Chance Created",
-              "rationale": "Confirmed in Wellington's starting XI as their leading playmaker with five assists in his last ten."
-            },
-            {
-              "player": "Guillermo May",
-              "team": "MVC",
-              "angle": "2+ Shots",
-              "rationale": "Named to start in Victory's front two and stays central to their home shot generation."
-            },
-            {
-              "player": "Keegan Jelacic",
-              "team": "MVC",
-              "angle": "1+ Shot on Target",
-              "rationale": "Confirmed starter joining Victory's attack with Matthew Grimaldi unavailable."
-            }
-          ]
-        }
-      }
-    },
-    {
       "slug": "cricket-aus-nz-3rd-test",
       "sport": "Cricket-INTL",
       "leagueLabel": "Cricket-INTL · 3rd Test (Day 5 Live)",
@@ -473,8 +364,8 @@
             {
               "player": "Tae-hee Nam",
               "team": "Brisbane Roar",
-              "angle": "1+ Chance Created",
-              "rationale": "Chief central playmaker operating between the lines with Roar projected to hold over half the possession."
+              "angle": "1+ Shot",
+              "rationale": "Chief central playmaker operating between the lines with Roar projected to hold over half the possession and test the keeper from edge-of-box looks."
             },
             {
               "player": "Virgiliu Postolachi",
@@ -917,6 +808,35 @@
         {
           "text": "Wendell Carter Jr. (8+ Rebounds) — 6 reb",
           "hit": false
+        }
+      ]
+    },
+    {
+      "id": "aleague-victory-phoenix",
+      "startIso": "2026-12-29T19:45:00+11:00",
+      "league": "A-League",
+      "match": "Melbourne Victory vs Wellington Phoenix",
+      "venue": "AAMI Park, Melbourne",
+      "hits": 3,
+      "legCount": 4,
+      "outcome": "1 Leg Short",
+      "note": "WEL 2-1 MVC (HT 2-0) — Three of four hit cleanly. Nagasawa was red-carded in the 18th minute (0 assists) and standard box scores do not reliably expose per-match chances created, so that leg is marked short.",
+      "legs": [
+        {
+          "text": "Corban Piper (1+ Shot on Target) — 1 SOT, 67 mins",
+          "hit": true
+        },
+        {
+          "text": "Kazuki Nagasawa (1+ Chance Created) — Red card 18', 0 ast (stat unverified)",
+          "hit": false
+        },
+        {
+          "text": "Guillermo May (2+ Shots) — 3 shots, 1 SOT, 90 mins",
+          "hit": true
+        },
+        {
+          "text": "Keegan Jelacic (1+ Shot on Target) — 2 SOT, 5 shots, 74 mins",
+          "hit": true
         }
       ]
     },
