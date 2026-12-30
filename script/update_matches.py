@@ -166,7 +166,11 @@ def summarize_match_list(matches: list[dict], empty_msg: str) -> str:
     for m in matches:
         reads_summary = ", ".join(
             f"{rd.get('player')} ({rd.get('angle')})"
-            for rd in (m.get("stages", {}).get(m.get("defaultStage", "early"), {}).get("reads") or [])
+            for rd in (
+                (m.get("stages") or {}).get(m.get("defaultStage", "early"))
+                or (m.get("stages") or {}).get("early")
+                or {}
+            ).get("reads") or []
         )
         lines.append(
             f"- {m.get('slug')} | {m.get('startIso')} | {m.get('sport')} | "
@@ -216,7 +220,7 @@ Return ONLY a single valid JSON object with EXACTLY these 3 top-level keys (do N
 
 Strict GameScript Rules:
 - Return ONLY raw JSON (no markdown fences, no commentary, no trailing commas).
-- Keep every "script" concise (1-2 punchy sentences) and every "rationale" short (1 brief sentence).
+- Keep every "script" concise (1-2 punchy sentences) and every "rationale" short (1 brief sentence). NEVER put live in-game scores or in-progress player stats (e.g., "already past 30 points late in the 3Q") inside pre-game "reads" rationales.
 - ZERO mentions of gambling, betting, wagering, bookmakers, odds, stakes, payouts, bonus bets, promo labels, operators, or meta-omission phrases.
 - ZERO dollar signs ($) or "guaranteed" phrasing.
 Sport-by-Sport Analysis Playbooks (public-safe wording only; apply strictly when building reads & scripts):
@@ -575,14 +579,14 @@ def validate_payload(data: dict, existing_results: list[dict]) -> None:
             raise ValueError(f"{lbl}: stages must include valid 'early' dict")
         validate_stage(stages["early"], f"{lbl}.stages.early", m["sport"])
         conf_stage = stages.get("confirmed")
-        if m["defaultStage"] == "confirmed":
-            if not isinstance(conf_stage, dict):
-                raise ValueError(f"{lbl}: defaultStage='confirmed' requires valid stages.confirmed")
-            validate_stage(conf_stage, f"{lbl}.stages.confirmed", m["sport"])
-        elif conf_stage is not None:
+        if conf_stage is not None:
             if not isinstance(conf_stage, dict):
                 raise ValueError(f"{lbl}: stages.confirmed must be a dict or null")
             validate_stage(conf_stage, f"{lbl}.stages.confirmed", m["sport"])
+        elif m["defaultStage"] == "confirmed":
+            # Lean confirmed-no-changes mode: valid stages.early with non-empty reads is sufficient
+            if not (isinstance(stages.get("early"), dict) and bool(stages["early"].get("reads"))):
+                raise ValueError(f"{lbl}: defaultStage='confirmed' requires valid stages.confirmed or stages.early")
 
     existing_ids = {r.get("id") for r in existing_results if r.get("id")}
     new_ids = set()
@@ -1029,7 +1033,19 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         conf_stage = stages.get("confirmed")
         early_stage = stages.get("early")
         active_stage = conf_stage if (is_conf and isinstance(conf_stage, dict) and conf_stage.get("reads")) else (early_stage or conf_stage or {})
-        pill_label = ("Post-Toss · Confirmed" if is_cricket else "Lineups Confirmed") if is_conf else "Early Read"
+        now_syd_static = dt.datetime.now(SYDNEY_TZ)
+        is_past_start = False
+        if m.get("startIso"):
+            try:
+                is_past_start = now_syd_static >= parse_iso_timestamp(str(m["startIso"]))
+            except Exception:
+                is_past_start = False
+        if is_conf:
+            pill_label = "Post-Toss · Confirmed" if is_cricket else "Lineups Confirmed"
+        elif is_past_start:
+            pill_label = "In Progress"
+        else:
+            pill_label = "Early Read"
         raw_change = m.get("whatChanged") or active_stage.get("whatChanged") or active_stage.get("diffNote") or ""
         cleaned_change = re.sub(r"^(Post-Toss Update|What changed)\s*:\s*", "", str(raw_change), flags=re.I).strip()
         is_no_change = bool(re.match(r"^(no (?:late )?(?:xi |lineup |toss )?changes|unchanged)", cleaned_change, flags=re.I))
@@ -1039,6 +1055,8 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
             default_note = "Post-toss confirmed: no changes, read stands." if is_cricket else "Confirmed: no changes, read stands."
             note_text = str(m.get("confirmationNote") or active_stage.get("confirmationNote") or cleaned_change or default_note).strip()
             status_banner = f'<div class="diff-box" style="margin-bottom:10px;background:rgba(16,185,129,0.08)">{esc(note_text)}</div>'
+        elif is_past_start:
+            status_banner = '<p class="meta" style="margin-bottom:10px">Match underway &middot; Pre-game read locked for tracking.</p>'
         else:
             check_target = "toss/XIs" if is_cricket else "lineups"
             status_banner = f'<p class="meta" style="margin-bottom:10px">Provisional read &middot; Check back after {check_target} confirm.</p>'
