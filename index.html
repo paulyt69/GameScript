@@ -2047,13 +2047,49 @@
         return "";
       }
 
-      function formatReadLabel(sportVal, count) {
+      function inferReadType(sportVal, count, itemOrType) {
         const n = Number(count || 0);
-        if (isCricketIntl(sportVal)) return n === 1 ? "1 Standalone Read" : `${n} Standalone Reads`;
-        if ((sportVal === "BBL" || sportVal === "WBBL" || sportVal === "NBA" || sportVal === "NFL") && n >= 4) {
-          return `${n}-Leg Combo Read`;
+        if (typeof itemOrType === "string" && itemOrType.trim()) {
+          return itemOrType.trim().toLowerCase();
         }
-        return n === 1 ? "1 Stat Pick" : `${n} Stat Picks`;
+        const item = (itemOrType && typeof itemOrType === "object") ? itemOrType : null;
+        if (item && typeof item.readType === "string" && item.readType.trim()) {
+          return item.readType.trim().toLowerCase();
+        }
+        const blob = item
+          ? [item.id || "", item.slug || "", item.match || "", item.note || "", ...(item.legs || []).map((l) => l.text || "")].join(" ").toLowerCase()
+          : "";
+        if (n === 1) {
+          if (blob.includes("exact score") || blob.includes("pick the score") || blob.includes("-pts-")) {
+            return "exact-score";
+          }
+          return "single";
+        }
+        if (isCricketIntl(sportVal)) {
+          if (blob.includes("1st inn") || blob.includes("first inn")) return "first-innings";
+          return "standalone";
+        }
+        return "same-game";
+      }
+
+      function formatReadLabel(sportVal, count, itemOrType) {
+        const n = Number(count || 0);
+        const rt = inferReadType(sportVal, n, itemOrType);
+        if (rt === "exact-score") return "Exact Score Read";
+        if (rt === "single") return "Single Stat Read";
+        if (rt === "first-innings") return n === 1 ? "1st Innings Read" : `${n}-Leg 1st Innings Read`;
+        if (rt === "standalone") return n === 1 ? "Standalone Read" : `${n} Standalone Reads`;
+        return n === 1 ? "Single Stat Read" : `${n}-Leg Same-Game Read`;
+      }
+
+      function formatReadHeading(sportVal, count, itemOrType) {
+        const n = Number(count || 0);
+        const rt = inferReadType(sportVal, n, itemOrType);
+        if (rt === "exact-score") return "Exact Score Read";
+        if (rt === "single") return "Single Stat Read";
+        if (rt === "first-innings") return "1st Innings Read";
+        if (rt === "standalone") return n === 1 ? "Standalone Read" : "Standalone Reads";
+        return "Same-Game Read";
       }
 
       function datedMatchSlug(item) {
@@ -2395,7 +2431,7 @@
             </div>
 
             <div class="card-footer">
-              <span>${escapeHtml(formatReadLabel(m.sport, stageData.reads.length))}</span>
+              <span>${escapeHtml(formatReadLabel(m.sport, stageData.reads.length, m))}</span>
               <span class="card-cta">
                 Open script
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -2452,7 +2488,7 @@
                     <span class="league-pill sport-tinted ${getSportClass(r.league)}">${getSportIconSvg(r.league, 11)}${escapeHtml(r.league)}</span>
                     <span>${escapeHtml(r.match)}</span>
                   </div>
-                  <div class="result-meta">${escapeHtml(formatIsoTime(r.startIso))} &middot; ${r.hits}/${r.legCount} legs</div>
+                  <div class="result-meta">${escapeHtml(formatIsoTime(r.startIso))} &middot; ${r.hits}/${r.legCount} legs &middot; ${escapeHtml(formatReadLabel(r.league, r.legCount, r))}</div>
                 </div>
                 <div class="result-right">
                   <span class="${isHit ? "hit-badge" : "miss-badge"}">${escapeHtml(r.outcome)}</span>
@@ -2782,9 +2818,9 @@
               <div class="panel-title">
                 <span class="panel-title-left">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 14 15 20 7"></polyline><circle cx="20" cy="7" r="1.5"></circle></svg>
-                  ${isCricketIntl(match.sport) ? "Standalone Reads" : ((match.sport === "BBL" || match.sport === "WBBL" || match.sport === "NBA" || match.sport === "NFL") && stage.reads.length >= 4 ? "Combo Read" : "Stat Picks")}
+                  ${escapeHtml(formatReadHeading(match.sport, stage.reads.length, match))}
                 </span>
-                <span class="panel-badge">${escapeHtml(formatReadLabel(match.sport, stage.reads.length))}</span>
+                <span class="panel-badge">${escapeHtml(formatReadLabel(match.sport, stage.reads.length, match))}</span>
               </div>
               ${(() => {
                 const ep = match.editorPick && Array.isArray(match.editorPick.legs) && match.editorPick.legs.length ? match.editorPick : null;
