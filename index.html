@@ -674,6 +674,35 @@
       line-height: 1.4;
     }
 
+    .ed-toggle-row {
+      display: inline-flex;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .ed-toggle-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .ed-toggle-btn.active {
+      background: rgba(52, 211, 153, 0.18);
+      color: #a7f3d0;
+    }
+
     .results-summary-pill {
       font-size: 0.72rem;
       font-weight: 700;
@@ -1912,6 +1941,9 @@
       let SLATE_DATE = "";
       let MATCHES = [];
       let PRE_LAUNCH_RESULTS = [];
+      let EDITOR_PICKS = [];
+      let resultsTab = "model";
+      const detailPickTab = {};
       let isLoading = true;
       let loadError = null;
 
@@ -2350,14 +2382,25 @@
       }
 
       function renderResultsSection() {
-        const visibleResults = PRE_LAUNCH_RESULTS.filter((r) => matchesActiveFilter(r.league));
-        if (!visibleResults.length) return "";
+        const hasEditors = EDITOR_PICKS.length > 0;
+        if (!hasEditors) resultsTab = "model";
+        const isEditorTab = hasEditors && resultsTab === "editor";
+        const sourceList = isEditorTab ? EDITOR_PICKS : PRE_LAUNCH_RESULTS;
+        const visibleResults = sourceList.filter((r) => matchesActiveFilter(r.league));
+        if (!visibleResults.length) {
+          // If the active tab has no items for this sport filter, check if the other tab does
+          const otherList = isEditorTab ? PRE_LAUNCH_RESULTS : EDITOR_PICKS;
+          const otherVisible = otherList.filter((r) => matchesActiveFilter(r.league));
+          if (!otherVisible.length) return "";
+        }
 
         const fullHits = visibleResults.filter((r) => r.outcome === "Hit").length;
         const legsHit = visibleResults.reduce((sum, r) => sum + r.hits, 0);
         const legsTotal = visibleResults.reduce((sum, r) => sum + r.legCount, 0);
-        const summaryBadge = `${fullHits}/${visibleResults.length} Full Hits · ${legsHit}/${legsTotal} Legs Hit`;
-        const resultsHeading = getResultsHeading(visibleResults);
+        const summaryBadge = visibleResults.length
+          ? `${fullHits}/${visibleResults.length} Full Hits · ${legsHit}/${legsTotal} Legs Hit`
+          : "0 entries for this filter";
+        const resultsHeading = isEditorTab ? "Editor's Picks" : getResultsHeading(visibleResults.length ? visibleResults : PRE_LAUNCH_RESULTS);
 
         const recentResults = visibleResults.slice(0, 10);
         const itemsHtml = recentResults.map((r) => {
@@ -2382,7 +2425,7 @@
               </button>
               <div class="result-legs">
                 <div style="font-size: 0.72rem; color: var(--muted); margin-bottom: 6px;">${escapeHtml(r.note)}</div>
-                ${r.legs
+                ${(r.legs || [])
                   .map(
                     (leg) => `
                   <div class="result-leg-row ${leg.hit ? "" : "missed"}">
@@ -2398,14 +2441,23 @@
                 `
                   )
                   .join("")}
-                <a class="result-page-link" href="./matches/${escapeHtml(datedMatchSlug(r))}/">Open full result page &rarr;</a>
+                ${isEditorTab ? "" : `<a class="result-page-link" href="./matches/${escapeHtml(datedMatchSlug(r))}/">Open full result page &rarr;</a>`}
               </div>
             </div>
           `;
         }).join("");
 
+        const toggleHtml = hasEditors
+          ? `
+            <div class="ed-toggle-row" role="tablist" aria-label="Results source">
+              <button type="button" class="ed-toggle-btn ${!isEditorTab ? "active" : ""}" data-results-tab="model" role="tab" aria-selected="${!isEditorTab ? "true" : "false"}">GameScript Reads</button>
+              <button type="button" class="ed-toggle-btn ${isEditorTab ? "active" : ""}" data-results-tab="editor" role="tab" aria-selected="${isEditorTab ? "true" : "false"}">Editor&rsquo;s Picks</button>
+            </div>
+          `
+          : "";
+
         return `
-          <section class="results-section" aria-label="Results Log — Dec 2026">
+          <section class="results-section" aria-label="${escapeHtml(resultsHeading)}">
             <div class="results-header">
               <div>
                 <h2 class="results-title">
@@ -2413,15 +2465,16 @@
                   ${escapeHtml(resultsHeading)}
                 </h2>
                 <p class="results-sub">
-                  Tracked results (including pre-launch test runs before launch on 28 Dec). Past results do not indicate future outcomes.
+                  ${isEditorTab
+                    ? "Personal editor selections tracked separately from the core GameScript model record. Past results do not indicate future outcomes."
+                    : "Tracked model results (including pre-launch test runs before launch on 28 Dec). Past results do not indicate future outcomes."}
                 </p>
               </div>
               <span class="results-summary-pill">${escapeHtml(summaryBadge)}</span>
             </div>
+            ${toggleHtml}
             ${itemsHtml}
-            <div class="archive-cta-row">
-              <a class="archive-cta-btn" href="./archive/">View Full Archive &rarr;</a>
-            </div>
+            ${isEditorTab ? "" : `<div class="archive-cta-row"><a class="archive-cta-btn" href="./archive/">View Full Archive &rarr;</a></div>`}
             <p class="results-footnote">
               ${visibleResults.length > 10 ? `Showing latest 10 of ${visibleResults.length} results. ` : ""}Tap any row above to inspect individual hit and missed legs.
             </p>
@@ -2695,8 +2748,38 @@
                 </span>
                 <span class="panel-badge">${escapeHtml(formatReadLabel(match.sport, stage.reads.length))}</span>
               </div>
+              ${(() => {
+                const ep = match.editorPick && Array.isArray(match.editorPick.legs) && match.editorPick.legs.length ? match.editorPick : null;
+                if (!ep) return "";
+                const curTab = detailPickTab[match.slug] === "editor" ? "editor" : "model";
+                return `<div class="ed-toggle-row" role="tablist" aria-label="Pick source" style="margin-top: 6px;">
+                  <button type="button" class="ed-toggle-btn ${curTab === "model" ? "active" : ""}" data-detail-pick-tab="model" data-match-slug="${escapeHtml(match.slug)}">GameScript Read</button>
+                  <button type="button" class="ed-toggle-btn ${curTab === "editor" ? "active" : ""}" data-detail-pick-tab="editor" data-match-slug="${escapeHtml(match.slug)}">${escapeHtml(ep.label || "Editor's Pick")}</button>
+                </div>`;
+              })()}
               ${statusBannerHtml}
-              <div class="reads-list" style="margin-top: 10px;">
+              ${(() => {
+                const ep = match.editorPick && Array.isArray(match.editorPick.legs) && match.editorPick.legs.length ? match.editorPick : null;
+                if (ep && detailPickTab[match.slug] === "editor") {
+                  return `<div class="reads-list" style="margin-top: 10px;">
+                    ${ep.summary ? `<div class="stage-status-note" style="margin-top:0;margin-bottom:8px;">${escapeHtml(ep.summary)}</div>` : ""}
+                    ${ep.legs.map((leg, idx) => `<div class="read-row">
+                      <span class="read-index">${idx + 1}</span>
+                      <div class="read-body">
+                        <div class="read-head">
+                          <div>
+                            <span class="read-player">${escapeHtml(leg.player || leg.text || "")}</span>
+                            ${leg.team ? `<span class="read-team">${escapeHtml(leg.team)}</span>` : ""}
+                          </div>
+                          ${leg.angle ? `<span class="read-angle">${escapeHtml(leg.angle)}</span>` : ""}
+                        </div>
+                        ${leg.rationale ? `<p class="read-rationale">${escapeHtml(leg.rationale)}</p>` : ""}
+                      </div>
+                    </div>`).join("")}
+                  </div>`;
+                }
+                return null;
+              })() || `<div class="reads-list" style="margin-top: 10px;">
                 ${stage.reads
                   .map(
                     (r, i) => `
@@ -2716,7 +2799,7 @@
                 `
                   )
                   .join("")}
-              </div>
+              </div>`}
             </section>
 
             ${scorelinesBlock}
@@ -2776,6 +2859,8 @@
           SLATE_DATE = typeof payload.slateDate === "string" ? payload.slateDate : "";
           MATCHES = Array.isArray(payload.matches) ? payload.matches : [];
           PRE_LAUNCH_RESULTS = Array.isArray(payload.results) ? payload.results : [];
+          EDITOR_PICKS = Array.isArray(payload.editorPicks) ? payload.editorPicks : [];
+          if (!EDITOR_PICKS.length) resultsTab = "model";
           MATCHES.forEach((m) => {
             if (!matchStageState[m.slug]) {
               matchStageState[m.slug] = m.defaultStage || "early";
@@ -2868,6 +2953,24 @@
           if (route.view === "detail") {
             nrlRevealState[route.slug] = !nrlRevealState[route.slug];
             renderDetailView(route.slug);
+          }
+          return;
+        }
+
+        const resTabBtn = e.target.closest("[data-results-tab]");
+        if (resTabBtn) {
+          resultsTab = resTabBtn.getAttribute("data-results-tab") || "model";
+          renderApp(false);
+          return;
+        }
+
+        const detailTabBtn = e.target.closest("[data-detail-pick-tab]");
+        if (detailTabBtn) {
+          const slug = detailTabBtn.getAttribute("data-match-slug");
+          const tab = detailTabBtn.getAttribute("data-detail-pick-tab") || "model";
+          if (slug) {
+            detailPickTab[slug] = tab;
+            renderDetailView(slug);
           }
           return;
         }
