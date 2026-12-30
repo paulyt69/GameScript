@@ -163,6 +163,53 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
   color: #a7f3d0;
 }
 .archive-row-static { cursor: default; }
+.nav-pill-active {
+  color: var(--emerald-bright);
+  background: var(--emerald-soft);
+  border-color: var(--emerald-border);
+}
+.badge-editor {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 999px;
+  color: #fde68a; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.38);
+}
+.archive-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  margin-bottom: 9px; overflow: hidden; transition: border-color .15s, background .15s;
+}
+.archive-card:hover { border-color: var(--border-strong); background: var(--card-hover); }
+.archive-toggle {
+  appearance: none; width: 100%; border: 0; background: transparent; color: inherit;
+  font-family: inherit; text-align: left; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 13px 15px;
+}
+.archive-main { min-width: 0; flex: 1; }
+.archive-right { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.archive-chevron {
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--muted); transition: transform .18s ease, color .18s ease;
+}
+.archive-card.open .archive-chevron { transform: rotate(180deg); color: var(--text); }
+.archive-body {
+  display: none; padding: 0 15px 14px; border-top: 1px solid rgba(255,255,255,0.06);
+}
+.archive-card.open .archive-body { display: block; }
+.archive-note { font-size: 0.78rem; color: var(--muted); margin: 10px 0 8px; line-height: 1.45; }
+.archive-leg {
+  display: flex; align-items: flex-start; gap: 8px; padding: 7px 0;
+  border-top: 1px solid rgba(255,255,255,0.05); font-size: 0.84rem; color: var(--text);
+}
+.archive-leg:first-of-type { border-top: 0; }
+.archive-leg.missed { color: var(--muted); }
+.leg-icon-hit { color: var(--emerald-bright); font-weight: 900; flex-shrink: 0; width: 16px; text-align: center; }
+.leg-icon-miss { color: #f87171; font-weight: 900; flex-shrink: 0; width: 16px; text-align: center; }
+.archive-full-link {
+  display: inline-flex; align-items: center; gap: 5px; margin-top: 10px;
+  font-size: 0.78rem; font-weight: 700; color: var(--emerald-bright); text-decoration: none;
+}
+.archive-full-link:hover { text-decoration: underline; }
 .filter-btn {
   flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;
   font-size: 0.76rem; font-weight: 700; color: var(--muted);

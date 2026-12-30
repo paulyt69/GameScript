@@ -74,25 +74,25 @@
       "shortA": "WAS",
       "shortB": "TOR",
       "startIso": "2026-12-31T11:30:00+11:00",
-      "venue": "Scotiabank Arena, Toronto",
+      "venue": "Capital One Arena",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Trae Young leads the Wizards backcourt in an up-tempo road spot against Toronto.",
+      "anglePreview": "High-pace backcourt script leaning on Trae Young playmaking and RJ Barrett scoring.",
       "stages": {
         "early": {
-          "badgeText": "Early Read",
-          "updated": "2026-12-30 22:11 AEDT",
+          "badgeText": "Early Look",
+          "updated": "Updated Wed 30 Dec, 10:22 pm AEDT",
           "diffNote": null,
-          "script": "Both teams sit outside the playoff picture and play with loose defensive structure, favoring high-usage ball-handler creation.",
+          "script": "Both teams lean into transition offense, setting up a high-possession contest where primary ball-handlers control the bulk of the scoring and creation.",
           "conditions": [
             {
-              "label": "Tip-off",
-              "value": "11:30 am AEDT"
+              "label": "Window",
+              "value": "Thu 31 Dec, 11:30 am AEDT"
             },
             {
-              "label": "Lineups",
-              "value": "Confirmed ~30m pre-tip"
+              "label": "Status",
+              "value": "Pre-game injury report pending"
             }
           ],
           "reads": [
@@ -100,19 +100,19 @@
               "player": "Trae Young",
               "team": "Washington Wizards",
               "angle": "20+ Points",
-              "rationale": "Primary scoring option against a Raptors perimeter defense allowing steady guard volume."
+              "rationale": "Young commands the primary scoring usage in Washington's half-court and transition offense."
             },
             {
               "player": "Trae Young",
               "team": "Washington Wizards",
               "angle": "8+ Assists",
-              "rationale": "High on-ball usage should generate consistent creation opportunities in transition and half-court sets."
+              "rationale": "High possession volume keeps Young's pick-and-roll creation well within reach of 8 dimes."
             },
             {
               "player": "RJ Barrett",
               "team": "Toronto Raptors",
               "angle": "20+ Points",
-              "rationale": "Top home wing scorer attacking a leaky Washington interior and weak-side defense."
+              "rationale": "Barrett thrives attacking downhill against a porous Wizards perimeter defense."
             }
           ]
         }
@@ -127,25 +127,25 @@
       "shortA": "BOS",
       "shortB": "CHI",
       "startIso": "2026-12-31T12:00:00+11:00",
-      "venue": "United Center, Chicago",
+      "venue": "TD Garden",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Boston's perimeter firepower travels to Chicago against a fast-paced Bulls side.",
+      "anglePreview": "Boston perimeter spacing against Chicago pace keeps Tatum, White, and Giddey active.",
       "stages": {
         "early": {
-          "badgeText": "Early Read",
-          "updated": "2026-12-30 22:11 AEDT",
+          "badgeText": "Early Look",
+          "updated": "Updated Wed 30 Dec, 10:22 pm AEDT",
           "diffNote": null,
-          "script": "Boston brings a 21-8 record into Chicago where pace and three-point volume should stay elevated.",
+          "script": "Boston's three-point volume stretches Chicago's defense thin while the Bulls push tempo in transition through Josh Giddey.",
           "conditions": [
             {
-              "label": "Tip-off",
-              "value": "12:00 pm AEDT"
+              "label": "Window",
+              "value": "Thu 31 Dec, 12:00 pm AEDT"
             },
             {
-              "label": "Lineups",
-              "value": "Confirmed ~30m pre-tip"
+              "label": "Status",
+              "value": "Early slate — verify starters ~30m pre-tip"
             }
           ],
           "reads": [
@@ -153,19 +153,19 @@
               "player": "Jayson Tatum",
               "team": "Boston Celtics",
               "angle": "20+ Points",
-              "rationale": "Reliable primary scorer against a Chicago unit that struggles to contain versatile wings."
+              "rationale": "Tatum remains Boston's focal scorer with strong mismatch upside against Chicago's wings."
             },
             {
               "player": "Derrick White",
               "team": "Boston Celtics",
               "angle": "2+ Three-Pointers Made",
-              "rationale": "High catch-and-shoot volume with Chicago conceding open perimeter looks."
+              "rationale": "White gets consistent catch-and-shoot volume from the perimeter in Boston's drive-and-kick system."
             },
             {
               "player": "Josh Giddey",
               "team": "Chicago Bulls",
               "angle": "6+ Assists",
-              "rationale": "Primary initiator expected to push pace and find teammates off early actions."
+              "rationale": "Giddey drives Chicago's transition pace and leads the team in potential assists."
             }
           ]
         }
@@ -180,25 +180,25 @@
       "shortA": "NYK",
       "shortB": "UTA",
       "startIso": "2026-12-31T13:00:00+11:00",
-      "venue": "Delta Center, Salt Lake City",
+      "venue": "Madison Square Garden",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "New York looks to control the glass and half-court tempo on the road in Utah.",
+      "anglePreview": "Knicks control the half-court tempo and glass at home against Utah.",
       "stages": {
         "early": {
-          "badgeText": "Early Read",
-          "updated": "2026-12-30 22:11 AEDT",
+          "badgeText": "Early Look",
+          "updated": "Updated Wed 30 Dec, 10:22 pm AEDT",
           "diffNote": null,
-          "script": "The Knicks hold a clear talent and defensive edge over a struggling 7-23 Utah side, pointing to controlled half-court execution.",
+          "script": "New York's starters carry heavy minutes at Madison Square Garden, leaning on Brunson scoring, Towns rebounding, and Bridges wing production.",
           "conditions": [
             {
-              "label": "Tip-off",
-              "value": "1:00 pm AEDT"
+              "label": "Window",
+              "value": "Thu 31 Dec, 1:00 pm AEDT"
             },
             {
-              "label": "Lineups",
-              "value": "Confirmed ~30m pre-tip"
+              "label": "Status",
+              "value": "Early slate — verify starters ~30m pre-tip"
             }
           ],
           "reads": [
@@ -206,19 +206,19 @@
               "player": "Jalen Brunson",
               "team": "New York Knicks",
               "angle": "20+ Points",
-              "rationale": "Lead guard with favorable pull-up matchups against Utah's backcourt."
+              "rationale": "Brunson's mid-range pull-up game gives him a high scoring floor against Utah's drop coverage."
             },
             {
               "player": "Karl-Anthony Towns",
               "team": "New York Knicks",
               "angle": "10+ Rebounds",
-              "rationale": "Strong defensive glass profile in a matchup with high missed-shot volume."
+              "rationale": "Towns anchors New York's defensive glass and holds strong rebound volume at home."
             },
             {
               "player": "Mikal Bridges",
               "team": "New York Knicks",
               "angle": "15+ Points",
-              "rationale": "Steady secondary scoring role running lanes and spotting up around Brunson."
+              "rationale": "Bridges sees steady off-ball cutting and corner-three looks alongside Brunson."
             }
           ]
         }
@@ -233,25 +233,25 @@
       "shortA": "PHI",
       "shortB": "PHX",
       "startIso": "2026-12-31T13:00:00+11:00",
-      "venue": "Mortgage Matchup Center, Phoenix",
+      "venue": "Wells Fargo Center",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "High-usage guard duel between Tyrese Maxey and Devin Booker in Phoenix.",
+      "anglePreview": "Guard-led scoring duel featuring Maxey and Booker on high usage.",
       "stages": {
         "early": {
-          "badgeText": "Early Read",
-          "updated": "2026-12-30 22:11 AEDT",
+          "badgeText": "Early Look",
+          "updated": "Updated Wed 30 Dec, 10:22 pm AEDT",
           "diffNote": null,
-          "script": "A competitive clash between 19-10 Philadelphia and 15-14 Phoenix sets up a backcourt-heavy scoring script.",
+          "script": "A competitive eastern afternoon tip sets up for sustained starter minutes with both backcourt stars carrying primary shot creation.",
           "conditions": [
             {
-              "label": "Tip-off",
-              "value": "1:00 pm AEDT"
+              "label": "Window",
+              "value": "Thu 31 Dec, 1:00 pm AEDT"
             },
             {
-              "label": "Lineups",
-              "value": "Confirmed ~30m pre-tip"
+              "label": "Status",
+              "value": "Early slate — verify starters ~30m pre-tip"
             }
           ],
           "reads": [
@@ -259,19 +259,19 @@
               "player": "Tyrese Maxey",
               "team": "Philadelphia 76ers",
               "angle": "20+ Points",
-              "rationale": "Explosive scoring guard leading Philadelphia's perimeter attack."
+              "rationale": "Maxey's speed in transition and high shot volume anchor Philadelphia's perimeter scoring."
             },
             {
               "player": "Devin Booker",
               "team": "Phoenix Suns",
               "angle": "20+ Points",
-              "rationale": "Phoenix's focal point in the half-court with heavy shot volume at home."
+              "rationale": "Booker commands Phoenix's late-clock scoring and consistent free-throw generation."
             },
             {
               "player": "Devin Booker",
               "team": "Phoenix Suns",
               "angle": "4+ Assists",
-              "rationale": "Draws consistent help defense, creating kick-out and pocket-pass reads."
+              "rationale": "Booker's playmaking out of double-teams creates clean kick-out looks for Phoenix shooters."
             }
           ]
         }
@@ -286,25 +286,25 @@
       "shortA": "HOU",
       "shortB": "GSW",
       "startIso": "2026-12-31T14:00:00+11:00",
-      "venue": "Chase Center, San Francisco",
+      "venue": "Toyota Center",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Red-hot Houston visits Golden State with Alperen Sengun anchoring the interior.",
+      "anglePreview": "Houston interior touch and athleticism meet Golden State's perimeter movement.",
       "stages": {
         "early": {
-          "badgeText": "Early Read",
-          "updated": "2026-12-30 22:11 AEDT",
+          "badgeText": "Early Look",
+          "updated": "Updated Wed 30 Dec, 10:22 pm AEDT",
           "diffNote": null,
-          "script": "Houston enters at 21-8 and looks to impose interior physicality against a Golden State side fighting for consistency.",
+          "script": "Houston leans into Sengun's post offense and Amen Thompson's downhill energy while Golden State generates secondary scoring through Podziemski.",
           "conditions": [
             {
-              "label": "Tip-off",
-              "value": "2:00 pm AEDT"
+              "label": "Window",
+              "value": "Thu 31 Dec, 2:00 pm AEDT"
             },
             {
-              "label": "Lineups",
-              "value": "Confirmed ~30m pre-tip"
+              "label": "Status",
+              "value": "Early slate — verify starters ~30m pre-tip"
             }
           ],
           "reads": [
@@ -312,19 +312,19 @@
               "player": "Alperen Sengun",
               "team": "Houston Rockets",
               "angle": "20+ Points",
-              "rationale": "Primary low-post and short-roll scorer against a smaller Warriors frontcourt."
+              "rationale": "Sengun holds a clear size and footwork edge against Golden State's smaller frontcourt."
             },
             {
               "player": "Amen Thompson",
               "team": "Houston Rockets",
               "angle": "12+ Points",
-              "rationale": "Thrives in transition and as a rim-running cutter off Sengun's playmaking."
+              "rationale": "Thompson thrives in transition and as a cutter off Sengun's high-post playmaking."
             },
             {
               "player": "Brandin Podziemski",
               "team": "Golden State Warriors",
               "angle": "15+ Points",
-              "rationale": "Active off-ball mover earning consistent minutes and perimeter looks at home."
+              "rationale": "Podziemski steps into secondary ball-handling and perimeter shot volume in Golden State's motion attack."
             }
           ]
         }
@@ -339,25 +339,25 @@
       "shortA": "CCM",
       "shortB": "MCY",
       "startIso": "2026-12-31T19:00:00+11:00",
-      "venue": "Industree Group Stadium, Gosford",
+      "venue": "Industree Group Stadium",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "New Year's Eve clash in Gosford with both sides leaning on wide attacking outlets.",
+      "anglePreview": "NYE clash in Gosford with City's front line driving shot volume.",
       "stages": {
         "early": {
-          "badgeText": "Early Read",
-          "updated": "2026-12-30 22:11 AEDT",
+          "badgeText": "Early Look",
+          "updated": "Updated Wed 30 Dec, 10:22 pm AEDT",
           "diffNote": null,
-          "script": "Melbourne City should control stretches of possession while the Mariners counter quickly through Oliver Lavale.",
+          "script": "Melbourne City looks to control possession and generate box entries in the traditional New Year's Eve fixture at Gosford.",
           "conditions": [
             {
               "label": "Kick-off",
-              "value": "7:00 pm AEDT"
+              "value": "Thu 31 Dec, 7:00 pm AEDT"
             },
             {
-              "label": "Lineups",
-              "value": "Confirmed ~60m pre-kickoff"
+              "label": "Status",
+              "value": "Starting XIs confirm ~60m pre-kick-off"
             }
           ],
           "reads": [
@@ -365,19 +365,19 @@
               "player": "Max Caputo",
               "team": "Melbourne City",
               "angle": "1+ Shot on Target",
-              "rationale": "Central striker consistently positioned inside the box for cutbacks and crosses."
+              "rationale": "Caputo operates as the central penalty-box finisher with high-value service."
             },
             {
               "player": "Andrew Nabbout",
               "team": "Melbourne City",
               "angle": "2+ Shots",
-              "rationale": "Direct winger who regularly cuts inside to test the keeper."
+              "rationale": "Nabbout consistently cuts inside from the right wing to test the goalkeeper."
             },
             {
               "player": "Oliver Lavale",
               "team": "Central Coast Mariners",
               "angle": "1+ Shot",
-              "rationale": "Leading Mariners threat on the break with strong shooting volume this season."
+              "rationale": "Lavale leads Central Coast's attacking outlets on the counter."
             }
           ]
         }
@@ -392,25 +392,25 @@
       "shortA": "STR",
       "shortB": "STA",
       "startIso": "2026-12-31T19:15:00+11:00",
-      "venue": "Adelaide Oval, Adelaide",
+      "venue": "Adelaide Oval",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Traditional New Year's Eve showdown at Adelaide Oval with top-order hitters and death quicks in focus.",
+      "anglePreview": "New Year's Eve at Adelaide Oval favours top-order hitters and frontline pace.",
       "stages": {
         "early": {
-          "badgeText": "Early Read",
-          "updated": "2026-12-30 22:11 AEDT",
+          "badgeText": "Early Look",
+          "updated": "Updated Wed 30 Dec, 10:22 pm AEDT",
           "diffNote": null,
-          "script": "Adelaide Oval offers true bounce and value for square shots, keeping both sides' premier batters and frontline pace bowlers central.",
+          "script": "True bounce and short square boundaries at Adelaide Oval set up a classic 4-leg player core built around top-order runs and frontline wicket-takers.",
           "conditions": [
             {
               "label": "Bat Flip",
-              "value": "6:45 pm AEDT (30m pre-start)"
+              "value": "Thu 31 Dec, ~6:45 pm AEDT (XIs ~6:50 pm)"
             },
             {
               "label": "Venue",
-              "value": "Adelaide Oval"
+              "value": "Adelaide Oval — true batting deck"
             }
           ],
           "reads": [
@@ -418,25 +418,25 @@
               "player": "Matt Short",
               "team": "Adelaide Strikers",
               "angle": "20+ Runs",
-              "rationale": "Premier top-order opener with strong venue splits at Adelaide Oval."
+              "rationale": "Short enjoys Adelaide Oval's pace and bounce in the Powerplay."
             },
             {
               "player": "Peter Siddle",
               "team": "Adelaide Strikers",
               "angle": "1+ Wicket",
-              "rationale": "Trusted death-overs option who picks up late wickets attacking the stumps."
+              "rationale": "Siddle's hard lengths and death-over variations generate reliable wicket chances."
             },
             {
               "player": "Glenn Maxwell",
               "team": "Melbourne Stars",
               "angle": "20+ Runs",
-              "rationale": "High-impact middle-order batter suited to Adelaide's true pace and bounce."
+              "rationale": "Maxwell targets the shorter square boundaries on a true Adelaide deck."
             },
             {
               "player": "Haris Rauf",
               "team": "Melbourne Stars",
               "angle": "1+ Wicket",
-              "rationale": "Frontline express quick bowling key surge and death overs."
+              "rationale": "Rauf's express pace and death-overs role make him the Stars' primary strike threat."
             }
           ]
         }
