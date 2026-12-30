@@ -203,9 +203,11 @@ Task (use Google Search grounding to check real, live, up-to-date information):
    - NBA and NFL: Include ALL matches starting within the next 24 hours if there are 5 or fewer; if a slate has more than 5, include up to 5 prioritizing nationally televised / primetime / best combined-record matchups (so big 10-14 game slates stay well within output and timeout limits).
    - DO NOT re-generate or include any LOCKED/confirmed match listed below inside "matches" (saves tokens; Python preserves locked cards automatically until they move to "newResults").
    - Keep inactive/off-season sports empty — NEVER invent fake or placeholder matches.
-2. For each upcoming match, check if the toss / bat flip or final confirmed team sheet / starting XI / lineups have been announced.
-   - If NOT yet confirmed, still pending, or delayed, "defaultStage" and "statusGroup" MUST stay "early" with an honest updated timestamp (NEVER set "confirmed" or highlight the Post-Toss / Confirmed tab for provisional reads). Do NOT fabricate confirmed XIs.
-   - If clearly confirmed, set "defaultStage": "confirmed" and "statusGroup": "confirmed".
+2. Confirmation upgrades (focus ONLY on BBL/WBBL and NRL/NRLW):
+   - BBL & WBBL: bat flip is ~30 minutes before start. Once tossed/final XIs are confirmed, set "defaultStage": "confirmed" and "statusGroup": "confirmed".
+   - NRL & NRLW: under 2026 rules, final 19-player lineups confirm 90 minutes before kick-off (check window ~85 minutes out gives NRL.com time to publish). Once final teams are published, set "defaultStage": "confirmed" and "statusGroup": "confirmed".
+   - NBA, NFL, AFL, A-League, and Cricket-INTL: do NOT require flipping to "confirmed" — keep the card updated with an honest timestamp and set "whatChanged" if a key injury/lineup change altered a pick.
+   - If NOT yet confirmed, keep "defaultStage" and "statusGroup" as "early" with an honest updated timestamp. NEVER fabricate confirmed XIs or final teams.
 3. Check if any previously active match listed below has FINISHED cleanly with verified player stats.
    - Return ONLY newly completed, verified results inside "newResults" (usually []).
    - Do NOT repeat any result ID already listed in "Already logged results".
@@ -680,7 +682,7 @@ a { color: inherit; text-decoration: none; }
 }
 .badge-hit { font-size: 0.72rem; font-weight: 800; color: #062118; background: var(--emerald-bright); padding: 3px 10px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
 .badge-miss { font-size: 0.72rem; font-weight: 800; color: #fde68a; background: var(--amber-soft); border: 1px solid var(--amber-border); padding: 3px 10px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
-.sport-cricket { --sport-accent: #06B6D4; --sport-tint: rgba(6,182,212,0.12);  --sport-border: rgba(6,182,212,0.44);  --sport-ink: #062028; }
+.sport-cricket { --sport-accent: #EC4899; --sport-tint: rgba(236,72,153,0.12);  --sport-border: rgba(236,72,153,0.44);  --sport-ink: #2A0A1A; }
 .sport-nrl     { --sport-accent: #22C55E; --sport-tint: rgba(34,197,94,0.12);  --sport-border: rgba(34,197,94,0.44);  --sport-ink: #052212; }
 .sport-afl     { --sport-accent: #EF4444; --sport-tint: rgba(239,68,68,0.12);  --sport-border: rgba(239,68,68,0.44);  --sport-ink: #ffffff; }
 .sport-aleague { --sport-accent: #EAB308; --sport-tint: rgba(234,179,8,0.12);  --sport-border: rgba(234,179,8,0.46);  --sport-ink: #1f1702; }
@@ -1040,26 +1042,41 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
                 is_past_start = now_syd_static >= parse_iso_timestamp(str(m["startIso"]))
             except Exception:
                 is_past_start = False
-        if is_conf:
-            pill_label = "Post-Toss · Confirmed" if is_cricket else "Lineups Confirmed"
-        elif is_past_start:
-            pill_label = "In Progress"
-        else:
-            pill_label = "Early Read"
+
         raw_change = m.get("whatChanged") or active_stage.get("whatChanged") or active_stage.get("diffNote") or ""
         cleaned_change = re.sub(r"^(Post-Toss Update|What changed)\s*:\s*", "", str(raw_change), flags=re.I).strip()
         is_no_change = bool(re.match(r"^(no (?:late )?(?:xi |lineup |toss )?changes|unchanged)", cleaned_change, flags=re.I))
-        if is_conf and cleaned_change and not is_no_change:
-            status_banner = f'<div class="diff-box" style="margin-bottom:10px"><span class="diff-label">What changed</span>{esc(cleaned_change)}</div>'
-        elif is_conf:
-            default_note = "Post-toss confirmed: no changes, read stands." if is_cricket else "Confirmed: no changes, read stands."
-            note_text = str(m.get("confirmationNote") or active_stage.get("confirmationNote") or cleaned_change or default_note).strip()
-            status_banner = f'<div class="diff-box" style="margin-bottom:10px;background:rgba(16,185,129,0.08)">{esc(note_text)}</div>'
-        elif is_past_start:
+
+        if is_past_start:
+            # Priority 1 — Clock-driven In Progress (ALL sports)
+            pill_label = "In Progress"
             status_banner = '<p class="meta" style="margin-bottom:10px">Match underway &middot; Pre-game read locked for tracking.</p>'
+        elif is_conf and sport in ("BBL", "WBBL"):
+            # Priority 2 — Upgrade badge for BBL/WBBL
+            pill_label = "Post-Toss"
+            if cleaned_change and not is_no_change:
+                status_banner = f'<div class="diff-box" style="margin-bottom:10px"><span class="diff-label">What changed</span>{esc(cleaned_change)}</div>'
+            else:
+                note_text = str(m.get("confirmationNote") or active_stage.get("confirmationNote") or "Post-toss confirmed: no changes, read stands.").strip()
+                status_banner = f'<div class="diff-box" style="margin-bottom:10px;background:rgba(16,185,129,0.08)">{esc(note_text)}</div>'
+        elif is_conf and sport in ("NRL", "NRLW"):
+            # Priority 2 — Upgrade badge for NRL/NRLW
+            pill_label = "Final Teams"
+            if cleaned_change and not is_no_change:
+                status_banner = f'<div class="diff-box" style="margin-bottom:10px"><span class="diff-label">What changed</span>{esc(cleaned_change)}</div>'
+            else:
+                note_text = str(m.get("confirmationNote") or active_stage.get("confirmationNote") or "Final teams confirmed: no changes, read stands.").strip()
+                status_banner = f'<div class="diff-box" style="margin-bottom:10px;background:rgba(16,185,129,0.08)">{esc(note_text)}</div>'
         else:
-            check_target = "toss/XIs" if is_cricket else "lineups"
-            status_banner = f'<p class="meta" style="margin-bottom:10px">Provisional read &middot; Check back after {check_target} confirm.</p>'
+            # Priority 3 — Default clean timestamp (no "Early Read" / "Pending" pill)
+            raw_upd = str(m.get("updatedAt") or m.get("lastUpdated") or active_stage.get("updated") or "").strip()
+            pill_label = raw_upd if (not raw_upd or re.match(r"^updated\b", raw_upd, flags=re.I)) else f"Updated {raw_upd}"
+            if not pill_label:
+                pill_label = "Updated recently"
+            if cleaned_change and not is_no_change:
+                status_banner = f'<div class="diff-box" style="margin-bottom:10px"><span class="diff-label">What changed</span>{esc(cleaned_change)}</div>'
+            else:
+                status_banner = ""
         reads_lbl = format_read_label(sport, len(active_stage.get("reads") or []))
         stage_blocks = [render_stage_panel(active_stage, "Match Read", reads_lbl, status_banner)] if active_stage else []
 
