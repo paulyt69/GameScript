@@ -26,6 +26,10 @@ from zoneinfo import ZoneInfo
 SYDNEY_TZ = ZoneInfo("Australia/Sydney")
 MATCHES_PATH = Path("matches.json")
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-helium").strip() or "gemini-helium"
+try:
+    MAIN_THINKING_BUDGET = int(os.environ.get("GEMINI_THINKING_BUDGET", "1024"))
+except ValueError:
+    MAIN_THINKING_BUDGET = 1024
 
 ALLOWED_SPORTS = {"BBL", "WBBL", "Cricket-INTL", "Test", "ODI", "T20I", "NRL", "NRLW", "AFL", "A-League", "NFL", "NBA"}
 SPORT_CASE_MAP = {
@@ -313,6 +317,7 @@ def call_gemini_rest(
     json_mode: bool = False,
     timeout: int = 180,
     label: str = "main",
+    thinking_budget: int | None = None,
 ) -> str:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent?key={api_key}"
     gen_config: dict = {
@@ -321,6 +326,8 @@ def call_gemini_rest(
     }
     if json_mode:
         gen_config["responseMimeType"] = "application/json"
+    if thinking_budget is not None and thinking_budget >= 0:
+        gen_config["thinkingConfig"] = {"thinkingBudget": int(thinking_budget)}
 
     payload: dict = {
         "contents": [{"parts": [{"text": prompt}]}],
@@ -340,6 +347,21 @@ def call_gemini_rest(
             body = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         err_text = e.read().decode("utf-8", errors="replace")[:500]
+        if e.code == 400 and thinking_budget is not None and "thinking" in err_text.lower():
+            print(
+                f"Model rejected thinkingConfig ({label}); retrying cleanly without thinkingConfig...",
+                flush=True,
+            )
+            return call_gemini_rest(
+                prompt,
+                api_key,
+                use_search=use_search,
+                temperature=temperature,
+                json_mode=json_mode,
+                timeout=timeout,
+                label=label,
+                thinking_budget=None,
+            )
         raise RuntimeError(f"Gemini API HTTP {e.code}: {err_text}") from e
 
     usage_line = format_usage_metadata(body, label=label)
@@ -368,6 +390,88 @@ def extract_json_text(raw: str) -> str:
     return cleaned[start : end + 1]
 
 
+def try_local_json_repair(raw: str) -> dict | None:
+    """Attempt lightweight, string-aware pure-Python JSON syntax repair before calling the API.
+
+    Handles:
+    - Trailing commas before '}' or ']'
+    - Stray/extra closing '}' or ']' (e.g., before ',"newResults"')
+    - Missing closing '}' or ']' when mismatched delimiter appears (e.g., '...}]}}],"newResults"')
+    Returns a parsed dict with expected top-level keys ('matches' or 'slateDate'), or None.
+    """
+    if not raw or not isinstance(raw, str):
+        return None
+
+    # Pass 1: strip trailing commas outside strings
+    no_trailing = re.sub(r",(?=\s*[}\]])", "", raw)
+    candidates: list[str] = [no_trailing]
+
+    # Pass 2: targeted stray-closer cleanup right before ,"newResults"
+    targeted = re.sub(r'(\]\}\})\s*[}\]]\s*(,\s*"newResults")', r"\1\2", no_trailing)
+    if targeted != no_trailing:
+        candidates.append(targeted)
+    targeted_nr = re.sub(r'\][}\]]+(,\s*"newResults")', r"]\1", no_trailing)
+    if targeted_nr != no_trailing:
+        candidates.append(targeted_nr)
+
+    # Pass 3: stack-aware delimiter balancer (handles missing or stray '}' / ']')
+    out: list[str] = []
+    stack: list[str] = []
+    in_str = False
+    esc = False
+    pair = {"{": "}", "[": "]"}
+
+    for ch in no_trailing:
+        if in_str:
+            out.append(ch)
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+
+        if ch == '"':
+            in_str = True
+            out.append(ch)
+        elif ch in ("{", "["):
+            stack.append(pair[ch])
+            out.append(ch)
+        elif ch in ("}", "]"):
+            if not stack:
+                # Extra stray closer at root level — drop it
+                continue
+            if stack[-1] == ch:
+                stack.pop()
+                out.append(ch)
+            elif ch in stack:
+                # Missing intermediate closer(s) — close them until matched
+                while stack and stack[-1] != ch:
+                    out.append(stack.pop())
+                if stack and stack[-1] == ch:
+                    stack.pop()
+                out.append(ch)
+            else:
+                # Stray mismatched closer not open anywhere on stack — drop it
+                continue
+        else:
+            out.append(ch)
+
+    while stack:
+        out.append(stack.pop())
+    candidates.append("".join(out))
+
+    for cand in candidates:
+        try:
+            parsed = json.loads(cand)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(parsed, dict) and ("matches" in parsed or "slateDate" in parsed):
+            return parsed
+    return None
+
+
 def parse_json_with_repair(raw_text: str, api_key: str) -> dict:
     candidate_str = extract_json_text(raw_text)
     try:
@@ -381,6 +485,10 @@ def parse_json_with_repair(raw_text: str, api_key: str) -> dict:
             file=sys.stderr,
             flush=True,
         )
+        local_repaired = try_local_json_repair(candidate_str)
+        if local_repaired is not None:
+            print("Local Python JSON repair succeeded — skipped paid repair API call.", flush=True)
+            return local_repaired
         print("Attempting one lightweight JSON syntax-repair call...", flush=True)
         repair_prompt = (
             "Fix the JSON syntax error in the following text and return ONLY valid JSON. "
@@ -396,6 +504,7 @@ def parse_json_with_repair(raw_text: str, api_key: str) -> dict:
             json_mode=True,
             timeout=60,
             label="repair",
+            thinking_budget=0,
         )
         repaired_str = extract_json_text(repaired_raw)
         return json.loads(repaired_str)
@@ -1342,7 +1451,7 @@ def main() -> int:
 
     prompt = build_prompt(now_syd, existing)
     try:
-        raw_text = call_gemini_rest(prompt, api_key, use_search=True, temperature=0.15)
+        raw_text = call_gemini_rest(prompt, api_key, use_search=True, temperature=0.15, thinking_budget=MAIN_THINKING_BUDGET)
         model_delta = parse_json_with_repair(raw_text, api_key)
 
         if not isinstance(model_delta, dict):
