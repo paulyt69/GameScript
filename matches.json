@@ -956,39 +956,31 @@
       ]
     },
     {
-      "id": "test-bbl-4",
-      "startIso": "2026-12-21T19:15:00+11:00",
+      "id": "bbl-sixers-renegades-2026-12-22",
+      "startIso": "2026-12-22T19:15:00+11:00",
       "league": "BBL",
-      "match": "Melbourne Stars vs Brisbane Heat",
-      "venue": "BBL|16",
-      "hits": 5,
-      "legCount": 6,
-      "outcome": "1 Leg Short",
-      "note": "Pre-launch testing log (5/6 legs hit).",
+      "match": "Sydney Sixers vs Melbourne Renegades",
+      "venue": "SCG, Sydney",
+      "hits": 4,
+      "legCount": 4,
+      "outcome": "Hit",
+      "note": "Pre-launch BBL model read — Clean 4/4 sweep with Philippe, Seifert, Dwarshuis, and Rogers all hitting.",
       "legs": [
         {
-          "text": "Craig Overton (MSt) — 1+ Wicket",
+          "text": "Josh Philippe (Six) — 20+ Runs",
           "hit": true
         },
         {
-          "text": "Spencer Johnson (Bri) — 1+ Wicket",
+          "text": "Tim Seifert (Ren) — 10+ Runs",
           "hit": true
         },
         {
-          "text": "Nathan McSweeney (Bri) — 15+ Runs",
+          "text": "Ben Dwarshuis (Six) — 1+ Wicket",
           "hit": true
         },
         {
-          "text": "Mac Wright (MSt) — 15+ Runs",
+          "text": "Tom Rogers (Ren) — 1+ Wicket",
           "hit": true
-        },
-        {
-          "text": "Sam Harper (MSt) — 1+ Four",
-          "hit": true
-        },
-        {
-          "text": "Usman Khawaja (Bri) — 1+ Four",
-          "hit": false
         }
       ]
     },
@@ -1084,6 +1076,39 @@
       ]
     },
     {
+      "id": "cricket-aus-nz-test-2026-12-13",
+      "startIso": "2026-12-13T13:20:00+11:00",
+      "league": "Cricket-INTL",
+      "match": "Australia vs New Zealand",
+      "venue": "Australia",
+      "hits": 5,
+      "legCount": 5,
+      "outcome": "Hit",
+      "note": "Pre-launch Test 1st Innings combo read — Clean 5/5 sweep across batting and pace bowling legs.",
+      "legs": [
+        {
+          "text": "Cameron Green (AUS) — 20+ Runs (1st Inn)",
+          "hit": true
+        },
+        {
+          "text": "Steve Smith (AUS) — 20+ Runs (1st Inn)",
+          "hit": true
+        },
+        {
+          "text": "Daryl Mitchell (NZ) — 20+ Runs (1st Inn)",
+          "hit": true
+        },
+        {
+          "text": "Mitchell Starc (AUS) — 2+ Wickets (1st Inn)",
+          "hit": true
+        },
+        {
+          "text": "Pat Cummins (AUS) — 1+ Wicket (1st Inn)",
+          "hit": true
+        }
+      ]
+    },
+    {
       "id": "test-wbbl-1",
       "startIso": "2026-12-01T19:10:00+11:00",
       "league": "WBBL",
@@ -1108,6 +1133,752 @@
         },
         {
           "text": "Hayley Matthews (MRn) — 20+ Runs",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "t20i-aus-eng-2026-11-21",
+      "startIso": "2026-11-21T19:15:00+11:00",
+      "league": "Cricket-INTL",
+      "match": "Australia vs England",
+      "venue": "Australia",
+      "hits": 4,
+      "legCount": 4,
+      "outcome": "Hit",
+      "note": "Pre-launch T20I model read — Clean 4/4 sweep.",
+      "legs": [
+        {
+          "text": "Mitchell Marsh — 25+ Runs",
+          "hit": true
+        },
+        {
+          "text": "Harry Brook — 25+ Runs",
+          "hit": true
+        },
+        {
+          "text": "Ben Dwarshuis — 1+ Wicket",
+          "hit": true
+        },
+        {
+          "text": "Adam Zampa — 1+ Wicket",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "wwc-nz-fra-2026-10-25",
+      "startIso": "2026-10-25T16:00:00+11:00",
+      "league": "NRLW",
+      "match": "New Zealand (W) vs France (W)",
+      "venue": "Women's World Cup",
+      "hits": 4,
+      "legCount": 4,
+      "outcome": "Hit",
+      "note": "Pre-launch Women's World Cup model read — Clean 4/4 sweep.",
+      "legs": [
+        {
+          "text": "Mele Hufanga — 1+ Try",
+          "hit": true
+        },
+        {
+          "text": "Tenika Willison — 1+ Try",
+          "hit": true
+        },
+        {
+          "text": "Stacey Waaka — 1+ Try",
+          "hit": true
+        },
+        {
+          "text": "Chantay Kiria-Ratu — 1+ Try",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "nrl-gf-2026-roosters-knights",
+      "startIso": "2026-10-04T19:30:00+11:00",
+      "league": "NRL",
+      "match": "Sydney Roosters vs Newcastle Knights",
+      "venue": "Accor Stadium, Sydney",
+      "hits": 1,
+      "legCount": 3,
+      "outcome": "2 Legs Short",
+      "note": "SYD 19-18 NEW (HT 6-12) — Pre-launch Grand Final read. Nawaqanitawase crossed twice, while Tedesco was held tryless in a Clive Churchill Medal display and Newcastle held the margin to one point.",
+      "legs": [
+        {
+          "text": "Mark Nawaqanitawase (Syd) — 1+ Try (2 tries: 35', 59')",
+          "hit": true
+        },
+        {
+          "text": "James Tedesco (Syd) — 1+ Try (0 tries)",
+          "hit": false
+        },
+        {
+          "text": "Sydney Roosters (-3.5 Line) — Won by 1 pt (19-18)",
+          "hit": false
+        }
+      ]
+    },
+    {
+      "id": "nrlw-gf-2026-roosters-broncos",
+      "startIso": "2026-10-04T16:00:00+11:00",
+      "league": "NRLW",
+      "match": "Sydney Roosters Women vs Brisbane Broncos Women",
+      "venue": "Accor Stadium, Sydney",
+      "hits": 3,
+      "legCount": 4,
+      "outcome": "1 Leg Short",
+      "note": "SYD 30-6 BRI (HT 26-0) — Pre-launch Grand Final read. Fressard scored in the 22nd minute, total reached 36 points, and Roosters won by 24 (covering both -2.5 and -3.5); Robinson held tryless.",
+      "legs": [
+        {
+          "text": "Jayme Fressard (Syd) — 1+ Try (1 try: 22')",
+          "hit": true
+        },
+        {
+          "text": "Julia Robinson (Bri) — 1+ Try (0 tries)",
+          "hit": false
+        },
+        {
+          "text": "Sydney Roosters Women (-3.5 Line) — Won by 24 pts (30-6)",
+          "hit": true
+        },
+        {
+          "text": "Over 31.5 Total Points — 36 total points",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "nrlw-broncos-warriors-2026-09-13",
+      "startIso": "2026-09-13T13:30:00+10:00",
+      "league": "NRLW",
+      "match": "Brisbane Broncos (W) vs NZ Warriors (W)",
+      "venue": "Australia",
+      "hits": 3,
+      "legCount": 3,
+      "outcome": "Hit",
+      "note": "Pre-launch NRLW model read — Clean 3/3 sweep.",
+      "legs": [
+        {
+          "text": "Tamika Upton — 1+ Try",
+          "hit": true
+        },
+        {
+          "text": "Stacey Waaka — 1+ Try",
+          "hit": true
+        },
+        {
+          "text": "Lauren Dam — 1+ Try",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "nrl-panthers-tigers-2026-09-06",
+      "startIso": "2026-09-06T16:05:00+10:00",
+      "league": "NRL",
+      "match": "Penrith Panthers vs Wests Tigers",
+      "venue": "Australia",
+      "hits": 5,
+      "legCount": 5,
+      "outcome": "Hit",
+      "note": "Pre-launch NRL model read — Clean 5/5 sweep.",
+      "legs": [
+        {
+          "text": "Brian To'o — 1+ Try",
+          "hit": true
+        },
+        {
+          "text": "Thomas Jenkins — 1+ Try",
+          "hit": true
+        },
+        {
+          "text": "Penrith (-10.5 Line)",
+          "hit": true
+        },
+        {
+          "text": "Over 40.5 Total Points",
+          "hit": true
+        },
+        {
+          "text": "Solomone Saukuru — 1+ Try",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "nrl-raiders-dragons-2026-06-28",
+      "startIso": "2026-06-28T16:05:00+10:00",
+      "league": "NRL",
+      "match": "Canberra Raiders vs St George Illawarra Dragons",
+      "venue": "Australia",
+      "hits": 3,
+      "legCount": 3,
+      "outcome": "Hit",
+      "note": "Pre-launch NRL model read — Clean 3/3 sweep.",
+      "legs": [
+        {
+          "text": "Xavier Savage — 1+ Try",
+          "hit": true
+        },
+        {
+          "text": "Hudson Young — 1+ Try",
+          "hit": true
+        },
+        {
+          "text": "Canberra (-6.5 Line)",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "wsoo-qld-nsw-2026-05-28",
+      "startIso": "2026-05-28T19:45:00+10:00",
+      "league": "NRLW",
+      "match": "QLD (W) vs NSW (W)",
+      "venue": "Women's State of Origin",
+      "hits": 3,
+      "legCount": 3,
+      "outcome": "Hit",
+      "note": "Pre-launch Women's State of Origin model read — Clean 3/3 sweep.",
+      "legs": [
+        {
+          "text": "Isabelle Kelly — 1+ Try",
+          "hit": true
+        },
+        {
+          "text": "Under 32.5 Total Points",
+          "hit": true
+        },
+        {
+          "text": "NSW (W) (-5.5 Line)",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "nrl-dolphins-bulldogs-2026-05-07",
+      "startIso": "2026-05-07T19:50:00+10:00",
+      "league": "NRL",
+      "match": "Dolphins vs Canterbury-Bankstown Bulldogs",
+      "venue": "Australia",
+      "hits": 4,
+      "legCount": 4,
+      "outcome": "Hit",
+      "note": "Pre-launch NRL model read — Clean 4/4 sweep.",
+      "legs": [
+        {
+          "text": "Selwyn Cobbo — 1+ Try",
+          "hit": true
+        },
+        {
+          "text": "Stephen Crichton — 1+ Try",
+          "hit": true
+        },
+        {
+          "text": "Over 40.5 Total Points",
+          "hit": true
+        },
+        {
+          "text": "Dolphins (-6.5 Line)",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "nrl-titans-raiders-2026-05-02",
+      "startIso": "2026-05-02T17:30:00+10:00",
+      "league": "NRL",
+      "match": "Gold Coast Titans vs Canberra Raiders",
+      "venue": "Australia",
+      "hits": 3,
+      "legCount": 3,
+      "outcome": "Hit",
+      "note": "Pre-launch NRL model read — Clean 3/3 sweep.",
+      "legs": [
+        {
+          "text": "Kaeo Weekes — 1+ Try",
+          "hit": true
+        },
+        {
+          "text": "Jojo Fifita — 1+ Try",
+          "hit": true
+        },
+        {
+          "text": "Canberra — To Win",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "nrl-dragons-roosters-2026-04-25",
+      "startIso": "2026-04-25T16:00:00+10:00",
+      "league": "NRL",
+      "match": "St George Illawarra Dragons vs Sydney Roosters",
+      "venue": "Australia",
+      "hits": 4,
+      "legCount": 4,
+      "outcome": "Hit",
+      "note": "Pre-launch NRL model read — Clean 4/4 sweep.",
+      "legs": [
+        {
+          "text": "Sydney Roosters — To Win",
+          "hit": true
+        },
+        {
+          "text": "Daniel Tupou — 1+ Try",
+          "hit": true
+        },
+        {
+          "text": "Mark Nawaqanitawase — 1+ Try",
+          "hit": true
+        },
+        {
+          "text": "Tyrell Sloan — 1+ Try",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "nrl-warriors-titans-2026-04-18",
+      "startIso": "2026-04-18T17:30:00+10:00",
+      "league": "NRL",
+      "match": "NZ Warriors vs Gold Coast Titans",
+      "venue": "New Zealand",
+      "hits": 5,
+      "legCount": 5,
+      "outcome": "Hit",
+      "note": "Pre-launch NRL model read — Clean 5/5 sweep.",
+      "legs": [
+        {
+          "text": "Warriors — To Win",
+          "hit": true
+        },
+        {
+          "text": "Alofiana Khan-Pereira — 1+ Try",
+          "hit": true
+        },
+        {
+          "text": "Dallin Watene-Zelezniak — 1+ Try",
+          "hit": true
+        },
+        {
+          "text": "Over 42.5 Total Points",
+          "hit": true
+        },
+        {
+          "text": "Jojo Fifita — 1+ Try",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "nrl-raiders-storm-2026-04-17",
+      "startIso": "2026-04-17T18:00:00+10:00",
+      "league": "NRL",
+      "match": "Canberra Raiders vs Melbourne Storm",
+      "venue": "Australia",
+      "hits": 4,
+      "legCount": 4,
+      "outcome": "Hit",
+      "note": "Pre-launch NRL model read — Clean 4/4 sweep.",
+      "legs": [
+        {
+          "text": "Will Warbrick — 1+ Try",
+          "hit": true
+        },
+        {
+          "text": "Matthew Timoko — 1+ Try",
+          "hit": true
+        },
+        {
+          "text": "Over 41.5 Total Points",
+          "hit": true
+        },
+        {
+          "text": "Canberra (+12.5 Line)",
+          "hit": true
+        }
+      ]
+    }
+  ],
+  "editorPicks": [
+    {
+      "id": "ed-bbl-renegades-thunder-2026-12-27",
+      "startIso": "2026-12-27T19:15:00+11:00",
+      "league": "BBL",
+      "match": "Melbourne Renegades vs Sydney Thunder",
+      "venue": "Australia",
+      "hits": 6,
+      "legCount": 6,
+      "outcome": "Hit",
+      "note": "Editor's pick — Clean 6/6 BBL sweep.",
+      "legs": [
+        {
+          "text": "Callum Stow — 1+ Wicket",
+          "hit": true
+        },
+        {
+          "text": "Lockie Ferguson — 1+ Wicket",
+          "hit": true
+        },
+        {
+          "text": "Matthew Gilkes — 15+ Runs",
+          "hit": true
+        },
+        {
+          "text": "Harry Dixon — 15+ Runs",
+          "hit": true
+        },
+        {
+          "text": "Jake Fraser-McGurk — 1+ Six",
+          "hit": true
+        },
+        {
+          "text": "David Warner — 1+ Four",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "ed-bbl-stars-heat-2026-12-21",
+      "startIso": "2026-12-21T19:15:00+11:00",
+      "league": "BBL",
+      "match": "Melbourne Stars vs Brisbane Heat",
+      "venue": "BBL|16",
+      "hits": 5,
+      "legCount": 6,
+      "outcome": "1 Leg Short",
+      "note": "Pre-launch testing log (5/6 legs hit).",
+      "legs": [
+        {
+          "text": "Craig Overton (MSt) — 1+ Wicket",
+          "hit": true
+        },
+        {
+          "text": "Spencer Johnson (Bri) — 1+ Wicket",
+          "hit": true
+        },
+        {
+          "text": "Nathan McSweeney (Bri) — 15+ Runs",
+          "hit": true
+        },
+        {
+          "text": "Mac Wright (MSt) — 15+ Runs",
+          "hit": true
+        },
+        {
+          "text": "Sam Harper (MSt) — 1+ Four",
+          "hit": true
+        },
+        {
+          "text": "Usman Khawaja (Bri) — 1+ Four",
+          "hit": false
+        }
+      ]
+    },
+    {
+      "id": "ed-bbl-scorchers-hurricanes-2026-12-20",
+      "startIso": "2026-12-20T19:15:00+11:00",
+      "league": "BBL",
+      "match": "Perth Scorchers vs Hobart Hurricanes",
+      "venue": "Optus Stadium, Perth",
+      "hits": 4,
+      "legCount": 5,
+      "outcome": "1 Leg Short",
+      "note": "Editor's pick — 4/5 legs hit; only Aaron Hardie fell short of 50+ runs.",
+      "legs": [
+        {
+          "text": "Perth Scorchers — To Win",
+          "hit": true
+        },
+        {
+          "text": "Mahli Beardman (Sco) — 2+ Wickets",
+          "hit": true
+        },
+        {
+          "text": "Method of 1st Dismissal (1st Inn) — Caught",
+          "hit": true
+        },
+        {
+          "text": "Beau Webster (Hur) — 10+ Runs",
+          "hit": true
+        },
+        {
+          "text": "Aaron Hardie (Sco) — 50+ Runs",
+          "hit": false
+        }
+      ]
+    },
+    {
+      "id": "ed-test-aus-nz-2026-12-17",
+      "startIso": "2026-12-17T10:30:00+11:00",
+      "league": "Cricket-INTL",
+      "match": "Australia vs New Zealand",
+      "venue": "Australia",
+      "hits": 1,
+      "legCount": 1,
+      "outcome": "Hit",
+      "note": "Editor's pick — Test match 1st Innings milestone hit.",
+      "legs": [
+        {
+          "text": "Travis Head (Aus) — 100+ Runs (1st Inn)",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "ed-rlwc-eng-png-2026-10-30",
+      "startIso": "2026-10-30T19:30:00+11:00",
+      "league": "NRL",
+      "match": "England vs Papua New Guinea",
+      "venue": "RLWC",
+      "hits": 1,
+      "legCount": 1,
+      "outcome": "Hit",
+      "note": "Editor's pick — RLWC line read hit.",
+      "legs": [
+        {
+          "text": "PNG (+24.5 Line)",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "ed-wwc-png-fra-2026-10-17",
+      "startIso": "2026-10-17T16:00:00+11:00",
+      "league": "NRLW",
+      "match": "Papua New Guinea (W) vs France (W)",
+      "venue": "Women's World Cup",
+      "hits": 4,
+      "legCount": 4,
+      "outcome": "Hit",
+      "note": "Editor's pick — Clean 4/4 Women's World Cup read.",
+      "legs": [
+        {
+          "text": "PNG (W) (-14.5 Line)",
+          "hit": true
+        },
+        {
+          "text": "Over 32.5 Total Points",
+          "hit": true
+        },
+        {
+          "text": "Shellie Long — 1+ Try",
+          "hit": true
+        },
+        {
+          "text": "Naomi Kelly — 1+ Try",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "ed-nrl-gf-2026-roosters-knights-a",
+      "startIso": "2026-10-04T19:30:00+11:00",
+      "league": "NRL",
+      "match": "Sydney Roosters vs Newcastle Knights",
+      "venue": "Accor Stadium, Sydney",
+      "hits": 1,
+      "legCount": 4,
+      "outcome": "3 Legs Short",
+      "note": "SYD 19-18 NEW (HT 6-12) — Editor's Grand Final read. Greg Marzhew scored in the 76th minute; total fell short at 37 points and Roosters won by 1.",
+      "legs": [
+        {
+          "text": "Over 43.5 Total Points — 37 total points",
+          "hit": false
+        },
+        {
+          "text": "Sydney Roosters (-7.5 Line) — Won by 1 pt (19-18)",
+          "hit": false
+        },
+        {
+          "text": "Daniel Tupou (Syd) — 1+ Try (0 tries)",
+          "hit": false
+        },
+        {
+          "text": "Greg Marzhew (New) — 1+ Try (1 try: 76')",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "ed-nrl-gf-2026-roosters-knights-b",
+      "startIso": "2026-10-04T19:30:00+11:00",
+      "league": "NRL",
+      "match": "Sydney Roosters vs Newcastle Knights",
+      "venue": "Accor Stadium, Sydney",
+      "hits": 5,
+      "legCount": 6,
+      "outcome": "1 Leg Short",
+      "note": "SYD 19-18 NEW (HT 6-12) — Editor's Grand Final read. Five of six hit cleanly (Nawaqanitawase 2 tries, Ponga try, Knights HT 12-6, Knights +5.5, Over 36.5); only Young held tryless.",
+      "legs": [
+        {
+          "text": "Dominic Young (New) — 1+ Try (0 tries)",
+          "hit": false
+        },
+        {
+          "text": "Mark Nawaqanitawase (Syd) — 1+ Try (2 tries: 35', 59')",
+          "hit": true
+        },
+        {
+          "text": "Kalyn Ponga / Bradman Best (New) — Either 1+ Try (Ponga 29')",
+          "hit": true
+        },
+        {
+          "text": "Newcastle Knights — 1st Half Winner (HT 12-6)",
+          "hit": true
+        },
+        {
+          "text": "Newcastle Knights (+5.5 Line) — Lost by 1 pt (18-19)",
+          "hit": true
+        },
+        {
+          "text": "Over 36.5 Total Points — 37 total points",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "ed-nrlw-gf-2026-roosters-broncos",
+      "startIso": "2026-10-04T16:00:00+11:00",
+      "league": "NRLW",
+      "match": "Sydney Roosters Women vs Brisbane Broncos Women",
+      "venue": "Accor Stadium, Sydney",
+      "hits": 0,
+      "legCount": 3,
+      "outcome": "3 Legs Short",
+      "note": "SYD 30-6 BRI (HT 26-0) — Editor's Grand Final read. Roosters dominated from the start; Upton and Sergis held tryless and Broncos fell by 24.",
+      "legs": [
+        {
+          "text": "Tamika Upton (Bri) — 1+ Try (0 tries)",
+          "hit": false
+        },
+        {
+          "text": "Jessica Sergis (Syd) — 1+ Try (0 tries)",
+          "hit": false
+        },
+        {
+          "text": "Brisbane Broncos Women (+6.5 Line) — Lost by 24 pts (6-30)",
+          "hit": false
+        }
+      ]
+    },
+    {
+      "id": "ed-nrl-rabbitohs-storm-2026-07-24",
+      "startIso": "2026-07-24T20:00:00+10:00",
+      "league": "NRL",
+      "match": "South Sydney Rabbitohs vs Melbourne Storm",
+      "venue": "Australia",
+      "hits": 1,
+      "legCount": 1,
+      "outcome": "Hit",
+      "note": "Editor's pick — Head-to-head read hit.",
+      "legs": [
+        {
+          "text": "South Sydney — To Win",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "ed-nrl-sea-eagles-storm-2026-06-27",
+      "startIso": "2026-06-27T19:35:00+10:00",
+      "league": "NRL",
+      "match": "Manly Warringah Sea Eagles vs Melbourne Storm",
+      "venue": "Australia",
+      "hits": 1,
+      "legCount": 1,
+      "outcome": "Hit",
+      "note": "Editor's pick — Head-to-head read hit.",
+      "legs": [
+        {
+          "text": "Manly — To Win",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "ed-nrl-storm-roosters-2026-05-30",
+      "startIso": "2026-05-30T19:35:00+10:00",
+      "league": "NRL",
+      "match": "Melbourne Storm vs Sydney Roosters",
+      "venue": "Australia",
+      "hits": 1,
+      "legCount": 1,
+      "outcome": "Hit",
+      "note": "Editor's pick — Head-to-head read hit.",
+      "legs": [
+        {
+          "text": "Melbourne — To Win",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "ed-nrl-pts-r4-2026-05-09",
+      "startIso": "2026-05-09T19:35:00+10:00",
+      "league": "NRL",
+      "match": "Pick The Score (Round 4)",
+      "venue": "NRL",
+      "hits": 1,
+      "legCount": 1,
+      "outcome": "Hit",
+      "note": "Editor's pick — Exact scoreline hit.",
+      "legs": [
+        {
+          "text": "Home 10 / Away 44 (Exact Score)",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "ed-nrl-pts-r1-2026-05-01",
+      "startIso": "2026-05-01T20:00:00+10:00",
+      "league": "NRL",
+      "match": "Pick The Score (Round 1)",
+      "venue": "NRL",
+      "hits": 1,
+      "legCount": 1,
+      "outcome": "Hit",
+      "note": "Editor's pick — Exact scoreline hit.",
+      "legs": [
+        {
+          "text": "Home 12 / Away 28 (Exact Score)",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "ed-nrl-tigers-knights-2026-04-12",
+      "startIso": "2026-04-12T16:05:00+10:00",
+      "league": "NRL",
+      "match": "Wests Tigers vs Newcastle Knights",
+      "venue": "Australia",
+      "hits": 5,
+      "legCount": 5,
+      "outcome": "Hit",
+      "note": "Editor's pick — Clean 5/5 NRL sweep.",
+      "legs": [
+        {
+          "text": "Dominic Young — 1+ Try",
+          "hit": true
+        },
+        {
+          "text": "Sunia Turuva — 1+ Try",
+          "hit": true
+        },
+        {
+          "text": "Over 41.5 Total Points",
+          "hit": true
+        },
+        {
+          "text": "Wests Tigers (+4.5 Line)",
+          "hit": true
+        },
+        {
+          "text": "Jahream Bula — 1+ Try",
           "hit": true
         }
       ]
