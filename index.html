@@ -2127,6 +2127,13 @@
         return ds === "confirmed" || sg === "confirmed";
       }
 
+      function isMatchPastStart(match) {
+        if (!match || !match.startIso) return false;
+        const ts = Date.parse(match.startIso);
+        if (!Number.isFinite(ts)) return false;
+        return Date.now() >= ts;
+      }
+
       function getActiveStage(match) {
         if (!match || !match.stages) return { stageKey: "early", stage: { reads: [], conditions: [], script: "", updated: "", badgeText: "Early Read" } };
         const isConfirmed = isMatchConfirmedStatus(match);
@@ -2143,6 +2150,9 @@
         if (match && match.isOffseason) return (stage && stage.badgeText) || "Off-Season";
         if (isConfirmed) {
           return isCricketFamily(match && match.sport) ? "Post-Toss · Confirmed" : "Lineups Confirmed";
+        }
+        if (isMatchPastStart(match)) {
+          return "In Progress";
         }
         return "Early Read";
       }
@@ -2165,6 +2175,9 @@
             : "Confirmed: no changes, read stands.";
           const note = String(match.confirmationNote || (stage && stage.confirmationNote) || cleanedChange || defaultClean).trim();
           return `<div class="stage-status-note confirmed-clean">${escapeHtml(note)}</div>`;
+        }
+        if (isMatchPastStart(match)) {
+          return `<div class="stage-status-note">Match underway &middot; Pre-game read locked for tracking.</div>`;
         }
         const checkTarget = isCricketFamily(match.sport) ? "toss/XIs" : "lineups";
         return `<div class="stage-status-note">Provisional read &middot; Check back after ${checkTarget} confirm.</div>`;
