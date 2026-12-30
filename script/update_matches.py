@@ -939,6 +939,53 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
   color: #a7f3d0;
 }
 .archive-row-static { cursor: default; }
+.nav-pill-active {
+  color: var(--emerald-bright);
+  background: var(--emerald-soft);
+  border-color: var(--emerald-border);
+}
+.badge-editor {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 999px;
+  color: #fde68a; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.38);
+}
+.archive-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  margin-bottom: 9px; overflow: hidden; transition: border-color .15s, background .15s;
+}
+.archive-card:hover { border-color: var(--border-strong); background: var(--card-hover); }
+.archive-toggle {
+  appearance: none; width: 100%; border: 0; background: transparent; color: inherit;
+  font-family: inherit; text-align: left; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 13px 15px;
+}
+.archive-main { min-width: 0; flex: 1; }
+.archive-right { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.archive-chevron {
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--muted); transition: transform .18s ease, color .18s ease;
+}
+.archive-card.open .archive-chevron { transform: rotate(180deg); color: var(--text); }
+.archive-body {
+  display: none; padding: 0 15px 14px; border-top: 1px solid rgba(255,255,255,0.06);
+}
+.archive-card.open .archive-body { display: block; }
+.archive-note { font-size: 0.78rem; color: var(--muted); margin: 10px 0 8px; line-height: 1.45; }
+.archive-leg {
+  display: flex; align-items: flex-start; gap: 8px; padding: 7px 0;
+  border-top: 1px solid rgba(255,255,255,0.05); font-size: 0.84rem; color: var(--text);
+}
+.archive-leg:first-of-type { border-top: 0; }
+.archive-leg.missed { color: var(--muted); }
+.leg-icon-hit { color: var(--emerald-bright); font-weight: 900; flex-shrink: 0; width: 16px; text-align: center; }
+.leg-icon-miss { color: #f87171; font-weight: 900; flex-shrink: 0; width: 16px; text-align: center; }
+.archive-full-link {
+  display: inline-flex; align-items: center; gap: 5px; margin-top: 10px;
+  font-size: 0.78rem; font-weight: 700; color: var(--emerald-bright); text-decoration: none;
+}
+.archive-full-link:hover { text-decoration: underline; }
 .filter-btn {
   flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;
   font-size: 0.76rem; font-weight: 700; color: var(--muted);
@@ -1051,6 +1098,11 @@ def dated_match_slug(item: dict) -> str:
     return raw
 
 
+def editor_pick_slug(item: dict) -> str:
+    base = re.sub(r"^ed-", "", dated_match_slug(item))
+    return base if base.startswith("editor-") else f"editor-{base}"
+
+
 def esc(val: object) -> str:
     return html_lib.escape(str(val if val is not None else ""), quote=True)
 
@@ -1079,7 +1131,9 @@ def iso_date_only(iso_str: object, fallback: str) -> str:
         return fallback
 
 
-def render_static_shell(title: str, description: str, canonical_url: str, body_html: str, extra_script: str = "") -> str:
+def render_static_shell(title: str, description: str, canonical_url: str, body_html: str, extra_script: str = "", active_nav: str = "") -> str:
+    archive_cls = "nav-pill nav-pill-active" if active_nav == "archive" else "nav-pill"
+    archive_aria = ' aria-current="page"' if active_nav == "archive" else ""
     return f"""<!DOCTYPE html>
 <html lang="en-AU">
 <head>
@@ -1108,7 +1162,7 @@ def render_static_shell(title: str, description: str, canonical_url: str, body_h
         <span class="brand-text">Game<span>Script</span></span>
       </a>
       <nav class="nav-right" aria-label="Site navigation">
-        <a href="{SITE_URL}/archive/" class="nav-pill">Archive</a>
+        <a href="{SITE_URL}/archive/" class="{archive_cls}"{archive_aria}>Archive</a>
         <span class="age-pill">18+</span>
         <a href="#support" class="nav-pill">Support</a>
       </nav>
@@ -1364,6 +1418,58 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         sitemap_entries.append((canonical, iso_date_only(r.get("startIso"), today_str)))
         match_pages_written += 1
 
+    # 2b. Editor's Picks static pages (kept strictly separate from core model stats)
+    editor_pages_written = 0
+    for ep in editor_picks:
+        slug = editor_pick_slug(ep)
+        if slug in seen_slugs:
+            continue
+        seen_slugs.add(slug)
+        matchup = str(ep.get("match") or slug)
+        league = str(ep.get("league") or "")
+        canonical = f"{SITE_URL}/matches/{slug}/"
+        hits = int(ep.get("hits", 0))
+        leg_count = int(ep.get("legCount", 0))
+        outcome = str(ep.get("outcome") or "")
+        title = f"{matchup} — Editor's Pick ({hits}/{leg_count}) | GameScript"
+        desc = f"Personal Editor's Pick ({league}) for {matchup}: {outcome} ({hits}/{leg_count} legs). Tracked separately from core GameScript model reads."[:158]
+
+        badge_cls = "badge-hit" if outcome == "Hit" else "badge-miss"
+        legs_html = "".join(
+            f'<div class="read-row">'
+            f'<span class="read-idx {"" if leg.get("hit") else "miss"}">{"&#10003;" if leg.get("hit") else "&#10005;"}</span>'
+            f'<div style="flex:1"><div class="read-player">{esc(leg.get("text"))}</div>'
+            f'<div class="meta">{"Hit" if leg.get("hit") else "Missed"}</div></div>'
+            f'</div>'
+            for leg in (ep.get("legs") or [])
+        )
+        body = f"""    <div class="back-row">
+      <a href="{SITE_URL}/">&larr; Live Slate</a>
+      <span>&middot;</span>
+      <a href="{SITE_URL}/archive/#editor-picks">Editor&#39;s Picks Archive</a>
+    </div>
+    <section class="hero sport-card-accent {get_sport_class(league)}">
+      <div class="hero-top">
+        <span class="league-pill sport-pill {get_sport_class(league)}">{get_sport_icon_svg(league, 12)}{esc(league)}</span>
+        <span class="badge-editor">Editor&#39;s Pick</span>
+        <span class="{badge_cls}">{esc(outcome)} &middot; {hits}/{leg_count}</span>
+      </div>
+      <h1>{esc(matchup)}</h1>
+      <p class="meta">{esc(format_syd_date(ep.get("startIso")))} &middot; {esc(ep.get("venue"))}</p>
+      <p class="meta" style="margin-top:6px">Personal editor selection tracked separately from the core GameScript model record. Past results do not indicate future outcomes.</p>
+    </section>
+    <section class="panel">
+      <h2>Editor&#39;s Pick Breakdown <span class="panel-badge">{hits}/{leg_count} Legs Hit</span></h2>
+      <p class="script-text">{esc(ep.get("note"))}</p>
+      <div>{legs_html}</div>
+    </section>"""
+
+        page_dir = matches_dir / slug
+        page_dir.mkdir(parents=True, exist_ok=True)
+        (page_dir / "index.html").write_text(render_static_shell(title, desc, canonical, body), encoding="utf-8")
+        sitemap_entries.append((canonical, iso_date_only(ep.get("startIso"), today_str)))
+        editor_pages_written += 1
+
     # 3. Archive page
     full_hits = sum(1 for r in results if r.get("outcome") == "Hit")
     legs_hit = sum(int(r.get("hits", 0)) for r in results)
@@ -1379,7 +1485,13 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         for i, lbl in enumerate(filter_labels)
     )
 
-    def _archive_row_html(r: dict, source: str, is_link: bool) -> str:
+    chevron_svg = (
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        '<polyline points="6 9 12 15 18 9"></polyline></svg>'
+    )
+
+    def _archive_card_html(r: dict, source: str, slug_val: str) -> str:
         lg = str(r.get("league") or "")
         sc = get_sport_class(lg)
         hits = int(r.get("hits", 0))
@@ -1387,23 +1499,41 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         outcome = str(r.get("outcome") or "")
         is_hit = outcome == "Hit"
         style_attr = ' style="display:none"' if source == "editor" else ""
-        attrs = (
-            f'class="archive-row{"" if is_link else " archive-row-static"} sport-card-accent {sc}" '
+        note_text = str(r.get("note") or "")
+        note_html = f'<p class="archive-note">{esc(note_text)}</p>' if note_text else ""
+        legs_markup = "".join(
+            f'<div class="archive-leg{"" if leg.get("hit") else " missed"}">'
+            f'<span class="{"leg-icon-hit" if leg.get("hit") else "leg-icon-miss"}" aria-label="{"Hit" if leg.get("hit") else "Missed"}">'
+            f'{"&#10003;" if leg.get("hit") else "&#10005;"}</span>'
+            f'<span>{esc(leg.get("text"))}</span>'
+            f'</div>'
+            for leg in (r.get("legs") or [])
+        )
+        return (
+            f'<div class="archive-card sport-card-accent {sc}" '
             f'data-source="{esc(source)}" data-league="{esc(lg)}" '
-            f'data-hit="{1 if is_hit else 0}" data-hits="{hits}" data-legs="{leg_count}"{style_attr}'
-        )
-        inner = (
-            f'<div><div class="archive-title"><span class="league-pill sport-pill {sc}">{get_sport_icon_svg(lg, 11)}{esc(lg)}</span>'
+            f'data-hit="{1 if is_hit else 0}" data-hits="{hits}" data-legs="{leg_count}"{style_attr}>'
+            f'<button type="button" class="archive-toggle" aria-expanded="false">'
+            f'<div class="archive-main">'
+            f'<div class="archive-title"><span class="league-pill sport-pill {sc}">{get_sport_icon_svg(lg, 11)}{esc(lg)}</span>'
             f'<span>{esc(r.get("match"))}</span></div>'
-            f'<div class="archive-meta">{esc(format_syd_date(r.get("startIso")))} &middot; {esc(r.get("venue"))} &middot; {hits}/{leg_count} legs</div></div>'
+            f'<div class="archive-meta">{esc(format_syd_date(r.get("startIso")))} &middot; {esc(r.get("venue"))} &middot; {hits}/{leg_count} legs</div>'
+            f'</div>'
+            f'<div class="archive-right">'
             f'<span class="{"badge-hit" if is_hit else "badge-miss"}">{esc(outcome)}</span>'
+            f'<span class="archive-chevron">{chevron_svg}</span>'
+            f'</div>'
+            f'</button>'
+            f'<div class="archive-body">'
+            f'{note_html}'
+            f'{legs_markup}'
+            f'<a class="archive-full-link" href="{SITE_URL}/matches/{esc(slug_val)}/">Open full result page &rarr;</a>'
+            f'</div>'
+            f'</div>'
         )
-        if is_link:
-            return f'<a {attrs} href="{SITE_URL}/matches/{esc(dated_match_slug(r))}/">{inner}</a>'
-        return f'<div {attrs}>{inner}</div>'
 
-    model_rows_html = "".join(_archive_row_html(r, "model", True) for r in results)
-    editor_rows_html = "".join(_archive_row_html(r, "editor", False) for r in editor_picks)
+    model_rows_html = "".join(_archive_card_html(r, "model", dated_match_slug(r)) for r in results)
+    editor_rows_html = "".join(_archive_card_html(ep, "editor", editor_pick_slug(ep)) for ep in editor_picks)
     source_tabs_html = (
         '<div class="ed-toggle-row" id="archiveSourceTabs" role="tablist" aria-label="Results source">'
         '<button type="button" class="ed-toggle-btn active" data-source-tab="model" role="tab" aria-selected="true">GameScript Reads</button>'
@@ -1432,9 +1562,26 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
       var btns = document.querySelectorAll(".filter-btn");
       var tabBar = document.getElementById("archiveSourceTabs");
       var tabBtns = tabBar ? tabBar.querySelectorAll("[data-source-tab]") : [];
-      var rows = Array.prototype.slice.call(document.querySelectorAll(".archive-row"));
+      var cards = Array.prototype.slice.call(document.querySelectorAll(".archive-card"));
       var summaryEl = document.getElementById("archiveSummary");
       var emptyEl = document.getElementById("archiveEmpty");
+
+      function syncTabButtons() {
+        tabBtns.forEach(function (b) {
+          var isOn = (b.getAttribute("data-source-tab") || "model") === activeSource;
+          b.classList.toggle("active", isOn);
+          b.setAttribute("aria-selected", isOn ? "true" : "false");
+        });
+      }
+
+      if (tabBar) {
+        var params = new URLSearchParams(window.location.search || "");
+        var hash = (window.location.hash || "").toLowerCase();
+        if (hash === "#editor-picks" || params.get("tab") === "editor") {
+          activeSource = "editor";
+          syncTabButtons();
+        }
+      }
 
       function matchesSport(filter, league) {
         if (filter === "All") return true;
@@ -1445,15 +1592,15 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
 
       function render() {
         var count = 0, full = 0, lHit = 0, lTot = 0;
-        rows.forEach(function (row) {
-          var sameSrc = (row.getAttribute("data-source") || "model") === activeSource;
-          var show = sameSrc && matchesSport(activeFilter, row.getAttribute("data-league") || "");
-          row.style.display = show ? "" : "none";
+        cards.forEach(function (card) {
+          var sameSrc = (card.getAttribute("data-source") || "model") === activeSource;
+          var show = sameSrc && matchesSport(activeFilter, card.getAttribute("data-league") || "");
+          card.style.display = show ? "" : "none";
           if (show) {
             count++;
-            lHit += Number(row.getAttribute("data-hits") || 0);
-            lTot += Number(row.getAttribute("data-legs") || 0);
-            if (row.getAttribute("data-hit") === "1") full++;
+            lHit += Number(card.getAttribute("data-hits") || 0);
+            lTot += Number(card.getAttribute("data-legs") || 0);
+            if (card.getAttribute("data-hit") === "1") full++;
           }
         });
         emptyEl.style.display = count ? "none" : "block";
@@ -1465,11 +1612,13 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
           var tb = e.target.closest("[data-source-tab]");
           if (!tb) return;
           activeSource = tb.getAttribute("data-source-tab") || "model";
-          tabBtns.forEach(function (b) {
-            var isOn = b === tb;
-            b.classList.toggle("active", isOn);
-            b.setAttribute("aria-selected", isOn ? "true" : "false");
-          });
+          syncTabButtons();
+          if (window.history && window.history.replaceState) {
+            var nextUrl = activeSource === "editor"
+              ? (window.location.pathname + "#editor-picks")
+              : window.location.pathname;
+            window.history.replaceState(null, "", nextUrl);
+          }
           render();
         });
       }
@@ -1480,6 +1629,15 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         activeFilter = btn.getAttribute("data-filter") || "All";
         btns.forEach(function (b) { b.classList.toggle("active", b === btn); });
         render();
+      });
+
+      document.getElementById("archiveList").addEventListener("click", function (e) {
+        var tog = e.target.closest(".archive-toggle");
+        if (!tog) return;
+        var card = tog.closest(".archive-card");
+        if (!card) return;
+        var isOpen = card.classList.toggle("open");
+        tog.setAttribute("aria-expanded", isOpen ? "true" : "false");
       });
 
       render();
@@ -1493,6 +1651,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
             f"{SITE_URL}/archive/",
             archive_body,
             archive_js,
+            active_nav="archive",
         ),
         encoding="utf-8",
     )
@@ -1513,7 +1672,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n",
         encoding="utf-8",
     )
-    return {"match_pages": match_pages_written, "sitemap_urls": len(sitemap_entries)}
+    return {"match_pages": match_pages_written, "editor_pages": editor_pages_written, "sitemap_urls": len(sitemap_entries)}
 
 
 # =====================================================================
