@@ -263,7 +263,7 @@ Strict GameScript Rules:
 - ZERO mentions of gambling, betting, wagering, bookmakers, odds, stakes, payouts, bonus bets, promo labels, operators, or meta-omission phrases.
 - ZERO dollar signs ($) or "guaranteed" phrasing.
 Sport-by-Sport Analysis Playbooks (public-safe wording only; apply strictly when building reads & scripts):
-- Cricket-INTL (AU, ENG, IND men's Tests, ODIs, T20Is): Single stage ONLY ("stages": {{"early": ...}}, omit "confirmed"). Output 1-2 standalone high-conviction player/match stat reads per match (no forced 4-leg combo, no post-toss churn; mark any late withdrawal as "Void" if needed). Use "Standalone Reads" / "Key Player Reads" wording only. Factor pitch wear/seam/spin, venue records, series context, and weather.
+- Cricket-INTL (AU, ENG, IND men's Tests, ODIs, T20Is): Single stage ONLY ("stages": {{"early": ...}}, omit "confirmed"). Output 1-2 standalone high-conviction player/match stat reads per match (no forced 4-leg same-game combo, no post-toss churn; mark any late withdrawal as "Void" if needed). For Test matches where same-game combinations are unavailable, set "readType" to "first-innings" (1st innings combo) or "standalone" (individual reads). Factor pitch wear/seam/spin, venue records, series context, and weather.
 - BBL & WBBL: Bat flip is 30 minutes before scheduled start time (e.g., 6:45 pm AEDT for a 7:15 pm AEDT match, with final playing XIs confirmed ~25 min before start / ~6:50 pm AEDT). NEVER claim 18:30 / 45 minutes early. ALWAYS a 4-leg player core (1 batter + 1 bowler per team). Full-match stats only (e.g., "15+ Runs", "20+ Runs", "1+ Wicket"). NO match totals, NO phase-specific props (Powerplay/Power Surge/overs ranges). Evaluate boundary dimensions (<60m square = boundary risk), pitch/new-ball swing (fade openers vs swing/green deck; target openers on flat decks; watch #3 squeeze), venue-specific player splits ("course & distance"), dew/humidity for 2nd innings, frontline death-over bowlers (overs 16-20) over economical middle-overs finger-spinners, never lower-order batters (#5-7), and no H2H double-dipping.
 - NFL: 2-4 positively correlated legs riding ONE clear game script (avoid contradictory RB smash + inflated same-team passing unless chasing). Check Friday status report and official 90-min inactives. Check dome vs outdoor wind (15-20+ mph compresses passing/kicking and boosts rushing/short routes). Prioritize target share, route participation, snap %, red-zone touches, opponent defensive splits (rush yds/gm vs pass yds/gm allowed — don't force RB rushing volume into a top run defense), and major O-line injuries (shift to quick checkdowns/RB receptions).
 - NBA: 2-4 correlated legs built around 1-2 high-usage players and ONE clear game script (avoid stacking competing volume on 3+ stars on the same team). Check early injury/back-to-back rest status and confirmed starters / late scratches (~30 min pre-tip). Factor on/off usage boosts, pace + opponent defensive profile (rim protection, perimeter 3PT allowed, rebounding), and blowout risk (10+ pt spreads = avoid late-game full-match overs for stars who may sit the 4th quarter; watch back-to-back / 3-in-4 travel fatigue).
@@ -273,10 +273,10 @@ Sport-by-Sport Analysis Playbooks (public-safe wording only; apply strictly when
 - "sport" and "league" MUST use exact case: "BBL", "WBBL", "Cricket-INTL", "NRL", "NRLW", "AFL", "A-League", "NFL", "NBA".
 - For "stages.confirmed", "diffNote" MUST be a single punchy, mobile-first "What changed?" sentence (e.g., "Smith is opening after the toss, so his projected runs moved up." or "No late XI changes — core 4-leg read holds unchanged."). Do not prefix it with "Post-Toss Update:".
 - All "startIso" fields MUST be ISO-8601 strings ending with "+11:00" (AEDT) or "+10:00" (AEST), e.g., "2026-12-29T19:15:00+11:00".
-- Match schema keys: "slug", "sport", "leagueLabel", "teamA", "teamB", "shortA", "shortB", "startIso", "venue", "defaultStage", "statusGroup", "isSample" (false), "anglePreview", "stages".
+- Match schema keys: "slug", "sport", "leagueLabel", "readType" (one of "same-game", "first-innings", "standalone", "exact-score", "single" — allow 1-2 "standalone" reads whenever no genuinely correlated same-game script stands out), "teamA", "teamB", "shortA", "shortB", "startIso", "venue", "defaultStage", "statusGroup", "isSample" (false), "anglePreview", "stages".
 - LEAN SINGLE-CARD CONFIRMATION RULE: For unconfirmed "early" matches (and all "Cricket-INTL" matches), output ONLY "stages": {{"early": ...}} and omit "stages.confirmed". When lineups/toss confirm with NO leg changes, do NOT regenerate a duplicate "stages.confirmed" object — simply set "defaultStage": "confirmed", "statusGroup": "confirmed", and a concise "confirmationNote" (e.g., "Lineups confirmed: no changes, read stands." or "Post-toss confirmed: no changes, read stands." for Cricket). Only provide "stages.confirmed" + "whatChanged" (one punchy sentence) if a leg actually needs to change.
 - Each stage keys: "badgeText", "updated", "diffNote" (string or null), "script", "conditions" (list of 2-4 {{"label", "value"}}), "reads" (list of {{"player", "team", "angle", "rationale"}}).
-- newResults item keys: "id", "startIso", "league", "match", "venue", "hits", "legCount", "outcome" ("Hit" or "1 Leg Short" etc.), "note", "legs" (list of {{"text", "hit": true/false}}).
+- newResults item keys: "id", "startIso", "league", "readType" (same allowed values), "match", "venue", "hits", "legCount", "outcome" ("Hit" or "1 Leg Short" etc.), "note", "legs" (list of {{"text", "hit": true/false}}).
 
 STALE PAST LOCKED MATCHES (>5h past kickoff — MUST settle into "newResults" now using the exact same slug as "id"; if a single niche stat is unavailable in standard box scores or the player exited early, mark that leg hit: false with an honest note rather than leaving the match stuck as upcoming):
 {stale_locked_summary}
@@ -1068,13 +1068,62 @@ def get_sport_icon_svg(sport_val: object, size: int = 12) -> str:
     return f'<span class="sport-icon" aria-hidden="true"><svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">{inner}</svg></span>'
 
 
-def format_read_label(sport_val: object, count: int) -> str:
-    s = str(sport_val or "")
-    if s in ("Cricket-INTL", "Test", "ODI", "T20I"):
-        return "1 Standalone Read" if count == 1 else f"{count} Standalone Reads"
-    if s in ("BBL", "WBBL", "NBA", "NFL") and count >= 4:
-        return f"{count}-Leg Combo Read"
-    return "1 Stat Pick" if count == 1 else f"{count} Stat Picks"
+def infer_read_type(sport_val: object, count: int, item_or_type: object = None) -> str:
+    n = int(count or 0)
+    if isinstance(item_or_type, str) and item_or_type.strip():
+        return item_or_type.strip().lower()
+    item = item_or_type if isinstance(item_or_type, dict) else None
+    if item:
+        rt = str(item.get("readType") or "").strip().lower()
+        if rt:
+            return rt
+        parts = [
+            str(item.get("id") or ""),
+            str(item.get("slug") or ""),
+            str(item.get("match") or ""),
+            str(item.get("note") or ""),
+        ]
+        for leg in (item.get("legs") or []):
+            if isinstance(leg, dict):
+                parts.append(str(leg.get("text") or ""))
+        blob = " ".join(parts).lower()
+    else:
+        blob = ""
+    if n == 1:
+        if "exact score" in blob or "pick the score" in blob or "-pts-" in blob:
+            return "exact-score"
+        return "single"
+    if str(sport_val or "") in ("Cricket-INTL", "Test", "ODI", "T20I"):
+        if "1st inn" in blob or "first inn" in blob:
+            return "first-innings"
+        return "standalone"
+    return "same-game"
+
+
+def format_read_label(sport_val: object, count: int, item_or_type: object = None) -> str:
+    n = int(count or 0)
+    rt = infer_read_type(sport_val, n, item_or_type)
+    if rt == "exact-score":
+        return "Exact Score Read"
+    if rt == "single":
+        return "Single Stat Read"
+    if rt == "first-innings":
+        return "1st Innings Read" if n == 1 else f"{n}-Leg 1st Innings Read"
+    if rt == "standalone":
+        return "Standalone Read" if n == 1 else f"{n} Standalone Reads"
+    return "Single Stat Read" if n == 1 else f"{n}-Leg Same-Game Read"
+
+
+def format_us_tipoff(iso_str: object) -> str:
+    """Return a compact US Eastern time string alongside AEDT for NBA/NFL SEO clarity."""
+    if not iso_str:
+        return ""
+    try:
+        from zoneinfo import ZoneInfo
+        d = parse_iso_timestamp(str(iso_str)).astimezone(ZoneInfo("America/New_York"))
+        return d.strftime("%a %d %b, %I:%M %p %Z").replace(" 0", " ").replace("AM", "am").replace("PM", "pm")
+    except Exception:
+        return ""
 
 
 def dated_match_slug(item: dict) -> str:
@@ -1284,8 +1333,12 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         matchup = f"{m.get('teamA', '')} vs {m.get('teamB', '')}".strip()
         sport = str(m.get("sport") or "")
         canonical = f"{SITE_URL}/matches/{slug}/"
-        title = f"{matchup} Preview & Stats | GameScript"
-        desc = f"{m.get('leagueLabel') or sport} preview and player-stat reads for {matchup} at {m.get('venue') or ''}. {m.get('anglePreview') or ''}".strip()[:158]
+        if sport in ("NBA", "NFL"):
+            title = f"{matchup} Preview, Player Props & Analysis | GameScript"
+            desc = f"{sport} game preview, matchup breakdown and player props for {matchup} at {m.get('venue') or ''}. {m.get('anglePreview') or ''}".strip()[:158]
+        else:
+            title = f"{matchup} Preview & Stats | GameScript"
+            desc = f"{m.get('leagueLabel') or sport} preview and player-stat reads for {matchup} at {m.get('venue') or ''}. {m.get('anglePreview') or ''}".strip()[:158]
 
         stages = m.get("stages") or {}
         is_conf = is_match_confirmed(m)
@@ -1340,6 +1393,8 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         reads_lbl = format_read_label(sport, len(active_stage.get("reads") or []))
         stage_blocks = [render_stage_panel(active_stage, "Match Read", reads_lbl, status_banner)] if active_stage else []
 
+        us_tip = format_us_tipoff(m.get("startIso")) if sport in ("NBA", "NFL") else ""
+        tipoff_line = f"{format_syd_date(m.get('startIso'))} ({us_tip})" if us_tip else format_syd_date(m.get("startIso"))
         related_html = render_related_html(
             [str(m.get("teamA") or "").lower(), str(m.get("teamB") or "").lower()],
             slug,
@@ -1356,7 +1411,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         <span class="badge-stage{pill_extra_cls}">{esc(pill_label)}</span>
       </div>
       <h1>{esc(matchup)}</h1>
-      <p class="meta">{esc(format_syd_date(m.get("startIso")))} &middot; {esc(m.get("venue"))}</p>
+      <p class="meta">{esc(tipoff_line)} &middot; {esc(m.get("venue"))}</p>
     </section>
 {"".join(stage_blocks)}
 {related_html}"""
@@ -1406,7 +1461,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
       <p class="meta">{esc(format_syd_date(r.get("startIso")))} &middot; {esc(r.get("venue"))}</p>
     </section>
     <section class="panel">
-      <h2>Verified Result Breakdown <span class="panel-badge">{hits}/{leg_count} Legs Hit</span></h2>
+      <h2>Verified Result Breakdown <span class="panel-badge">{esc(format_read_label(league, leg_count, r))} &middot; {hits}/{leg_count} Legs Hit</span></h2>
       <p class="script-text">{esc(r.get("note"))}</p>
       <div>{legs_html}</div>
     </section>
@@ -1459,7 +1514,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
       <p class="meta" style="margin-top:6px">Personal editor selection tracked separately from the core GameScript model record. Past results do not indicate future outcomes.</p>
     </section>
     <section class="panel">
-      <h2>Editor&#39;s Pick Breakdown <span class="panel-badge">{hits}/{leg_count} Legs Hit</span></h2>
+      <h2>Editor&#39;s Pick Breakdown <span class="panel-badge">{esc(format_read_label(league, leg_count, ep))} &middot; {hits}/{leg_count} Legs Hit</span></h2>
       <p class="script-text">{esc(ep.get("note"))}</p>
       <div>{legs_html}</div>
     </section>"""
@@ -1517,7 +1572,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
             f'<div class="archive-main">'
             f'<div class="archive-title"><span class="league-pill sport-pill {sc}">{get_sport_icon_svg(lg, 11)}{esc(lg)}</span>'
             f'<span>{esc(r.get("match"))}</span></div>'
-            f'<div class="archive-meta">{esc(format_syd_date(r.get("startIso")))} &middot; {esc(r.get("venue"))} &middot; {hits}/{leg_count} legs</div>'
+            f'<div class="archive-meta">{esc(format_syd_date(r.get("startIso")))} &middot; {esc(r.get("venue"))} &middot; {hits}/{leg_count} legs &middot; {esc(format_read_label(lg, leg_count, r))}</div>'
             f'</div>'
             f'<div class="archive-right">'
             f'<span class="{"badge-hit" if is_hit else "badge-miss"}">{esc(outcome)}</span>'
