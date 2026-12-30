@@ -14,6 +14,7 @@ from __future__ import annotations
 import copy
 import datetime as dt
 import html as html_lib
+import gzip
 import json
 import os
 import re
@@ -1420,6 +1421,500 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
     )
     return {"match_pages": match_pages_written, "sitemap_urls": len(sitemap_entries)}
 
+
+# =====================================================================
+# Zero-token ESPN Public JSON Auto-Settler (NBA, NFL, A-League)
+# NOTE: ESPNcricinfo hs-consumer-api returns HTTP 403 Forbidden from
+# standard HTTP requests without browser auth, so BBL/WBBL/Cricket-INTL
+# are intentionally left to the Gemini pass.
+# =====================================================================
+ESPN_USER_AGENT = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
+ESPN_SPORT_PATHS: dict[str, str] = {
+    "NBA": "basketball/nba",
+    "NFL": "football/nfl",
+    "A-League": "soccer/aus.1",
+}
+
+
+def _espn_fetch_json(url: str, timeout: int = 15) -> dict | None:
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": ESPN_USER_AGENT,
+            "Accept": "application/json",
+            "Accept-Encoding": "gzip",
+            "Connection": "close",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read()
+            if resp.headers.get("Content-Encoding", "").lower() == "gzip":
+                raw = gzip.decompress(raw)
+            data = json.loads(raw.decode("utf-8"))
+            return data if isinstance(data, dict) else None
+    except Exception as exc:
+        print(f"ESPN fetch skipped ({url}): {type(exc).__name__}: {exc}", flush=True)
+        return None
+
+
+def _norm_token(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", str(s or "").lower()).strip()
+
+
+def _team_matches(team_name: str, espn_team: dict) -> bool:
+    t = _norm_token(team_name)
+    if not t:
+        return False
+    t_tokens = set(t.split())
+    candidates = [
+        espn_team.get("displayName"),
+        espn_team.get("shortDisplayName"),
+        espn_team.get("name"),
+        espn_team.get("location"),
+        espn_team.get("abbreviation"),
+    ]
+    for c in candidates:
+        nc = _norm_token(c or "")
+        if not nc:
+            continue
+        if nc == t or (len(nc) >= 4 and nc in t) or (len(t) >= 4 and t in nc):
+            return True
+        c_tokens = set(nc.split())
+        if len(nc) >= 4 and len(t_tokens & c_tokens) >= 1 and (len(c_tokens) == 1 or len(t_tokens & c_tokens) >= 2):
+            # Avoid matching generic city-only collisions like "Melbourne" between City and Victory
+            if nc not in {"melbourne", "sydney", "new york", "los angeles", "western"}:
+                return True
+    return False
+
+
+def _espn_event_is_final(ev: dict) -> bool:
+    st_type = ((ev.get("status") or {}).get("type") or {})
+    if st_type.get("completed") is True:
+        return True
+    name = str(st_type.get("name") or "").upper()
+    return name in {"STATUS_FINAL", "STATUS_FULL_TIME"}
+
+
+def _espn_find_final_event(m: dict, scoreboard_cache: dict[tuple[str, str], list[dict]]) -> dict | None:
+    sport = str(m.get("sport") or "")
+    path = ESPN_SPORT_PATHS.get(sport)
+    if not path or not m.get("startIso"):
+        return None
+    try:
+        start_utc = parse_iso_timestamp(str(m["startIso"])).astimezone(dt.timezone.utc)
+    except Exception:
+        return None
+
+    team_a = str(m.get("teamA") or "")
+    team_b = str(m.get("teamB") or "")
+    for offset_days in (0, -1, 1):
+        d_str = (start_utc + dt.timedelta(days=offset_days)).strftime("%Y%m%d")
+        key = (sport, d_str)
+        if key not in scoreboard_cache:
+            url = f"https://site.api.espn.com/apis/site/v2/sports/{path}/scoreboard?dates={d_str}"
+            sb = _espn_fetch_json(url)
+            scoreboard_cache[key] = list((sb or {}).get("events") or [])
+        for ev in scoreboard_cache[key]:
+            comps = ev.get("competitions") or []
+            if not comps:
+                continue
+            competitors = comps[0].get("competitors") or []
+            if len(competitors) < 2:
+                continue
+            t0 = competitors[0].get("team") or {}
+            t1 = competitors[1].get("team") or {}
+            if (_team_matches(team_a, t0) and _team_matches(team_b, t1)) or (
+                _team_matches(team_a, t1) and _team_matches(team_b, t0)
+            ):
+                if _espn_event_is_final(ev):
+                    return ev
+                return None
+    return None
+
+
+def _parse_made(val: str) -> float | None:
+    s = str(val or "").strip()
+    m = re.match(r"^(\d+)(?:[-/]\d+)?$", s)
+    return float(m.group(1)) if m else None
+
+
+def _parse_num(val: object) -> float | None:
+    try:
+        return float(str(val).strip())
+    except Exception:
+        return None
+
+
+def _extract_espn_player_stats(sport: str, summary: dict) -> dict[str, dict[str, float]]:
+    """Return mapping of normalized player name -> stat dict for NBA, NFL, or A-League."""
+    players: dict[str, dict[str, float]] = {}
+
+    if sport == "NBA":
+        for team_block in ((summary.get("boxscore") or {}).get("players") or []):
+            for grp in (team_block.get("statistics") or []):
+                labels = [str(x).upper() for x in (grp.get("labels") or [])]
+                for ath in (grp.get("athletes") or []):
+                    name = _norm_token(((ath.get("athlete") or {}).get("displayName") or ""))
+                    if not name:
+                        continue
+                    stats_arr = ath.get("stats") or []
+                    by_lbl = {labels[i]: stats_arr[i] for i in range(min(len(labels), len(stats_arr)))}
+                    pts = _parse_num(by_lbl.get("PTS"))
+                    reb = _parse_num(by_lbl.get("REB"))
+                    ast = _parse_num(by_lbl.get("AST"))
+                    stl = _parse_num(by_lbl.get("STL"))
+                    blk = _parse_num(by_lbl.get("BLK"))
+                    threes = _parse_made(by_lbl.get("3PT", ""))
+                    d: dict[str, float] = {}
+                    if pts is not None:
+                        d["pts"] = pts
+                    if reb is not None:
+                        d["reb"] = reb
+                    if ast is not None:
+                        d["ast"] = ast
+                    if stl is not None:
+                        d["stl"] = stl
+                    if blk is not None:
+                        d["blk"] = blk
+                    if threes is not None:
+                        d["threes"] = threes
+                    if pts is not None and reb is not None and ast is not None:
+                        d["pra"] = pts + reb + ast
+                    if pts is not None and reb is not None:
+                        d["pr"] = pts + reb
+                    if pts is not None and ast is not None:
+                        d["pa"] = pts + ast
+                    if reb is not None and ast is not None:
+                        d["ra"] = reb + ast
+                    dd_cats = sum(1 for v in (pts, reb, ast, stl, blk) if v is not None and v >= 10)
+                    if pts is not None and reb is not None and ast is not None:
+                        d["dd"] = 1.0 if dd_cats >= 2 else 0.0
+                    if d:
+                        players[name] = d
+
+    elif sport == "NFL":
+        for team_block in ((summary.get("boxscore") or {}).get("players") or []):
+            for grp in (team_block.get("statistics") or []):
+                gname = str(grp.get("name") or "").lower()
+                labels = [str(x).upper() for x in (grp.get("labels") or [])]
+                for ath in (grp.get("athletes") or []):
+                    name = _norm_token(((ath.get("athlete") or {}).get("displayName") or ""))
+                    if not name:
+                        continue
+                    stats_arr = ath.get("stats") or []
+                    by_lbl = {labels[i]: stats_arr[i] for i in range(min(len(labels), len(stats_arr)))}
+                    d = players.setdefault(name, {})
+                    if gname == "passing":
+                        yds = _parse_num(by_lbl.get("YDS"))
+                        td = _parse_num(by_lbl.get("TD"))
+                        inter = _parse_num(by_lbl.get("INT"))
+                        comp = _parse_made(by_lbl.get("C/ATT", ""))
+                        if yds is not None:
+                            d["pass_yds"] = yds
+                        if td is not None:
+                            d["pass_td"] = td
+                        if inter is not None:
+                            d["pass_int"] = inter
+                        if comp is not None:
+                            d["pass_comp"] = comp
+                    elif gname == "rushing":
+                        yds = _parse_num(by_lbl.get("YDS"))
+                        td = _parse_num(by_lbl.get("TD"))
+                        if yds is not None:
+                            d["rush_yds"] = yds
+                        if td is not None:
+                            d["rush_td"] = td
+                    elif gname == "receiving":
+                        rec = _parse_num(by_lbl.get("REC"))
+                        yds = _parse_num(by_lbl.get("YDS"))
+                        td = _parse_num(by_lbl.get("TD"))
+                        if rec is not None:
+                            d["rec"] = rec
+                        if yds is not None:
+                            d["rec_yds"] = yds
+                        if td is not None:
+                            d["rec_td"] = td
+        for d in players.values():
+            if "rush_td" in d or "rec_td" in d:
+                d["anytime_td"] = d.get("rush_td", 0.0) + d.get("rec_td", 0.0)
+            if "rush_yds" in d or "rec_yds" in d:
+                d["rush_rec_yds"] = d.get("rush_yds", 0.0) + d.get("rec_yds", 0.0)
+
+    elif sport == "A-League":
+        for team_roster in (summary.get("rosters") or []):
+            for entry in (team_roster.get("roster") or []):
+                name = _norm_token(((entry.get("athlete") or {}).get("displayName") or ""))
+                if not name:
+                    continue
+                d = {}
+                for st in (entry.get("stats") or []):
+                    sn = str(st.get("name") or "")
+                    val = _parse_num(st.get("value"))
+                    if val is None:
+                        continue
+                    if sn == "totalShots":
+                        d["shots"] = val
+                    elif sn == "shotsOnTarget":
+                        d["sot"] = val
+                    elif sn == "totalGoals":
+                        d["goals"] = val
+                    elif sn == "goalAssists":
+                        d["assists"] = val
+                    elif sn == "foulsCommitted":
+                        d["fouls"] = val
+                    elif sn == "yellowCards":
+                        d["yellow_cards"] = val
+                    elif sn == "redCards":
+                        d["red_cards"] = val
+                    elif sn == "saves":
+                        d["saves"] = val
+                if d:
+                    players[name] = d
+
+    return players
+
+
+def _lookup_player_stats(player_name: str, player_map: dict[str, dict[str, float]]) -> dict[str, float] | None:
+    target = _norm_token(player_name)
+    if not target:
+        return None
+    if target in player_map:
+        return player_map[target]
+    t_parts = target.split()
+    if len(t_parts) >= 2:
+        first, last = t_parts[0], t_parts[-1]
+        matches = [
+            st for k, st in player_map.items()
+            if k.split()[-1:] == [last] and (k.startswith(first[:3]) or first in k)
+        ]
+        if len(matches) == 1:
+            return matches[0]
+    return None
+
+
+def _evaluate_player_angle(sport: str, angle: str, pstats: dict[str, float]) -> tuple[bool, str] | None:
+    """Evaluate a simple verifiable player stat leg. Returns (hit, stat_text) or None if unparseable."""
+    a = str(angle or "").strip()
+    low = a.lower()
+
+    # Special boolean legs
+    if sport == "NBA" and "double-double" in low or "double double" in low:
+        if "dd" in pstats:
+            hit = pstats["dd"] >= 1.0
+            return hit, ("double-double" if hit else "no double-double")
+        return None
+    if sport == "NFL" and ("anytime td" in low or "anytime touchdown" in low or "1+ td" in low):
+        if "anytime_td" in pstats:
+            v = int(pstats["anytime_td"])
+            return v >= 1, f"{v} TD"
+        return None
+
+    # Parse numeric threshold: "20+ Points", "Over 19.5 Points", "Under 7.5 Rebounds"
+    m = re.match(r"^(?:(over|under)\s+)?(\d+(?:\.\d+)?)(\+)?\s+(.+)$", a, flags=re.I)
+    if not m:
+        return None
+    direction = (m.group(1) or "").lower()
+    threshold = float(m.group(2))
+    stat_label = m.group(4).strip().lower()
+
+    if direction == "under":
+        cmp_fn = lambda actual: actual < threshold
+    elif direction == "over":
+        cmp_fn = lambda actual: actual > threshold
+    else:
+        cmp_fn = lambda actual: actual >= threshold
+
+    stat_key: str | None = None
+    unit = ""
+    if sport == "NBA":
+        if "pts+reb+ast" in stat_label or re.search(r"\bpra\b", stat_label):
+            stat_key, unit = "pra", "PRA"
+        elif "pts+reb" in stat_label or re.search(r"\bpr\b", stat_label):
+            stat_key, unit = "pr", "PR"
+        elif "pts+ast" in stat_label or re.search(r"\bpa\b", stat_label):
+            stat_key, unit = "pa", "PA"
+        elif "reb+ast" in stat_label or re.search(r"\bra\b", stat_label):
+            stat_key, unit = "ra", "RA"
+        elif "three" in stat_label or "3pt" in stat_label or "3-pointer" in stat_label or "3pm" in stat_label:
+            stat_key, unit = "threes", "3PM"
+        elif "point" in stat_label or stat_label in {"pts"}:
+            stat_key, unit = "pts", "pts"
+        elif "rebound" in stat_label or stat_label in {"reb", "rebs"}:
+            stat_key, unit = "reb", "reb"
+        elif "assist" in stat_label or stat_label in {"ast", "asts"}:
+            stat_key, unit = "ast", "ast"
+        elif "steal" in stat_label or stat_label in {"stl"}:
+            stat_key, unit = "stl", "stl"
+        elif "block" in stat_label or stat_label in {"blk"}:
+            stat_key, unit = "blk", "blk"
+    elif sport == "NFL":
+        if "pass" in stat_label and "yard" in stat_label:
+            stat_key, unit = "pass_yds", "pass yds"
+        elif "pass" in stat_label and ("td" in stat_label or "touchdown" in stat_label):
+            stat_key, unit = "pass_td", "pass TD"
+        elif "pass" in stat_label and "comp" in stat_label:
+            stat_key, unit = "pass_comp", "comp"
+        elif "rush" in stat_label and "rec" in stat_label and "yard" in stat_label:
+            stat_key, unit = "rush_rec_yds", "rush+rec yds"
+        elif "rush" in stat_label and "yard" in stat_label:
+            stat_key, unit = "rush_yds", "rush yds"
+        elif "rush" in stat_label and ("td" in stat_label or "touchdown" in stat_label):
+            stat_key, unit = "rush_td", "rush TD"
+        elif "rec" in stat_label and "yard" in stat_label:
+            stat_key, unit = "rec_yds", "rec yds"
+        elif "rec" in stat_label and ("td" in stat_label or "touchdown" in stat_label):
+            stat_key, unit = "rec_td", "rec TD"
+        elif "reception" in stat_label or stat_label in {"rec", "catches"}:
+            stat_key, unit = "rec", "rec"
+        elif "td" in stat_label or "touchdown" in stat_label:
+            stat_key, unit = "anytime_td", "TD"
+    elif sport == "A-League":
+        if "shot on target" in stat_label or "shots on target" in stat_label or stat_label == "sot":
+            stat_key, unit = "sot", "SOT"
+        elif "shot" in stat_label:
+            stat_key, unit = "shots", "shots"
+        elif "goal" in stat_label:
+            stat_key, unit = "goals", "goals"
+        elif "assist" in stat_label:
+            stat_key, unit = "assists", "ast"
+        elif "foul" in stat_label:
+            stat_key, unit = "fouls", "fouls"
+        elif "yellow" in stat_label:
+            stat_key, unit = "yellow_cards", "YC"
+        elif "save" in stat_label:
+            stat_key, unit = "saves", "saves"
+
+    if not stat_key or stat_key not in pstats:
+        return None
+    actual = pstats[stat_key]
+    actual_disp = str(int(actual)) if actual == int(actual) else f"{actual:.1f}"
+    return bool(cmp_fn(actual)), f"{actual_disp} {unit}"
+
+
+def _format_score_line(ev: dict) -> str:
+    comps = ev.get("competitions") or []
+    if not comps:
+        return ""
+    competitors = comps[0].get("competitors") or []
+    parts = []
+    for c in competitors:
+        abbr = ((c.get("team") or {}).get("abbreviation") or "").strip()
+        score = str(c.get("score") or "").strip()
+        if abbr and score:
+            parts.append(f"{abbr} {score}")
+    return " - ".join(parts)
+
+
+def espn_auto_settle_matches(
+    existing_matches: list[dict],
+    existing_results: list[dict],
+    now_syd: dt.datetime,
+) -> list[dict]:
+    """Zero-token first pass: settle completed NBA, NFL, and A-League matches via ESPN public JSON."""
+    finished_ids = {base_match_id(r.get("id")) for r in existing_results if r.get("id")}
+    scoreboard_cache: dict[tuple[str, str], list[dict]] = {}
+    settled: list[dict] = []
+
+    for m in existing_matches:
+        slug = m.get("slug")
+        sport = str(m.get("sport") or "")
+        if not slug or sport not in ESPN_SPORT_PATHS or base_match_id(slug) in finished_ids:
+            continue
+        if not m.get("startIso"):
+            continue
+        try:
+            start_dt = parse_iso_timestamp(str(m["startIso"]))
+        except Exception:
+            continue
+        if now_syd < start_dt:
+            continue
+
+        ev = _espn_find_final_event(m, scoreboard_cache)
+        if not ev or not ev.get("id"):
+            continue
+
+        summary_url = (
+            f"https://site.api.espn.com/apis/site/v2/sports/"
+            f"{ESPN_SPORT_PATHS[sport]}/summary?event={ev['id']}"
+        )
+        summary = _espn_fetch_json(summary_url)
+        if not summary:
+            continue
+
+        player_map = _extract_espn_player_stats(sport, summary)
+        if not player_map:
+            continue
+
+        stages = m.get("stages") or {}
+        active_stage = stages.get("confirmed") if (is_match_confirmed(m) and isinstance(stages.get("confirmed"), dict) and stages["confirmed"].get("reads")) else (stages.get("early") or {})
+        reads = active_stage.get("reads") or []
+        if not reads:
+            continue
+
+        legs: list[dict] = []
+        all_ok = True
+        for rd in reads:
+            pstats = _lookup_player_stats(rd.get("player", ""), player_map)
+            if pstats is None:
+                all_ok = False
+                break
+            eval_res = _evaluate_player_angle(sport, rd.get("angle", ""), pstats)
+            if eval_res is None:
+                all_ok = False
+                break
+            hit, stat_txt = eval_res
+            legs.append({
+                "text": f"{rd['player']} ({rd['angle']}) — {stat_txt}",
+                "hit": hit,
+            })
+
+        if not all_ok or not legs:
+            print(
+                f"ESPN auto-settle skipped '{slug}': not all legs matched reliably; leaving for Gemini.",
+                flush=True,
+            )
+            continue
+
+        hits = sum(1 for lg in legs if lg["hit"])
+        leg_count = len(legs)
+        short = leg_count - hits
+        if short == 0:
+            outcome = "Hit"
+        elif short == 1:
+            outcome = "1 Leg Short"
+        else:
+            outcome = f"{short} Legs Short"
+
+        score_line = _format_score_line(ev)
+        note_prefix = f"{score_line} — " if score_line else ""
+        note_body = f"All {leg_count} legs hit cleanly." if short == 0 else f"{hits}/{leg_count} legs hit ({outcome})."
+        result_obj = {
+            "id": slug,
+            "startIso": m["startIso"],
+            "league": sport,
+            "match": f"{m.get('teamA', '')} vs {m.get('teamB', '')}".strip(),
+            "venue": str(m.get("venue") or ""),
+            "hits": hits,
+            "legCount": leg_count,
+            "outcome": outcome,
+            "note": f"{note_prefix}{note_body}",
+            "legs": legs,
+        }
+        try:
+            normalize_result(result_obj)
+            validate_result_item(result_obj, f"espn[{slug}]")
+            check_compliance(result_obj)
+        except Exception as exc:
+            print(f"ESPN auto-settle rejected '{slug}' validation: {exc}", flush=True)
+            continue
+
+        settled.append(result_obj)
+        finished_ids.add(base_match_id(slug))
+
+    return settled
+
+
 def main() -> int:
     if not MATCHES_PATH.exists():
         print(f"ERROR: {MATCHES_PATH} not found.", file=sys.stderr, flush=True)
@@ -1449,7 +1944,25 @@ def main() -> int:
     now_syd = dt.datetime.now(SYDNEY_TZ)
     print(f"Running GameScript update for {now_syd.isoformat()} using model={MODEL}", flush=True)
 
-    prompt = build_prompt(now_syd, existing)
+    # Zero-token ESPN first pass for finished NBA, NFL, and A-League matches
+    espn_new_results = espn_auto_settle_matches(
+        existing.get("matches", []),
+        existing.get("results", []),
+        now_syd,
+    )
+    print(f"ESPN auto-settled {len(espn_new_results)} match(es) (0 tokens).", flush=True)
+
+    espn_settled_ids = {base_match_id(r.get("id")) for r in espn_new_results if r.get("id")}
+    working_existing = {
+        "slateDate": existing.get("slateDate"),
+        "matches": [
+            m for m in existing.get("matches", [])
+            if base_match_id(m.get("slug")) not in espn_settled_ids
+        ],
+        "results": merge_results(existing.get("results", []), espn_new_results),
+    }
+
+    prompt = build_prompt(now_syd, working_existing)
     try:
         raw_text = call_gemini_rest(prompt, api_key, use_search=True, temperature=0.15, thinking_budget=MAIN_THINKING_BUDGET)
         model_delta = parse_json_with_repair(raw_text, api_key)
@@ -1475,7 +1988,7 @@ def main() -> int:
             "newResults": new_results_raw,
         })
 
-        merged_results = merge_results(existing.get("results", []), new_results_raw)
+        merged_results = merge_results(existing.get("results", []), espn_new_results + new_results_raw)
         merged_matches = merge_matches(
             existing.get("matches", []),
             model_delta["matches"],
