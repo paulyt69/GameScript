@@ -1758,35 +1758,35 @@
       ]
     },
     {
-      "id": "ed-nrl-pts-r4-2026-05-09",
+      "id": "ed-nrl-pts-r10-2026-05-09",
       "startIso": "2026-05-09T19:35:00+10:00",
       "league": "NRL",
-      "match": "Pick The Score (Round 4)",
-      "venue": "NRL",
+      "match": "St George Illawarra Dragons vs Newcastle Knights",
+      "venue": "WIN Stadium, Wollongong",
       "hits": 1,
       "legCount": 1,
       "outcome": "Hit",
-      "note": "Editor's pick — Exact scoreline hit.",
+      "note": "Editor's pick — NRL Round 10 exact scoreline hit (Final 10–44).",
       "legs": [
         {
-          "text": "Home 10 / Away 44 (Exact Score)",
+          "text": "Dragons 10 / Knights 44 (Exact Score)",
           "hit": true
         }
       ]
     },
     {
-      "id": "ed-nrl-pts-r1-2026-05-01",
+      "id": "ed-nrl-pts-r9-2026-05-01",
       "startIso": "2026-05-01T20:00:00+10:00",
       "league": "NRL",
-      "match": "Pick The Score (Round 1)",
-      "venue": "NRL",
+      "match": "Canterbury-Bankstown Bulldogs vs North Queensland Cowboys",
+      "venue": "Accor Stadium, Sydney",
       "hits": 1,
       "legCount": 1,
       "outcome": "Hit",
-      "note": "Editor's pick — Exact scoreline hit.",
+      "note": "Editor's pick — NRL Round 9 exact scoreline hit (Final 12–28).",
       "legs": [
         {
-          "text": "Home 12 / Away 28 (Exact Score)",
+          "text": "Bulldogs 12 / Cowboys 28 (Exact Score)",
           "hit": true
         }
       ]
