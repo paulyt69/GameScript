@@ -99,6 +99,13 @@ BBL_BANNED_TOTAL_RE = re.compile(
     re.I,
 )
 
+ALEAGUE_BANNED_STAT_RE = re.compile(
+    r"\b(chances?\s+created|key\s+pass(?:es)?|big\s+chances?|tackles?\s+won|interceptions?|progressive\s+pass(?:es)?)\b",
+    re.I,
+)
+
+STALE_LOCKED_HOURS = 5
+
 
 def summarize_existing_results(results: list[dict]) -> str:
     if not results:
@@ -121,6 +128,18 @@ def is_match_confirmed(m: dict) -> bool:
         return False
     confirmed = (m.get("stages") or {}).get("confirmed")
     return isinstance(confirmed, dict) and bool(confirmed.get("reads"))
+
+
+def is_match_stale(m: dict, now_syd: dt.datetime, hours: float = STALE_LOCKED_HOURS) -> bool:
+    """Return True if a match's startIso is more than `hours` before now_syd."""
+    iso = m.get("startIso")
+    if not iso:
+        return False
+    try:
+        start_dt = parse_iso_timestamp(str(iso))
+        return (now_syd - start_dt).total_seconds() > hours * 3600
+    except Exception:
+        return False
 
 
 def split_existing_matches(matches: list[dict], results: list[dict]) -> tuple[list[dict], list[dict]]:
@@ -158,7 +177,10 @@ def build_prompt(now_syd: dt.datetime, existing: dict) -> str:
     locked_matches, editable_matches = split_existing_matches(
         existing.get("matches", []), existing.get("results", [])
     )
-    locked_matches_summary = summarize_match_list(locked_matches, "(none locked)")
+    stale_locked_matches = [m for m in locked_matches if is_match_stale(m, now_syd)]
+    active_locked_matches = [m for m in locked_matches if not is_match_stale(m, now_syd)]
+    stale_locked_summary = summarize_match_list(stale_locked_matches, "(none stale)")
+    locked_matches_summary = summarize_match_list(active_locked_matches, "(none locked)")
     editable_matches_summary = summarize_match_list(editable_matches, "(none currently awaiting confirmation)")
     existing_results_summary = summarize_existing_results(existing.get("results", []))
 
@@ -198,7 +220,7 @@ Sport-by-Sport Analysis Playbooks (public-safe wording only; apply strictly when
 - BBL & WBBL: Bat flip is 30 minutes before scheduled start time (e.g., 6:45 pm AEDT for a 7:15 pm AEDT match, with final playing XIs confirmed ~25 min before start / ~6:50 pm AEDT). NEVER claim 18:30 / 45 minutes early. ALWAYS a 4-leg player core (1 batter + 1 bowler per team). Full-match stats only (e.g., "15+ Runs", "20+ Runs", "1+ Wicket"). NO match totals, NO phase-specific props (Powerplay/Power Surge/overs ranges). Evaluate boundary dimensions (<60m square = boundary risk), pitch/new-ball swing (fade openers vs swing/green deck; target openers on flat decks; watch #3 squeeze), venue-specific player splits ("course & distance"), dew/humidity for 2nd innings, frontline death-over bowlers (overs 16-20) over economical middle-overs finger-spinners, never lower-order batters (#5-7), and no H2H double-dipping.
 - NFL: 2-4 positively correlated legs riding ONE clear game script (avoid contradictory RB smash + inflated same-team passing unless chasing). Check Friday status report and official 90-min inactives. Check dome vs outdoor wind (15-20+ mph compresses passing/kicking and boosts rushing/short routes). Prioritize target share, route participation, snap %, red-zone touches, opponent defensive splits (rush yds/gm vs pass yds/gm allowed — don't force RB rushing volume into a top run defense), and major O-line injuries (shift to quick checkdowns/RB receptions).
 - NBA: 2-4 correlated legs built around 1-2 high-usage players and ONE clear game script (avoid stacking competing volume on 3+ stars on the same team). Check early injury/back-to-back rest status and confirmed starters / late scratches (~30 min pre-tip). Factor on/off usage boosts, pace + opponent defensive profile (rim protection, perimeter 3PT allowed, rebounding), and blowout risk (10+ pt spreads = avoid late-game full-match overs for stars who may sit the 4th quarter; watch back-to-back / 3-in-4 travel fatigue).
-- A-League: 3-5 positively correlated legs built around ONE clear script (shootout vs dominant control). Check confirmed starting XIs (~60 min pre-kickoff), missing CBs/GKs/#6s, set-piece/penalty takers, ACL/travel fatigue (Perth/NZ flights), 30°C+ heat (slower 1H, open 2H), rain/wind, last 5 home/away xG/xGA (not misleading scorelines), 2nd-half goal skew, referee/derby friction, and per-90 Shots/SoT & Fouls (last 5-10 starts only, avoiding players subbed at ~60').
+- A-League: 3-5 positively correlated legs built around ONE clear script (shootout vs dominant control). Check confirmed starting XIs (~60 min pre-kickoff), missing CBs/GKs/#6s, set-piece/penalty takers, ACL/travel fatigue (Perth/NZ flights), 30°C+ heat (slower 1H, open 2H), rain/wind, last 5 home/away xG/xGA (not misleading scorelines), 2nd-half goal skew, referee/derby friction, and per-90 Shots/SoT & Fouls (last 5-10 starts only, avoiding players subbed at ~60'). ONLY use standard, reliably published box-score stats: shots, shots on target, goals, assists, fouls/cards, and saves. NEVER pick hard-to-verify niche stats such as "chances created", "key passes", "big chances", "tackles won", "interceptions", or "progressive passes".
 - NRL: Anytime Try Scorer, H2H / Pick Your Own Line, Pick Your Own Over Total, plus optional "projectedScorelines" array (Top 5). ZERO Try Assists, Run Metres, or Tackles.
 - NRLW: 70-minute format, no 6-again rule. Anytime Try Scorer + H2H / Line only. ZERO match totals and ZERO projectedScorelines.
 - "sport" and "league" MUST use exact case: "BBL", "WBBL", "Cricket-INTL", "NRL", "NRLW", "AFL", "A-League", "NFL", "NBA".
@@ -208,6 +230,9 @@ Sport-by-Sport Analysis Playbooks (public-safe wording only; apply strictly when
 - TOKEN-SAVING SINGLE-STAGE RULE: For unconfirmed "early" matches (and all "Cricket-INTL" matches), output ONLY "stages": {{"early": ...}} and omit "stages.confirmed" (or set it to null). Only populate "stages.confirmed" once toss/inactives/XIs are genuinely confirmed and "defaultStage" is "confirmed".
 - Each stage keys: "badgeText", "updated", "diffNote" (string or null), "script", "conditions" (list of 2-4 {{"label", "value"}}), "reads" (list of {{"player", "team", "angle", "rationale"}}).
 - newResults item keys: "id", "startIso", "league", "match", "venue", "hits", "legCount", "outcome" ("Hit" or "1 Leg Short" etc.), "note", "legs" (list of {{"text", "hit": true/false}}).
+
+STALE PAST LOCKED MATCHES (>5h past kickoff — MUST settle into "newResults" now using the exact same slug as "id"; if a single niche stat is unavailable in standard box scores or the player exited early, mark that leg hit: false with an honest note rather than leaving the match stuck as upcoming):
+{stale_locked_summary}
 
 LOCKED / confirmed matches (DO NOT output, re-generate, or modify these in "matches" — Python preserves them verbatim; ONLY add an entry to "newResults" using the exact same slug as "id" if a locked match has finished with verified final stats):
 {locked_matches_summary}
@@ -335,6 +360,7 @@ def merge_matches(
     existing_matches: list[dict],
     incoming_matches: list[dict],
     merged_results: list[dict],
+    now_syd: dt.datetime | None = None,
 ) -> list[dict]:
     """Merge incoming matches while strictly freezing any already-confirmed card.
 
@@ -351,6 +377,13 @@ def merge_matches(
         slug = m.get("slug")
         if slug and is_match_confirmed(m) and base_match_id(slug) not in finished_ids:
             locked_by_slug[slug] = copy.deepcopy(m)
+            if now_syd is not None and is_match_stale(m, now_syd):
+                print(
+                    f"WARNING: Stale locked match '{slug}' ({m.get('startIso')}) is >{STALE_LOCKED_HOURS}h past kickoff "
+                    f"and still missing from newResults — preserved pending settlement.",
+                    file=sys.stderr,
+                    flush=True,
+                )
 
     merged_by_slug: dict[str, dict] = dict(locked_by_slug)
     for inc in incoming_matches:
@@ -406,6 +439,10 @@ def validate_stage(stage: dict, label: str, sport: str) -> None:
             market = f"{read['player']} {read['angle']}"
             if BBL_BANNED_TOTAL_RE.search(market):
                 raise ValueError(f"{label}: disallowed BBL/WBBL total/phase market in {market!r}")
+        if sport == "A-League":
+            market = f"{read['player']} {read['angle']}"
+            if ALEAGUE_BANNED_STAT_RE.search(market):
+                raise ValueError(f"{label}: disallowed niche A-League stat in {market!r}")
 
 
 def normalize_sport(val: object) -> object:
@@ -1210,6 +1247,7 @@ def main() -> int:
             existing.get("matches", []),
             model_delta["matches"],
             merged_results,
+            now_syd=now_syd,
         )
         candidate = {
             "slateDate": model_delta["slateDate"],
