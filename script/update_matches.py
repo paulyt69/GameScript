@@ -119,15 +119,19 @@ def summarize_existing_results(results: list[dict]) -> str:
 
 
 def is_match_confirmed(m: dict) -> bool:
-    """Return True only when a match has genuinely transitioned to confirmed (locked)."""
+    """Return True when a match has transitioned to confirmed (locked), supporting both full and lean formats."""
     if not isinstance(m, dict):
         return False
     ds = str(m.get("defaultStage", "")).strip().lower()
     sg = str(m.get("statusGroup", "")).strip().lower()
     if ds != "confirmed" and sg != "confirmed":
         return False
-    confirmed = (m.get("stages") or {}).get("confirmed")
-    return isinstance(confirmed, dict) and bool(confirmed.get("reads"))
+    stages = m.get("stages") or {}
+    confirmed = stages.get("confirmed")
+    early = stages.get("early")
+    return (isinstance(confirmed, dict) and bool(confirmed.get("reads"))) or (
+        isinstance(early, dict) and bool(early.get("reads"))
+    )
 
 
 def is_match_stale(m: dict, now_syd: dt.datetime, hours: float = STALE_LOCKED_HOURS) -> bool:
@@ -227,7 +231,7 @@ Sport-by-Sport Analysis Playbooks (public-safe wording only; apply strictly when
 - For "stages.confirmed", "diffNote" MUST be a single punchy, mobile-first "What changed?" sentence (e.g., "Smith is opening after the toss, so his projected runs moved up." or "No late XI changes — core 4-leg read holds unchanged."). Do not prefix it with "Post-Toss Update:".
 - All "startIso" fields MUST be ISO-8601 strings ending with "+11:00" (AEDT) or "+10:00" (AEST), e.g., "2026-12-29T19:15:00+11:00".
 - Match schema keys: "slug", "sport", "leagueLabel", "teamA", "teamB", "shortA", "shortB", "startIso", "venue", "defaultStage", "statusGroup", "isSample" (false), "anglePreview", "stages".
-- TOKEN-SAVING SINGLE-STAGE RULE: For unconfirmed "early" matches (and all "Cricket-INTL" matches), output ONLY "stages": {{"early": ...}} and omit "stages.confirmed" (or set it to null). Only populate "stages.confirmed" once toss/inactives/XIs are genuinely confirmed and "defaultStage" is "confirmed".
+- LEAN SINGLE-CARD CONFIRMATION RULE: For unconfirmed "early" matches (and all "Cricket-INTL" matches), output ONLY "stages": {{"early": ...}} and omit "stages.confirmed". When lineups/toss confirm with NO leg changes, do NOT regenerate a duplicate "stages.confirmed" object — simply set "defaultStage": "confirmed", "statusGroup": "confirmed", and a concise "confirmationNote" (e.g., "Lineups confirmed: no changes, read stands." or "Post-toss confirmed: no changes, read stands." for Cricket). Only provide "stages.confirmed" + "whatChanged" (one punchy sentence) if a leg actually needs to change.
 - Each stage keys: "badgeText", "updated", "diffNote" (string or null), "script", "conditions" (list of 2-4 {{"label", "value"}}), "reads" (list of {{"player", "team", "angle", "rationale"}}).
 - newResults item keys: "id", "startIso", "league", "match", "venue", "hits", "legCount", "outcome" ("Hit" or "1 Leg Short" etc.), "note", "legs" (list of {{"text", "hit": true/false}}).
 
@@ -372,6 +376,7 @@ def merge_matches(
     - Output is sorted chronologically by startIso ascending (None/TBC last).
     """
     finished_ids = {base_match_id(r.get("id")) for r in merged_results if r.get("id")}
+    existing_by_slug: dict[str, dict] = {m["slug"]: m for m in existing_matches if isinstance(m, dict) and m.get("slug")}
     locked_by_slug: dict[str, dict] = {}
     for m in existing_matches:
         slug = m.get("slug")
@@ -398,6 +403,26 @@ def merge_matches(
         if slug in locked_by_slug:
             print(f"Preserving locked confirmed card '{slug}' verbatim (ignoring overwrite).", flush=True)
             continue
+        prev = existing_by_slug.get(slug)
+        inc_flagged_conf = (
+            str(inc.get("defaultStage", "")).strip().lower() == "confirmed"
+            or str(inc.get("statusGroup", "")).strip().lower() == "confirmed"
+        )
+        if prev and inc_flagged_conf:
+            # Support lean confirmation: flip existing early card to confirmed without losing reads/script
+            inc_stages = inc.get("stages") or {}
+            prev_stages = copy.deepcopy(prev.get("stages") or {})
+            has_inc_conf = isinstance(inc_stages.get("confirmed"), dict) and bool(inc_stages["confirmed"].get("reads"))
+            has_inc_early = isinstance(inc_stages.get("early"), dict) and bool(inc_stages["early"].get("reads"))
+            if not has_inc_conf and not has_inc_early and isinstance(prev_stages.get("early"), dict):
+                updated_card = copy.deepcopy(prev)
+                updated_card["defaultStage"] = "confirmed"
+                updated_card["statusGroup"] = "confirmed"
+                for k in ("confirmationNote", "whatChanged", "anglePreview"):
+                    if inc.get(k):
+                        updated_card[k] = inc[k]
+                merged_by_slug[slug] = updated_card
+                continue
         merged_by_slug[slug] = inc
 
     def _sort_key(m: dict) -> tuple[int, float, str]:
@@ -941,12 +966,7 @@ def render_related_html(teams: list[str], current_slug: str, all_results: list[d
     </section>"""
 
 
-def render_stage_panel(stage: dict, title: str, badge: str) -> str:
-    diff_note = stage.get("diffNote")
-    diff_html = ""
-    if diff_note:
-        cleaned = re.sub(r"^(Post-Toss Update|What changed)\s*:\s*", "", str(diff_note), flags=re.I)
-        diff_html = f'<div class="diff-box"><span class="diff-label">What changed</span>{esc(cleaned)}</div>'
+def render_stage_panel(stage: dict, title: str, badge: str, status_banner_html: str = "") -> str:
     conds_html = "".join(
         f'<div class="cond-chip"><div class="cond-label">{esc(c.get("label"))}</div>'
         f'<div class="cond-value">{esc(c.get("value"))}</div></div>'
@@ -966,9 +986,9 @@ def render_stage_panel(stage: dict, title: str, badge: str) -> str:
     return f"""    <section class="panel">
       <h2>{esc(title)} <span class="panel-badge">{esc(badge)}</span></h2>
       <p class="meta" style="margin-bottom:10px">{esc(stage.get("updated"))}</p>
-      {diff_html}
       <p class="script-text">{esc(stage.get("script"))}</p>
       <div class="cond-grid" style="margin-bottom:12px">{conds_html}</div>
+      {status_banner_html}
       <div>{reads_html}</div>
     </section>"""
 
@@ -1004,14 +1024,26 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         desc = f"{m.get('leagueLabel') or sport} preview and player-stat reads for {matchup} at {m.get('venue') or ''}. {m.get('anglePreview') or ''}".strip()[:158]
 
         stages = m.get("stages") or {}
-        stage_blocks = []
+        is_conf = is_match_confirmed(m)
+        is_cricket = get_sport_family(sport) == "cricket"
         conf_stage = stages.get("confirmed")
-        if isinstance(conf_stage, dict) and conf_stage.get("reads"):
-            stage_blocks.append(render_stage_panel(conf_stage, "Post-Toss / Confirmed Read", format_read_label(sport, len(conf_stage.get("reads") or []))))
         early_stage = stages.get("early")
-        if isinstance(early_stage, dict) and early_stage.get("reads"):
-            reads_lbl = format_read_label(sport, len(early_stage.get("reads") or []))
-            stage_blocks.append(render_stage_panel(early_stage, "Early Preview", reads_lbl))
+        active_stage = conf_stage if (is_conf and isinstance(conf_stage, dict) and conf_stage.get("reads")) else (early_stage or conf_stage or {})
+        pill_label = ("Post-Toss · Confirmed" if is_cricket else "Lineups Confirmed") if is_conf else "Early Read"
+        raw_change = m.get("whatChanged") or active_stage.get("whatChanged") or active_stage.get("diffNote") or ""
+        cleaned_change = re.sub(r"^(Post-Toss Update|What changed)\s*:\s*", "", str(raw_change), flags=re.I).strip()
+        is_no_change = bool(re.match(r"^(no (?:late )?(?:xi |lineup |toss )?changes|unchanged)", cleaned_change, flags=re.I))
+        if is_conf and cleaned_change and not is_no_change:
+            status_banner = f'<div class="diff-box" style="margin-bottom:10px"><span class="diff-label">What changed</span>{esc(cleaned_change)}</div>'
+        elif is_conf:
+            default_note = "Post-toss confirmed: no changes, read stands." if is_cricket else "Confirmed: no changes, read stands."
+            note_text = str(m.get("confirmationNote") or active_stage.get("confirmationNote") or cleaned_change or default_note).strip()
+            status_banner = f'<div class="diff-box" style="margin-bottom:10px;background:rgba(16,185,129,0.08)">{esc(note_text)}</div>'
+        else:
+            check_target = "toss/XIs" if is_cricket else "lineups"
+            status_banner = f'<p class="meta" style="margin-bottom:10px">Provisional read &middot; Check back after {check_target} confirm.</p>'
+        reads_lbl = format_read_label(sport, len(active_stage.get("reads") or []))
+        stage_blocks = [render_stage_panel(active_stage, "Match Read", reads_lbl, status_banner)] if active_stage else []
 
         related_html = render_related_html(
             [str(m.get("teamA") or "").lower(), str(m.get("teamB") or "").lower()],
@@ -1026,7 +1058,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
     <section class="hero sport-card-accent {get_sport_class(sport)}">
       <div class="hero-top">
         <span class="league-pill sport-pill {get_sport_class(sport)}">{get_sport_icon_svg(sport, 12)}{esc(m.get("leagueLabel") or sport)}</span>
-        <span class="badge-stage">{esc("Confirmed" if m.get("defaultStage") == "confirmed" else "Early Preview")}</span>
+        <span class="badge-stage">{esc(pill_label)}</span>
       </div>
       <h1>{esc(matchup)}</h1>
       <p class="meta">{esc(format_syd_date(m.get("startIso")))} &middot; {esc(m.get("venue"))}</p>
