@@ -419,6 +419,36 @@
   ],
   "results": [
     {
+      "id": "aleague-roar-glory",
+      "startIso": "2026-12-30T19:40:00+11:00",
+      "league": "A-League",
+      "readType": "same-game",
+      "match": "Brisbane Roar vs Perth Glory",
+      "venue": "Kayo Stadium, Redcliffe",
+      "hits": 2,
+      "legCount": 4,
+      "outcome": "2 Legs Short",
+      "note": "Perth Glory defeated Brisbane Roar 3-1 at Kayo Stadium (W. Freney double, G. De Abreu; J. King for Brisbane). Tae-hee Nam (1 shot, 1 on target, 1 assist) and Virgiliu Postolachi (3 shots off the bench) hit, while Justin Vidic did not play and Henry Hore recorded 0 shots.",
+      "legs": [
+        {
+          "text": "Justin Vidic — 1+ Shot on Target (DNP / 0 SoT)",
+          "hit": false
+        },
+        {
+          "text": "Tae-hee Nam — 1+ Shot (1 shot, 1 SoT)",
+          "hit": true
+        },
+        {
+          "text": "Virgiliu Postolachi — 2+ Shots (3 shots)",
+          "hit": true
+        },
+        {
+          "text": "Henry Hore — 1+ Shot (0 shots)",
+          "hit": false
+        }
+      ]
+    },
+    {
       "id": "bbl-scorchers-thunder",
       "startIso": "2026-12-30T19:15:00+11:00",
       "league": "BBL",
