@@ -366,37 +366,44 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
               "Australia/Perth": [[480, "AWST"]],
               "Pacific/Auckland": [[720, "NZST"], [780, "NZDT"]]
             };
+            function tzOffsetMin(dt, tz) {
+              if (!tz) return -dt.getTimezoneOffset();
+              var ps = new Intl.DateTimeFormat("en-US", {
+                timeZone: tz, hour12: false,
+                year: "numeric", month: "2-digit", day: "2-digit",
+                hour: "2-digit", minute: "2-digit", second: "2-digit"
+              }).formatToParts(dt);
+              var gv = function (t) { return Number((ps.find(function (x) { return x.type === t; }) || {}).value || 0); };
+              var asUtc = Date.UTC(gv("year"), gv("month") - 1, gv("day"), gv("hour") % 24, gv("minute"), gv("second"));
+              return Math.round((asUtc - dt.getTime()) / 60000);
+            }
             function friendlyAbbr(dt, tz) {
-              if (!tz) {
-                var lp = new Intl.DateTimeFormat("en-US", { timeZoneName: "short" }).formatToParts(dt);
-                return (lp.find(function (x) { return x.type === "timeZoneName"; }) || {}).value || "";
-              }
-              var entries = tzMap[tz];
+              var resolved = tz || (Intl.DateTimeFormat().resolvedOptions().timeZone || "");
+              var entries = tzMap[resolved];
               if (entries) {
-                var ps = new Intl.DateTimeFormat("en-US", {
-                  timeZone: tz, hour12: false,
-                  year: "numeric", month: "2-digit", day: "2-digit",
-                  hour: "2-digit", minute: "2-digit", second: "2-digit"
-                }).formatToParts(dt);
-                var gv = function (t) { return Number((ps.find(function (x) { return x.type === t; }) || {}).value || 0); };
-                var asUtc = Date.UTC(gv("year"), gv("month") - 1, gv("day"), gv("hour") % 24, gv("minute"), gv("second"));
-                var off = Math.round((asUtc - dt.getTime()) / 60000);
+                var off = tzOffsetMin(dt, resolved);
                 for (var i = 0; i < entries.length; i++) {
                   if (entries[i][0] === off) return entries[i][1];
                 }
               }
-              var rp = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "short" }).formatToParts(dt);
+              var opts = { timeZoneName: "short" };
+              if (resolved) opts.timeZone = resolved;
+              var rp = new Intl.DateTimeFormat("en-US", opts).formatToParts(dt);
               return (rp.find(function (x) { return x.type === "timeZoneName"; }) || {}).value || "";
+            }
+            var vtz = el.getAttribute("data-venue-tz") || "";
+            var viewerTz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+            if (vtz && tzOffsetMin(d, vtz) === tzOffsetMin(d, viewerTz)) {
+              el.textContent = "";
+              return;
             }
             var localBase = new Intl.DateTimeFormat("en-AU", {
               weekday: "short", day: "numeric", month: "short", year: "numeric",
               hour: "numeric", minute: "2-digit", hour12: true
             }).format(d).replace(/,\s+/g, " ").replace(/\s+(am|pm)/i, function (_, ap) { return " " + ap.toLowerCase(); });
-            var localAbbr = friendlyAbbr(d, "");
+            var localAbbr = friendlyAbbr(d, viewerTz);
             var local = localAbbr ? (localBase + " " + localAbbr) : localBase;
-            el.textContent = (vt && vt.indexOf(local.slice(0, 10)) !== -1 && vt.split(" ").pop() === local.split(" ").pop())
-              ? ""
-              : ("Your time: " + local);
+            el.textContent = "Your time: " + local;
           } catch (e) {}
         });
       }
