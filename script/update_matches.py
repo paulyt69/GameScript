@@ -266,7 +266,7 @@ Task (use Google Search grounding to check real, live, up-to-date information):
    - DO NOT re-generate or include any LOCKED/confirmed match listed below inside "matches" (saves tokens; Python preserves locked cards automatically until they move to "newResults").
    - Keep inactive/off-season sports empty — NEVER invent fake or placeholder matches.
 2. Confirmation upgrades (focus ONLY on BBL/WBBL and NRL/NRLW):
-   - BBL & WBBL: bat flip is ~30 minutes before start. Once tossed/final XIs are confirmed, set "defaultStage": "confirmed" and "statusGroup": "confirmed".
+   - BBL & WBBL: bat flip is ~30 minutes before start. When within 35 minutes of start, actively run targeted searches for official match centres (e.g. `cricket.com.au "<Team A>" "<Team B>" "bat flip" OR "playing XI"` and `espncricinfo "<Team A>" "<Team B>" toss`). Once tossed/final XIs are confirmed, set "defaultStage": "confirmed" and "statusGroup": "confirmed".
    - NRL & NRLW: under 2026 rules, final 19-player lineups confirm 90 minutes before kick-off (check window ~85 minutes out gives NRL.com time to publish). Once final teams are published, set "defaultStage": "confirmed" and "statusGroup": "confirmed".
    - NBA, NFL, AFL, A-League, and Cricket-INTL: do NOT require flipping to "confirmed" — keep the card updated with an honest timestamp and set "whatChanged" if a key injury/lineup change altered a pick.
    - If NOT yet confirmed, keep "defaultStage" and "statusGroup" as "early" with an honest updated timestamp. NEVER fabricate confirmed XIs or final teams.
@@ -292,7 +292,7 @@ Sport-by-Sport Analysis Playbooks (public-safe wording only; apply strictly when
 - BBL & WBBL: Bat flip is 30 minutes before scheduled start time (e.g., 6:45 pm AEDT for a 7:15 pm AEDT match, with final playing XIs confirmed ~25 min before start / ~6:50 pm AEDT). NEVER claim 18:30 / 45 minutes early. ALWAYS a 4-leg player core (1 batter + 1 bowler per team). Full-match stats only (e.g., "15+ Runs", "20+ Runs", "1+ Wicket"). NO match totals, NO phase-specific props (Powerplay/Power Surge/overs ranges). Evaluate boundary dimensions (<60m square = boundary risk), pitch/new-ball swing (fade openers vs swing/green deck; target openers on flat decks; watch #3 squeeze), venue-specific player splits ("course & distance"), dew/humidity for 2nd innings, frontline death-over bowlers (overs 16-20) over economical middle-overs finger-spinners, never lower-order batters (#5-7), and no H2H double-dipping.
 - NFL: 2-4 positively correlated legs riding ONE clear game script (avoid contradictory RB smash + inflated same-team passing unless chasing). Check Friday status report and official 90-min inactives. Check dome vs outdoor wind (15-20+ mph compresses passing/kicking and boosts rushing/short routes). Prioritize target share, route participation, snap %, red-zone touches, opponent defensive splits (rush yds/gm vs pass yds/gm allowed — don't force RB rushing volume into a top run defense), and major O-line injuries (shift to quick checkdowns/RB receptions).
 - NBA: 2-4 correlated legs built around 1-2 high-usage players and ONE clear game script (avoid stacking competing volume on 3+ stars on the same team). Check early injury/back-to-back rest status and confirmed starters / late scratches (~30 min pre-tip). Factor on/off usage boosts, pace + opponent defensive profile (rim protection, perimeter 3PT allowed, rebounding), and blowout risk (10+ pt spreads = avoid late-game full-match overs for stars who may sit the 4th quarter; watch back-to-back / 3-in-4 travel fatigue).
-- A-League: 3-5 positively correlated legs built around ONE clear script (shootout vs dominant control). Check confirmed starting XIs (~60 min pre-kickoff), missing CBs/GKs/#6s, set-piece/penalty takers, ACL/travel fatigue (Perth/NZ flights), 30°C+ heat (slower 1H, open 2H), rain/wind, last 5 home/away xG/xGA (not misleading scorelines), 2nd-half goal skew, referee/derby friction, and per-90 Shots/SoT & Fouls (last 5-10 starts only, avoiding players subbed at ~60'). ONLY use standard, reliably published box-score stats: shots, shots on target, goals, assists, fouls/cards, and saves. NEVER pick hard-to-verify niche stats such as "chances created", "key passes", "big chances", "tackles won", "interceptions", or "progressive passes".
+- A-League: 3-5 positively correlated legs built around ONE clear script (shootout vs dominant control). When within 70 minutes of kickoff, actively run targeted searches for official lineups (`aleagues.com.au "<Team A>" "<Team B>" "starting XI"` or `espn.com.au "<Team A>" "<Team B>" lineups`). Check confirmed starting XIs (~60 min pre-kickoff), missing CBs/GKs/#6s, set-piece/penalty takers, ACL/travel fatigue (Perth/NZ flights), 30°C+ heat (slower 1H, open 2H), rain/wind, last 5 home/away xG/xGA (not misleading scorelines), 2nd-half goal skew, referee/derby friction, and per-90 Shots/SoT & Fouls (last 5-10 starts only, avoiding players subbed at ~60'). ONLY use standard, reliably published box-score stats: shots, shots on target, goals, assists, fouls/cards, and saves. NEVER pick hard-to-verify niche stats such as "chances created", "key passes", "big chances", "tackles won", "interceptions", or "progressive passes".
 - NRL: Anytime Try Scorer, H2H / Pick Your Own Line, Pick Your Own Over Total, plus optional "projectedScorelines" array (Top 5). ZERO Try Assists, Run Metres, or Tackles.
 - NRLW: 70-minute format, no 6-again rule. Anytime Try Scorer + H2H / Line only. ZERO match totals and ZERO projectedScorelines.
 - "sport" and "league" MUST use exact case: "BBL", "WBBL", "Cricket-INTL", "NRL", "NRLW", "AFL", "A-League", "NFL", "NBA".
@@ -717,10 +717,8 @@ def compute_result_tally(r: dict) -> tuple[int, int, int]:
 
 
 def format_result_badge_text(outcome: str, void_count: int) -> str:
-    if outcome == "Void":
+    if outcome == "Void" or void_count > 0:
         return "VOID"
-    if outcome == "Hit" and void_count > 0:
-        return f"Hit ({void_count} Void)"
     return outcome
 
 
@@ -1668,7 +1666,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         title = f"{matchup} Result ({hits}/{leg_count}) | GameScript"
         desc = f"Verified {league} result for {matchup}: {badge_txt} ({hits}/{leg_count} legs{void_suffix}). {r.get('note') or ''}".strip()[:158]
 
-        badge_cls = "badge-void" if outcome == "Void" else ("badge-hit" if outcome == "Hit" else "badge-miss")
+        badge_cls = "badge-void" if (outcome == "Void" or void_count > 0) else ("badge-hit" if outcome == "Hit" else "badge-miss")
         def _static_leg_html(leg: dict) -> str:
             if is_leg_void(leg):
                 vr = str(leg.get("voidReason") or "Void").strip()
@@ -1733,7 +1731,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         title = f"{matchup} — Editor's Pick ({hits}/{leg_count}) | GameScript"
         desc = f"Personal Editor's Pick ({league}) for {matchup}: {badge_txt} ({hits}/{leg_count} legs{void_suffix}). Tracked separately from core GameScript model reads."[:158]
 
-        badge_cls = "badge-void" if outcome == "Void" else ("badge-hit" if outcome == "Hit" else "badge-miss")
+        badge_cls = "badge-void" if (outcome == "Void" or void_count > 0) else ("badge-hit" if outcome == "Hit" else "badge-miss")
         def _ep_leg_html(leg: dict) -> str:
             if is_leg_void(leg):
                 vr = str(leg.get("voidReason") or "Void").strip()
@@ -1809,7 +1807,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         outcome = str(r.get("outcome") or "")
         is_hit = outcome == "Hit"
         is_void_card = outcome == "Void"
-        badge_cls = "badge-void" if is_void_card else ("badge-hit" if is_hit else "badge-miss")
+        badge_cls = "badge-void" if (is_void_card or void_count > 0) else ("badge-hit" if is_hit else "badge-miss")
         badge_txt = format_result_badge_text(outcome, void_count)
         style_attr = ' style="display:none"' if source == "editor" else ""
         note_text = str(r.get("note") or "")
