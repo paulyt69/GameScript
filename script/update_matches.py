@@ -615,8 +615,13 @@ def merge_matches(
                 flush=True,
             )
 
-    # Always seed merged_by_slug with both locked AND grace-window started matches so omissions never drop a card.
+    # Always seed merged_by_slug with ALL unfinished existing matches (locked, grace-window, AND future unstarted)
+    # so an empty/partial Gemini response (e.g. midnight rollover) can never silently drop upcoming fixtures.
     merged_by_slug: dict[str, dict] = {}
+    for m in existing_matches:
+        slug = m.get("slug")
+        if slug and base_match_id(slug) not in finished_ids:
+            merged_by_slug[slug] = copy.deepcopy(m)
     merged_by_slug.update(locked_by_slug)
     merged_by_slug.update(grace_by_slug)
     for inc in incoming_matches:
