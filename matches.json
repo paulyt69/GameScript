@@ -723,7 +723,8 @@
           "text": "Henry Hore — 1+ Shot (0 shots)",
           "hit": false
         }
-      ]
+      ],
+      "round": "Round 10"
     },
     {
       "id": "bbl-scorchers-thunder",
@@ -752,7 +753,8 @@
           "text": "Trent Boult (1+ Wicket) — 1/11 (2.4)",
           "hit": true
         }
-      ]
+      ],
+      "round": "Match 17"
     },
     {
       "id": "nba-rockets-lakers",
@@ -914,7 +916,8 @@
           "text": "Kyle Jamieson (1+ Day 5 Wicket)",
           "hit": false
         }
-      ]
+      ],
+      "round": "3rd Test"
     },
     {
       "id": "aleague-victory-phoenix",
@@ -943,7 +946,8 @@
           "text": "Keegan Jelacic (1+ Shot on Target) — 2 SOT, 5 shots, 74 mins",
           "hit": true
         }
-      ]
+      ],
+      "round": "Round 10"
     },
     {
       "id": "bbl-hurricanes-stars",
@@ -972,7 +976,8 @@
           "text": "Peter Siddle — 1+ Wicket (0/24)",
           "hit": false
         }
-      ]
+      ],
+      "round": "Match 16"
     },
     {
       "id": "nba-warriors-suns",
@@ -1088,7 +1093,8 @@
           "text": "Spencer Johnson (Bri) — 1+ Wicket",
           "hit": true
         }
-      ]
+      ],
+      "round": "Match 15"
     },
     {
       "id": "test-bbl-1",
@@ -1121,7 +1127,8 @@
           "text": "Jonny Bairstow (MRn) — 15+ Runs",
           "hit": true
         }
-      ]
+      ],
+      "round": "Match 14"
     },
     {
       "id": "test-bbl-2",
@@ -1154,7 +1161,8 @@
           "text": "Finn Allen (MSt) — 15+ Runs",
           "hit": true
         }
-      ]
+      ],
+      "round": "Match 13"
     },
     {
       "id": "cricket-sa-eng-2nd-test",
@@ -1175,7 +1183,8 @@
           "text": "Kagiso Rabada — 1+ Remaining Wicket (4/59)",
           "hit": true
         }
-      ]
+      ],
+      "round": "2nd Test"
     },
     {
       "id": "test-bbl-3",
@@ -1204,7 +1213,8 @@
           "text": "Ben Dwarshuis (SyS) — 1+ Wicket",
           "hit": true
         }
-      ]
+      ],
+      "round": "Match 12"
     },
     {
       "id": "bbl-sixers-renegades-2026-12-22",
@@ -1233,7 +1243,8 @@
           "text": "Tom Rogers (Ren) — 1+ Wicket",
           "hit": true
         }
-      ]
+      ],
+      "round": "Match 9"
     },
     {
       "id": "test-bbl-5",
@@ -1262,7 +1273,8 @@
           "text": "Ben Dwarshuis (SyS) — 1+ Wicket",
           "hit": true
         }
-      ]
+      ],
+      "round": "Match 6"
     },
     {
       "id": "test-bbl-6",
@@ -1291,7 +1303,8 @@
           "text": "Jamie Overton (MSt) — 1+ Wicket",
           "hit": true
         }
-      ]
+      ],
+      "round": "Match 5"
     },
     {
       "id": "test-bbl-7",
@@ -1324,7 +1337,8 @@
           "text": "Liam Scott (Ade) — 15+ Runs",
           "hit": true
         }
-      ]
+      ],
+      "round": "Match 3"
     },
     {
       "id": "cricket-aus-nz-test-2026-12-13",
@@ -1357,7 +1371,8 @@
           "text": "Pat Cummins (AUS) — 1+ Wicket (1st Inn)",
           "hit": true
         }
-      ]
+      ],
+      "round": "1st Test"
     },
     {
       "id": "test-wbbl-1",
@@ -1386,7 +1401,8 @@
           "text": "Hayley Matthews (MRn) — 20+ Runs",
           "hit": true
         }
-      ]
+      ],
+      "round": "The Knockout"
     },
     {
       "id": "t20i-aus-eng-2026-11-21",
@@ -1415,7 +1431,8 @@
           "text": "Adam Zampa — 1+ Wicket",
           "hit": true
         }
-      ]
+      ],
+      "round": "1st T20I"
     },
     {
       "id": "wwc-nz-fra-2026-10-25",
@@ -1444,7 +1461,8 @@
           "text": "Chantay Kiria-Ratu — 1+ Try",
           "hit": true
         }
-      ]
+      ],
+      "round": "Pool B"
     },
     {
       "id": "nrl-gf-2026-roosters-knights",
@@ -1469,7 +1487,8 @@
           "text": "Sydney Roosters (-3.5 Line) — Won by 1 pt (19-18)",
           "hit": false
         }
-      ]
+      ],
+      "round": "Grand Final"
     },
     {
       "id": "nrlw-gf-2026-roosters-broncos",
@@ -1498,7 +1517,8 @@
           "text": "Over 31.5 Total Points — 36 total points",
           "hit": true
         }
-      ]
+      ],
+      "round": "Grand Final"
     },
     {
       "id": "nrlw-broncos-warriors-2026-09-13",
@@ -1523,7 +1543,8 @@
           "text": "Lauren Dam — 1+ Try",
           "hit": true
         }
-      ]
+      ],
+      "round": "Round 11"
     },
     {
       "id": "nrl-panthers-tigers-2026-09-06",
@@ -1556,7 +1577,8 @@
           "text": "Solomone Saukuru — 1+ Try",
           "hit": true
         }
-      ]
+      ],
+      "round": "Round 27"
     },
     {
       "id": "nrl-raiders-dragons-2026-06-28",
@@ -1581,7 +1603,8 @@
           "text": "Canberra (-6.5 Line)",
           "hit": true
         }
-      ]
+      ],
+      "round": "Round 17"
     },
     {
       "id": "wsoo-qld-nsw-2026-05-28",
@@ -1606,7 +1629,8 @@
           "text": "NSW (W) (-5.5 Line)",
           "hit": true
         }
-      ]
+      ],
+      "round": "Game 3"
     },
     {
       "id": "nrl-dolphins-bulldogs-2026-05-07",
@@ -1635,7 +1659,8 @@
           "text": "Dolphins (-6.5 Line)",
           "hit": true
         }
-      ]
+      ],
+      "round": "Round 10"
     },
     {
       "id": "nrl-titans-raiders-2026-05-02",
@@ -1660,7 +1685,8 @@
           "text": "Canberra — To Win",
           "hit": true
         }
-      ]
+      ],
+      "round": "Round 9"
     },
     {
       "id": "nrl-dragons-roosters-2026-04-25",
@@ -1689,7 +1715,8 @@
           "text": "Tyrell Sloan — 1+ Try",
           "hit": true
         }
-      ]
+      ],
+      "round": "Round 8"
     },
     {
       "id": "nrl-warriors-titans-2026-04-18",
@@ -1722,7 +1749,8 @@
           "text": "Jojo Fifita — 1+ Try",
           "hit": true
         }
-      ]
+      ],
+      "round": "Round 7"
     },
     {
       "id": "nrl-raiders-storm-2026-04-17",
@@ -1751,7 +1779,8 @@
           "text": "Canberra (+12.5 Line)",
           "hit": true
         }
-      ]
+      ],
+      "round": "Round 7"
     }
   ],
   "editorPicks": [
@@ -1790,7 +1819,8 @@
           "text": "David Warner — 1+ Four",
           "hit": true
         }
-      ]
+      ],
+      "round": "Match 14"
     },
     {
       "id": "ed-bbl-stars-heat-2026-12-21",
@@ -1827,7 +1857,8 @@
           "text": "Usman Khawaja (Bri) — 1+ Four",
           "hit": false
         }
-      ]
+      ],
+      "round": "Match 8"
     },
     {
       "id": "ed-bbl-scorchers-hurricanes-2026-12-20",
@@ -1860,7 +1891,8 @@
           "text": "Aaron Hardie (Sco) — 50+ Runs",
           "hit": false
         }
-      ]
+      ],
+      "round": "Match 7"
     },
     {
       "id": "ed-test-aus-nz-2026-12-17",
@@ -1877,7 +1909,8 @@
           "text": "Travis Head (Aus) — 100+ Runs (1st Inn)",
           "hit": true
         }
-      ]
+      ],
+      "round": "2nd Test"
     },
     {
       "id": "ed-rlwc-eng-png-2026-10-30",
@@ -1894,7 +1927,8 @@
           "text": "PNG (+24.5 Line)",
           "hit": true
         }
-      ]
+      ],
+      "round": "Round 3"
     },
     {
       "id": "ed-wwc-png-fra-2026-10-17",
@@ -1923,7 +1957,8 @@
           "text": "Naomi Kelly — 1+ Try",
           "hit": true
         }
-      ]
+      ],
+      "round": "Pool B"
     },
     {
       "id": "ed-nrl-gf-2026-roosters-knights-a",
@@ -1952,7 +1987,8 @@
           "text": "Greg Marzhew (New) — 1+ Try (1 try: 76')",
           "hit": true
         }
-      ]
+      ],
+      "round": "Grand Final"
     },
     {
       "id": "ed-nrl-gf-2026-roosters-knights-b",
@@ -1989,7 +2025,8 @@
           "text": "Over 36.5 Total Points — 37 total points",
           "hit": true
         }
-      ]
+      ],
+      "round": "Grand Final"
     },
     {
       "id": "ed-nrlw-gf-2026-roosters-broncos",
@@ -2014,7 +2051,8 @@
           "text": "Brisbane Broncos Women (+6.5 Line) — Lost by 24 pts (6-30)",
           "hit": false
         }
-      ]
+      ],
+      "round": "Grand Final"
     },
     {
       "id": "ed-nrl-rabbitohs-storm-2026-07-24",
@@ -2031,7 +2069,8 @@
           "text": "South Sydney — To Win",
           "hit": true
         }
-      ]
+      ],
+      "round": "Round 21"
     },
     {
       "id": "ed-nrl-sea-eagles-storm-2026-06-27",
@@ -2048,7 +2087,8 @@
           "text": "Manly — To Win",
           "hit": true
         }
-      ]
+      ],
+      "round": "Round 17"
     },
     {
       "id": "ed-nrl-storm-roosters-2026-05-30",
@@ -2065,7 +2105,8 @@
           "text": "Melbourne — To Win",
           "hit": true
         }
-      ]
+      ],
+      "round": "Round 13"
     },
     {
       "id": "ed-nrl-pts-r10-2026-05-09",
@@ -2082,7 +2123,8 @@
           "text": "Dragons 10 / Knights 44 (Exact Score)",
           "hit": true
         }
-      ]
+      ],
+      "round": "Round 10"
     },
     {
       "id": "ed-nrl-pts-r9-2026-05-01",
@@ -2099,7 +2141,8 @@
           "text": "Bulldogs 12 / Cowboys 28 (Exact Score)",
           "hit": true
         }
-      ]
+      ],
+      "round": "Round 9"
     },
     {
       "id": "ed-nrl-tigers-knights-2026-04-12",
@@ -2132,7 +2175,8 @@
           "text": "Jahream Bula — 1+ Try",
           "hit": true
         }
-      ]
+      ],
+      "round": "Round 6"
     }
   ]
 }
