@@ -910,6 +910,50 @@
       color: var(--muted);
     }
 
+    .result-leg-row.void {
+      color: #fde68a;
+    }
+
+    .void-icon {
+      color: #f59e0b;
+      flex-shrink: 0;
+      margin-top: 2px;
+      font-weight: 900;
+      font-size: 0.88rem;
+      line-height: 1;
+      width: 14px;
+      text-align: center;
+    }
+
+    .void-badge {
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .void-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
     .results-footnote {
       font-size: 0.72rem;
       color: var(--muted);
@@ -2305,12 +2349,35 @@
         return "";
       }
 
+      function isLegVoid(leg) {
+        return !!(leg && leg.void);
+      }
+
+      function getResultTally(r) {
+        const legs = Array.isArray(r && r.legs) ? r.legs : [];
+        if (legs.length) {
+          const voidCount = legs.filter(isLegVoid).length;
+          const activeTotal = legs.length - voidCount;
+          const activeHits = legs.filter((l) => !isLegVoid(l) && l && l.hit === true).length;
+          return { hits: activeHits, legCount: activeTotal, voidCount, rawCount: legs.length };
+        }
+        return { hits: Number(r && r.hits || 0), legCount: Number(r && r.legCount || 0), voidCount: 0, rawCount: Number(r && r.legCount || 0) };
+      }
+
+      function formatResultBadgeText(outcome, voidCount) {
+        if (outcome === "Void") return "VOID";
+        if (outcome === "Hit" && voidCount > 0) return `Hit (${voidCount} Void)`;
+        return outcome;
+      }
+
       function formatResultMeta(r) {
+        const t = getResultTally(r);
         const parts = [formatArchiveDate(r.startIso)];
         const rnd = extractRoundLabel(r);
         if (rnd) parts.push(rnd);
-        parts.push(`${r.hits}/${r.legCount} legs`);
-        parts.push(formatReadLabel(r.league, r.legCount, r));
+        parts.push(`${t.hits}/${t.legCount} legs`);
+        if (t.voidCount > 0) parts.push(`${t.voidCount} Void`);
+        parts.push(formatReadLabel(r.league, t.rawCount || t.legCount, r));
         return parts.join(" · ");
       }
 
@@ -2671,8 +2738,8 @@
         }
 
         const fullHits = visibleResults.filter((r) => r.outcome === "Hit").length;
-        const legsHit = visibleResults.reduce((sum, r) => sum + r.hits, 0);
-        const legsTotal = visibleResults.reduce((sum, r) => sum + r.legCount, 0);
+        const legsHit = visibleResults.reduce((sum, r) => sum + getResultTally(r).hits, 0);
+        const legsTotal = visibleResults.reduce((sum, r) => sum + getResultTally(r).legCount, 0);
         const summaryBadge = visibleResults.length
           ? `${fullHits}/${visibleResults.length} Full Hits · ${legsHit}/${legsTotal} Legs Hit`
           : "0 entries for this filter";
@@ -2682,6 +2749,10 @@
         const itemsHtml = recentResults.map((r) => {
           const isOpen = !!expandedResults[r.id];
           const isHit = r.outcome === "Hit";
+          const isVoidCard = r.outcome === "Void";
+          const tally = getResultTally(r);
+          const badgeCls = isVoidCard ? "void-badge" : (isHit ? "hit-badge" : "miss-badge");
+          const badgeTxt = formatResultBadgeText(r.outcome, tally.voidCount);
           return `
             <div class="result-card ${isOpen ? "open" : ""}" data-result-card="${escapeHtml(r.id)}">
               <button type="button" class="result-toggle" data-toggle-result="${escapeHtml(r.id)}" aria-expanded="${isOpen ? "true" : "false"}">
@@ -2693,7 +2764,7 @@
                   <div class="result-meta">${escapeHtml(formatResultMeta(r))}</div>
                 </div>
                 <div class="result-right">
-                  <span class="${isHit ? "hit-badge" : "miss-badge"}">${escapeHtml(r.outcome)}</span>
+                  <span class="${badgeCls}">${escapeHtml(badgeTxt)}</span>
                   <span class="chevron" aria-hidden="true">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                   </span>
@@ -2703,7 +2774,14 @@
                 <div style="font-size: 0.72rem; color: var(--muted); margin-bottom: 6px;">${escapeHtml(r.note)}</div>
                 ${(r.legs || [])
                   .map(
-                    (leg) => `
+                    (leg) => isLegVoid(leg)
+                      ? `
+                  <div class="result-leg-row void">
+                    <span class="void-icon" aria-label="Void">&#8856;</span>
+                    <span>${escapeHtml(leg.text)}<span class="void-pill">VOID &middot; ${escapeHtml(leg.voidReason || "Void")}</span></span>
+                  </div>
+                `
+                      : `
                   <div class="result-leg-row ${leg.hit ? "" : "missed"}">
                     ${leg.hit
                       ? `<span class="check-icon" aria-label="Hit">
