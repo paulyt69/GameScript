@@ -301,7 +301,7 @@ Sport-by-Sport Analysis Playbooks (public-safe wording only; apply strictly when
 - Match schema keys: "slug", "sport", "leagueLabel", "readType" (one of "same-game", "first-innings", "standalone", "exact-score", "single" — allow 1-2 "standalone" reads whenever no genuinely correlated same-game script stands out), "teamA", "teamB", "shortA", "shortB", "startIso", "venue", "defaultStage", "statusGroup", "isSample" (false), "anglePreview", "stages".
 - LEAN SINGLE-CARD CONFIRMATION RULE: For unconfirmed "early" matches (and all "Cricket-INTL" matches), output ONLY "stages": {{"early": ...}} and omit "stages.confirmed". When lineups/toss confirm with NO leg changes, do NOT regenerate a duplicate "stages.confirmed" object — simply set "defaultStage": "confirmed", "statusGroup": "confirmed", and a concise "confirmationNote" (e.g., "Lineups confirmed: no changes, read stands." or "Post-toss confirmed: no changes, read stands." for Cricket). Only provide "stages.confirmed" + "whatChanged" (one punchy sentence) if a leg actually needs to change.
 - Each stage keys: "badgeText", "updated", "diffNote" (string or null), "script", "conditions" (list of 2-4 {{"label", "value"}}), "reads" (list of {{"player", "team", "angle", "rationale"}}).
-- newResults item keys: "id", "startIso", "league", "readType" (same allowed values), "match", "venue", "hits", "legCount", "outcome" ("Hit" or "1 Leg Short" etc.), "note", "legs" (list of {{"text", "hit": true/false}}).
+- newResults item keys: "id", "startIso", "league", "readType" (same allowed values), "match", "venue", "hits" (active hits excluding void legs), "legCount" (active non-void leg count), "outcome" ("Hit", "1 Leg Short", "X Legs Short", or "Void" if all legs void), "note", "legs" (list of {{"text", "hit": true/false}} or optional {{"text", "hit": false, "void": true, "voidReason": "<short factual reason>"}} — use void for cricket "Did not face a ball" / "Did not bat", NRL/AFL "Injured 1st half" / "Did not play", A-League/NBA/NFL "Did not play", or "Match abandoned").
 
 STALE PAST LOCKED MATCHES (>5h past kickoff — MUST settle into "newResults" now using the exact same slug as "id"; if a single niche stat is unavailable in standard box scores or the player exited early, mark that leg hit: false with an honest note rather than leaving the match stuck as upcoming):
 {stale_locked_summary}
@@ -703,6 +703,27 @@ def normalize_payload(data: dict) -> None:
         normalize_result(r)
 
 
+def is_leg_void(leg: dict) -> bool:
+    return isinstance(leg, dict) and bool(leg.get("void"))
+
+
+def compute_result_tally(r: dict) -> tuple[int, int, int]:
+    """Return (active_hits, active_total, void_count) excluding voided legs from totals."""
+    legs = r.get("legs") or []
+    void_count = sum(1 for leg in legs if is_leg_void(leg))
+    active_total = len(legs) - void_count
+    active_hits = sum(1 for leg in legs if not is_leg_void(leg) and leg.get("hit") is True)
+    return active_hits, active_total, void_count
+
+
+def format_result_badge_text(outcome: str, void_count: int) -> str:
+    if outcome == "Void":
+        return "VOID"
+    if outcome == "Hit" and void_count > 0:
+        return f"Hit ({void_count} Void)"
+    return outcome
+
+
 def validate_result_item(r: dict, lbl: str) -> None:
     for k in ("id", "startIso", "league", "match", "venue", "hits", "legCount", "outcome", "note", "legs"):
         if k not in r:
@@ -713,10 +734,10 @@ def validate_result_item(r: dict, lbl: str) -> None:
         raise ValueError(f"{lbl}: startIso must use +10:00 or +11:00 offset, got '{r['startIso']}'")
     if not isinstance(r["legs"], list) or not r["legs"]:
         raise ValueError(f"{lbl}: 'legs' must be a non-empty list")
-    calc_hits = sum(1 for leg in r["legs"] if leg.get("hit") is True)
-    if calc_hits != r["hits"] or len(r["legs"]) != r["legCount"]:
+    calc_hits, active_total, _void_count = compute_result_tally(r)
+    if calc_hits != r["hits"] or active_total != r["legCount"]:
         raise ValueError(
-            f"{lbl}: leg math mismatch (declared {r['hits']}/{r['legCount']}, actual {calc_hits}/{len(r['legs'])})"
+            f"{lbl}: leg math mismatch (declared {r['hits']}/{r['legCount']}, actual {calc_hits}/{active_total} active)"
         )
 
 
@@ -883,6 +904,11 @@ a { color: inherit; text-decoration: none; }
 }
 .badge-hit { font-size: 0.72rem; font-weight: 800; color: #062118; background: var(--emerald-bright); padding: 3px 10px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
 .badge-miss { font-size: 0.72rem; font-weight: 800; color: #fde68a; background: var(--amber-soft); border: 1px solid var(--amber-border); padding: 3px 10px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+.badge-void { font-size: 0.72rem; font-weight: 800; color: #FCD34D; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.42); padding: 3px 10px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+.read-idx.void { color: #F59E0B; background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); }
+.leg-icon-void { color: #F59E0B; font-weight: 900; flex-shrink: 0; width: 16px; text-align: center; }
+.archive-leg.void { color: #FDE68A; }
+.void-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #FCD34D; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.38); padding: 1px 6px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
 .sport-cricket { --sport-accent: #EC4899; --sport-tint: rgba(236,72,153,0.12);  --sport-border: rgba(236,72,153,0.44);  --sport-ink: #2A0A1A; }
 .sport-nrl     { --sport-accent: #22C55E; --sport-tint: rgba(34,197,94,0.12);  --sport-border: rgba(34,197,94,0.44);  --sport-ink: #052212; }
 .sport-afl     { --sport-accent: #EF4444; --sport-tint: rgba(239,68,68,0.12);  --sport-border: rgba(239,68,68,0.44);  --sport-ink: #ffffff; }
@@ -1635,21 +1661,34 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         matchup = str(r.get("match") or slug)
         league = str(r.get("league") or "")
         canonical = f"{SITE_URL}/matches/{slug}/"
-        hits = int(r.get("hits", 0))
-        leg_count = int(r.get("legCount", 0))
+        hits, leg_count, void_count = compute_result_tally(r)
         outcome = str(r.get("outcome") or "")
+        badge_txt = format_result_badge_text(outcome, void_count)
+        void_suffix = f" · {void_count} Void" if void_count > 0 else ""
         title = f"{matchup} Result ({hits}/{leg_count}) | GameScript"
-        desc = f"Verified {league} result for {matchup}: {outcome} ({hits}/{leg_count} legs). {r.get('note') or ''}".strip()[:158]
+        desc = f"Verified {league} result for {matchup}: {badge_txt} ({hits}/{leg_count} legs{void_suffix}). {r.get('note') or ''}".strip()[:158]
 
-        badge_cls = "badge-hit" if outcome == "Hit" else "badge-miss"
-        legs_html = "".join(
-            f'<div class="read-row">'
-            f'<span class="read-idx {"" if leg.get("hit") else "miss"}">{"&#10003;" if leg.get("hit") else "&#10005;"}</span>'
-            f'<div style="flex:1"><div class="read-player">{esc(leg.get("text"))}</div>'
-            f'<div class="meta">{"Hit" if leg.get("hit") else "Missed"}</div></div>'
-            f'</div>'
-            for leg in (r.get("legs") or [])
-        )
+        badge_cls = "badge-void" if outcome == "Void" else ("badge-hit" if outcome == "Hit" else "badge-miss")
+        def _static_leg_html(leg: dict) -> str:
+            if is_leg_void(leg):
+                vr = str(leg.get("voidReason") or "Void").strip()
+                return (
+                    f'<div class="read-row">'
+                    f'<span class="read-idx void" aria-label="Void">&#8856;</span>'
+                    f'<div style="flex:1"><div class="read-player">{esc(leg.get("text"))}'
+                    f'<span class="void-pill">VOID &middot; {esc(vr)}</span></div>'
+                    f'<div class="meta" style="color:#F59E0B">Void &middot; {esc(vr)}</div></div>'
+                    f'</div>'
+                )
+            ok = leg.get("hit") is True
+            return (
+                f'<div class="read-row">'
+                f'<span class="read-idx {"" if ok else "miss"}">{"&#10003;" if ok else "&#10005;"}</span>'
+                f'<div style="flex:1"><div class="read-player">{esc(leg.get("text"))}</div>'
+                f'<div class="meta">{"Hit" if ok else "Missed"}</div></div>'
+                f'</div>'
+            )
+        legs_html = "".join(_static_leg_html(leg) for leg in (r.get("legs") or []))
         related_html = render_related_html(extract_teams(matchup), slug, results)
         body = f"""    <div class="back-row">
       <a href="{SITE_URL}/">&larr; Live Slate</a>
@@ -1659,13 +1698,13 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
     <section class="hero sport-card-accent {get_sport_class(league)}">
       <div class="hero-top">
         <span class="league-pill sport-pill {get_sport_class(league)}">{get_sport_icon_svg(league, 12)}{esc(league)}</span>
-        <span class="{badge_cls}">{esc(outcome)} &middot; {hits}/{leg_count}</span>
+        <span class="{badge_cls}">{esc(badge_txt)} &middot; {hits}/{leg_count}</span>
       </div>
       <h1>{esc(matchup)}</h1>
       <p class="meta">{esc(format_syd_date(r.get("startIso")))} &middot; {esc(r.get("venue"))}</p>
     </section>
     <section class="panel">
-      <h2>Verified Result Breakdown <span class="panel-badge">{esc(format_read_label(league, leg_count, r))} &middot; {hits}/{leg_count} Legs Hit</span></h2>
+      <h2>Verified Result Breakdown <span class="panel-badge">{esc(format_read_label(league, len(r.get("legs") or []) or leg_count, r))} &middot; {hits}/{leg_count} Legs Hit{esc(void_suffix)}</span></h2>
       <p class="script-text">{esc(r.get("note"))}</p>
       <div>{legs_html}</div>
     </section>
@@ -1687,21 +1726,34 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         matchup = str(ep.get("match") or slug)
         league = str(ep.get("league") or "")
         canonical = f"{SITE_URL}/matches/{slug}/"
-        hits = int(ep.get("hits", 0))
-        leg_count = int(ep.get("legCount", 0))
+        hits, leg_count, void_count = compute_result_tally(ep)
         outcome = str(ep.get("outcome") or "")
+        badge_txt = format_result_badge_text(outcome, void_count)
+        void_suffix = f" · {void_count} Void" if void_count > 0 else ""
         title = f"{matchup} — Editor's Pick ({hits}/{leg_count}) | GameScript"
-        desc = f"Personal Editor's Pick ({league}) for {matchup}: {outcome} ({hits}/{leg_count} legs). Tracked separately from core GameScript model reads."[:158]
+        desc = f"Personal Editor's Pick ({league}) for {matchup}: {badge_txt} ({hits}/{leg_count} legs{void_suffix}). Tracked separately from core GameScript model reads."[:158]
 
-        badge_cls = "badge-hit" if outcome == "Hit" else "badge-miss"
-        legs_html = "".join(
-            f'<div class="read-row">'
-            f'<span class="read-idx {"" if leg.get("hit") else "miss"}">{"&#10003;" if leg.get("hit") else "&#10005;"}</span>'
-            f'<div style="flex:1"><div class="read-player">{esc(leg.get("text"))}</div>'
-            f'<div class="meta">{"Hit" if leg.get("hit") else "Missed"}</div></div>'
-            f'</div>'
-            for leg in (ep.get("legs") or [])
-        )
+        badge_cls = "badge-void" if outcome == "Void" else ("badge-hit" if outcome == "Hit" else "badge-miss")
+        def _ep_leg_html(leg: dict) -> str:
+            if is_leg_void(leg):
+                vr = str(leg.get("voidReason") or "Void").strip()
+                return (
+                    f'<div class="read-row">'
+                    f'<span class="read-idx void" aria-label="Void">&#8856;</span>'
+                    f'<div style="flex:1"><div class="read-player">{esc(leg.get("text"))}'
+                    f'<span class="void-pill">VOID &middot; {esc(vr)}</span></div>'
+                    f'<div class="meta" style="color:#F59E0B">Void &middot; {esc(vr)}</div></div>'
+                    f'</div>'
+                )
+            ok = leg.get("hit") is True
+            return (
+                f'<div class="read-row">'
+                f'<span class="read-idx {"" if ok else "miss"}">{"&#10003;" if ok else "&#10005;"}</span>'
+                f'<div style="flex:1"><div class="read-player">{esc(leg.get("text"))}</div>'
+                f'<div class="meta">{"Hit" if ok else "Missed"}</div></div>'
+                f'</div>'
+            )
+        legs_html = "".join(_ep_leg_html(leg) for leg in (ep.get("legs") or []))
         body = f"""    <div class="back-row">
       <a href="{SITE_URL}/">&larr; Live Slate</a>
       <span>&middot;</span>
@@ -1711,14 +1763,14 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
       <div class="hero-top">
         <span class="league-pill sport-pill {get_sport_class(league)}">{get_sport_icon_svg(league, 12)}{esc(league)}</span>
         <span class="badge-editor">Editor&#39;s Pick</span>
-        <span class="{badge_cls}">{esc(outcome)} &middot; {hits}/{leg_count}</span>
+        <span class="{badge_cls}">{esc(badge_txt)} &middot; {hits}/{leg_count}</span>
       </div>
       <h1>{esc(matchup)}</h1>
       <p class="meta">{esc(format_syd_date(ep.get("startIso")))} &middot; {esc(ep.get("venue"))}</p>
       <p class="meta" style="margin-top:6px">Personal editor selection tracked separately from the core GameScript model record. Past results do not indicate future outcomes.</p>
     </section>
     <section class="panel">
-      <h2>Editor&#39;s Pick Breakdown <span class="panel-badge">{esc(format_read_label(league, leg_count, ep))} &middot; {hits}/{leg_count} Legs Hit</span></h2>
+      <h2>Editor&#39;s Pick Breakdown <span class="panel-badge">{esc(format_read_label(league, len(ep.get("legs") or []) or leg_count, ep))} &middot; {hits}/{leg_count} Legs Hit{esc(void_suffix)}</span></h2>
       <p class="script-text">{esc(ep.get("note"))}</p>
       <div>{legs_html}</div>
     </section>"""
@@ -1731,8 +1783,8 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
 
     # 3. Archive page
     full_hits = sum(1 for r in results if r.get("outcome") == "Hit")
-    legs_hit = sum(int(r.get("hits", 0)) for r in results)
-    legs_total = sum(int(r.get("legCount", 0)) for r in results)
+    legs_hit = sum(compute_result_tally(r)[0] for r in results)
+    legs_total = sum(compute_result_tally(r)[1] for r in results)
     all_time_summary = (
         f"{full_hits}/{len(results)} Full Hits · {legs_hit}/{legs_total} Legs Hit"
         if results else "0 Results"
@@ -1753,10 +1805,12 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
     def _archive_card_html(r: dict, source: str, slug_val: str) -> str:
         lg = str(r.get("league") or "")
         sc = get_sport_class(lg)
-        hits = int(r.get("hits", 0))
-        leg_count = int(r.get("legCount", 0))
+        hits, leg_count, void_count = compute_result_tally(r)
         outcome = str(r.get("outcome") or "")
         is_hit = outcome == "Hit"
+        is_void_card = outcome == "Void"
+        badge_cls = "badge-void" if is_void_card else ("badge-hit" if is_hit else "badge-miss")
+        badge_txt = format_result_badge_text(outcome, void_count)
         style_attr = ' style="display:none"' if source == "editor" else ""
         note_text = str(r.get("note") or "")
         note_html = f'<p class="archive-note">{esc(note_text)}</p>' if note_text else ""
@@ -1766,16 +1820,28 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         if round_part:
             meta_parts.append(esc(round_part))
         meta_parts.append(f"{hits}/{leg_count} legs")
-        meta_parts.append(esc(format_read_label(lg, leg_count, r)))
+        if void_count > 0:
+            meta_parts.append(f"{void_count} Void")
+        meta_parts.append(esc(format_read_label(lg, len(r.get("legs") or []) or leg_count, r)))
         archive_meta_html = " &middot; ".join(meta_parts)
-        legs_markup = "".join(
-            f'<div class="archive-leg{"" if leg.get("hit") else " missed"}">'
-            f'<span class="{"leg-icon-hit" if leg.get("hit") else "leg-icon-miss"}" aria-label="{"Hit" if leg.get("hit") else "Missed"}">'
-            f'{"&#10003;" if leg.get("hit") else "&#10005;"}</span>'
-            f'<span>{esc(leg.get("text"))}</span>'
-            f'</div>'
-            for leg in (r.get("legs") or [])
-        )
+        def _arch_leg_html(leg: dict) -> str:
+            if is_leg_void(leg):
+                vr = str(leg.get("voidReason") or "Void").strip()
+                return (
+                    f'<div class="archive-leg void">'
+                    f'<span class="leg-icon-void" aria-label="Void">&#8856;</span>'
+                    f'<span>{esc(leg.get("text"))}<span class="void-pill">VOID &middot; {esc(vr)}</span></span>'
+                    f'</div>'
+                )
+            ok = leg.get("hit") is True
+            return (
+                f'<div class="archive-leg{"" if ok else " missed"}">'
+                f'<span class="{"leg-icon-hit" if ok else "leg-icon-miss"}" aria-label="{"Hit" if ok else "Missed"}">'
+                f'{"&#10003;" if ok else "&#10005;"}</span>'
+                f'<span>{esc(leg.get("text"))}</span>'
+                f'</div>'
+            )
+        legs_markup = "".join(_arch_leg_html(leg) for leg in (r.get("legs") or []))
         return (
             f'<div class="archive-card sport-card-accent {sc}" '
             f'data-source="{esc(source)}" data-league="{esc(lg)}" '
@@ -1787,7 +1853,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
             f'<div class="archive-meta">{archive_meta_html}</div>' 
             f'</div>'
             f'<div class="archive-right">'
-            f'<span class="{"badge-hit" if is_hit else "badge-miss"}">{esc(outcome)}</span>'
+            f'<span class="{badge_cls}">{esc(badge_txt)}</span>'
             f'<span class="archive-chevron">{chevron_svg}</span>'
             f'</div>'
             f'</button>'
@@ -2424,6 +2490,14 @@ def espn_auto_settle_matches(
             if pstats is None:
                 all_ok = False
                 break
+            if pstats.get("did_not_play") == 1.0 or ("min" in pstats and float(pstats.get("min", 1.0)) == 0.0):
+                legs.append({
+                    "text": f"{rd['player']} ({rd['angle']}) — Did not play",
+                    "hit": False,
+                    "void": True,
+                    "voidReason": "Did not play",
+                })
+                continue
             eval_res = _evaluate_player_angle(sport, rd.get("angle", ""), pstats)
             if eval_res is None:
                 all_ok = False
@@ -2441,19 +2515,27 @@ def espn_auto_settle_matches(
             )
             continue
 
-        hits = sum(1 for lg in legs if lg["hit"])
-        leg_count = len(legs)
-        short = leg_count - hits
-        if short == 0:
-            outcome = "Hit"
-        elif short == 1:
-            outcome = "1 Leg Short"
+        hits, leg_count, void_count = compute_result_tally({"legs": legs})
+        if leg_count == 0:
+            outcome = "Void"
         else:
-            outcome = f"{short} Legs Short"
+            short = leg_count - hits
+            if short == 0:
+                outcome = "Hit"
+            elif short == 1:
+                outcome = "1 Leg Short"
+            else:
+                outcome = f"{short} Legs Short"
 
         score_line = _format_score_line(ev)
         note_prefix = f"{score_line} — " if score_line else ""
-        note_body = f"All {leg_count} legs hit cleanly." if short == 0 else f"{hits}/{leg_count} legs hit ({outcome})."
+        void_txt = f" ({void_count} Void)" if void_count > 0 else ""
+        if leg_count == 0:
+            note_body = f"All {void_count} leg(s) voided."
+        elif hits == leg_count:
+            note_body = f"All {leg_count} active legs hit cleanly{void_txt}."
+        else:
+            note_body = f"{hits}/{leg_count} legs hit{void_txt} ({outcome})."
         result_obj = {
             "id": slug,
             "startIso": m["startIso"],
