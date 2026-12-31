@@ -2,64 +2,6 @@
   "slateDate": "Thu 31 Dec 2026",
   "matches": [
     {
-      "slug": "nba-rockets-warriors",
-      "sport": "NBA",
-      "leagueLabel": "NBA Regular Season",
-      "readType": "same-game",
-      "teamA": "Houston Rockets",
-      "teamB": "Golden State Warriors",
-      "shortA": "HOU",
-      "shortB": "GSW",
-      "startIso": "2026-12-31T14:00:00+11:00",
-      "venue": "Chase Center, San Francisco",
-      "defaultStage": "early",
-      "statusGroup": "early",
-      "isSample": false,
-      "anglePreview": "Houston's interior attack and athleticism against Golden State's spacing.",
-      "stages": {
-        "early": {
-          "badgeText": "Early Read",
-          "updated": "Updated 31 Dec, 11:45 AEDT",
-          "diffNote": null,
-          "script": "Houston leans on Alperen Sengun in the post and Amen Thompson's downhill energy while Brandin Podziemski drives perimeter volume for Golden State.",
-          "conditions": [
-            {
-              "label": "Venue",
-              "value": "Chase Center (Indoor)"
-            },
-            {
-              "label": "Tip-Off",
-              "value": "14:00 AEDT"
-            },
-            {
-              "label": "Matchup Context",
-              "value": "HOU (21-8) at GSW (15-14)"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Alperen Sengun",
-              "team": "HOU",
-              "angle": "20+ Points",
-              "rationale": "Focal point in the paint against a smaller Golden State frontcourt."
-            },
-            {
-              "player": "Amen Thompson",
-              "team": "HOU",
-              "angle": "12+ Points",
-              "rationale": "High-efficiency cutter and transition finisher in up-tempo minutes."
-            },
-            {
-              "player": "Brandin Podziemski",
-              "team": "GSW",
-              "angle": "15+ Points",
-              "rationale": "Active off-the-dribble and catch-and-shoot role at home."
-            }
-          ]
-        }
-      }
-    },
-    {
       "slug": "aleague-mariners-city",
       "sport": "A-League",
       "leagueLabel": "A-League Men",
@@ -595,6 +537,31 @@
     }
   ],
   "results": [
+    {
+      "id": "nba-rockets-warriors",
+      "startIso": "2026-12-31T14:00:00+11:00",
+      "league": "NBA",
+      "match": "Houston Rockets vs Golden State Warriors",
+      "venue": "Chase Center, San Francisco",
+      "hits": 2,
+      "legCount": 3,
+      "outcome": "1 Leg Short",
+      "note": "GS 106 - HOU 105 — 2/3 legs hit (1 Leg Short).",
+      "legs": [
+        {
+          "text": "Alperen Sengun (20+ Points) — 17 pts",
+          "hit": false
+        },
+        {
+          "text": "Amen Thompson (12+ Points) — 15 pts",
+          "hit": true
+        },
+        {
+          "text": "Brandin Podziemski (15+ Points) — 26 pts",
+          "hit": true
+        }
+      ]
+    },
     {
       "id": "nba-knicks-jazz",
       "startIso": "2026-12-31T13:00:00+11:00",
