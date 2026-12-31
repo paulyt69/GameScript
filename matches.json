@@ -2,65 +2,6 @@
   "slateDate": "Thu 31 Dec 2026",
   "matches": [
     {
-      "slug": "nba-wizards-raptors",
-      "sport": "NBA",
-      "leagueLabel": "NBA Regular Season",
-      "readType": "same-game",
-      "teamA": "Washington Wizards",
-      "teamB": "Toronto Raptors",
-      "shortA": "WAS",
-      "shortB": "TOR",
-      "startIso": "2026-12-31T11:30:00+11:00",
-      "venue": "Scotiabank Arena, Toronto",
-      "defaultStage": "early",
-      "statusGroup": "early",
-      "isSample": false,
-      "anglePreview": "Trae Young lead-guard usage + RJ Barrett scoring boost",
-      "whatChanged": "Injury update: Scottie Barnes (knee) is out and Immanuel Quickley (finger) is questionable, lifting RJ Barrett's usage.",
-      "stages": {
-        "early": {
-          "badgeText": "Early Read",
-          "updated": "31 Dec · 10:36 AEDT",
-          "diffNote": null,
-          "script": "Both teams enter shorthanded, pointing to heavy half-court creation through Trae Young for Washington and RJ Barrett for Toronto.",
-          "conditions": [
-            {
-              "label": "Wizards Outs",
-              "value": "A. Davis, K. George, J. Champagnie"
-            },
-            {
-              "label": "Raptors Status",
-              "value": "S. Barnes out; I. Quickley Q"
-            },
-            {
-              "label": "Venue",
-              "value": "Scotiabank Arena"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Trae Young",
-              "team": "Washington Wizards",
-              "angle": "20+ Points",
-              "rationale": "Primary on-ball scorer with Kyshawn George out and Washington needing steady perimeter volume."
-            },
-            {
-              "player": "Trae Young",
-              "team": "Washington Wizards",
-              "angle": "8+ Assists",
-              "rationale": "Controls Washington's pick-and-roll orchestration against a depleted Raptors rotation."
-            },
-            {
-              "player": "RJ Barrett",
-              "team": "Toronto Raptors",
-              "angle": "20+ Points",
-              "rationale": "Gains primary wing usage with Scottie Barnes sidelined and Immanuel Quickley questionable."
-            }
-          ]
-        }
-      }
-    },
-    {
       "slug": "nba-celtics-bulls",
       "sport": "NBA",
       "leagueLabel": "NBA Regular Season",
@@ -74,45 +15,45 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Celtics perimeter spacing + Josh Giddey facilitation",
+      "anglePreview": "Boston's spacing and half-court execution against Chicago's transition pace.",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "31 Dec · 10:36 AEDT",
+          "updated": "Updated 31 Dec, 11:45 AEDT",
           "diffNote": null,
-          "script": "Boston brings a clean injury report into Chicago, setting up efficient wing creation and perimeter looks while Josh Giddey drives the Bulls' playmaking.",
+          "script": "Boston controls the half-court tempo through Jayson Tatum's shot creation and Derrick White's perimeter spacing while Josh Giddey orchestrates Chicago's response.",
           "conditions": [
             {
-              "label": "Celtics Status",
-              "value": "D. Carter out (wrist)"
-            },
-            {
-              "label": "Bulls Status",
-              "value": "N. Claxton, Z. Collins probable"
-            },
-            {
               "label": "Venue",
-              "value": "United Center"
+              "value": "United Center (Indoor)"
+            },
+            {
+              "label": "Tip-Off",
+              "value": "12:00 AEDT"
+            },
+            {
+              "label": "Matchup Context",
+              "value": "BOS (21-8) at CHI (12-17)"
             }
           ],
           "reads": [
             {
               "player": "Jayson Tatum",
-              "team": "Boston Celtics",
+              "team": "BOS",
               "angle": "20+ Points",
-              "rationale": "Leads Boston's half-court scoring with steady drive-and-kick volume against Chicago's wing defense."
+              "rationale": "Primary scorer facing a Bulls perimeter defense that allows consistent wing looks."
             },
             {
               "player": "Derrick White",
-              "team": "Boston Celtics",
+              "team": "BOS",
               "angle": "2+ Three-Pointers Made",
-              "rationale": "Reliable catch-and-shoot outlet alongside Tatum's ball-handling gravity."
+              "rationale": "Reliable catch-and-shoot volume off Tatum's drive-and-kick creation."
             },
             {
               "player": "Josh Giddey",
-              "team": "Chicago Bulls",
+              "team": "CHI",
               "angle": "6+ Assists",
-              "rationale": "Primary initiator pushing pace and finding probable bigs Nic Claxton and Zach Collins."
+              "rationale": "Lead ball-handler directing Chicago's transition and half-court offense."
             }
           ]
         }
@@ -132,45 +73,45 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Knicks frontcourt control with Utah shorthanded inside",
+      "anglePreview": "Knicks control the glass and paint behind Brunson, Towns, and Bridges.",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "31 Dec · 10:36 AEDT",
+          "updated": "Updated 31 Dec, 11:45 AEDT",
           "diffNote": null,
-          "script": "With Jusuf Nurkic out for injury management and Jaxson Hayes questionable, New York holds a clear edge on the glass and in structured half-court execution.",
+          "script": "New York rides Jalen Brunson's pick-and-roll efficiency and Karl-Anthony Towns' interior presence against a rebuilding Utah side.",
           "conditions": [
             {
-              "label": "Knicks Status",
-              "value": "M. McBride, M. Diawara out"
-            },
-            {
-              "label": "Jazz Bigs",
-              "value": "J. Nurkic out; J. Hayes Q"
-            },
-            {
               "label": "Venue",
-              "value": "Delta Center"
+              "value": "Delta Center (Indoor)"
+            },
+            {
+              "label": "Tip-Off",
+              "value": "13:00 AEDT"
+            },
+            {
+              "label": "Matchup Context",
+              "value": "NYK (15-14) at UTA (7-23)"
             }
           ],
           "reads": [
             {
               "player": "Jalen Brunson",
-              "team": "New York Knicks",
+              "team": "NYK",
               "angle": "20+ Points",
-              "rationale": "Steady mid-range and paint pressure against Utah's perimeter defenders."
+              "rationale": "High-usage lead guard with clear scoring leverage against Utah's backcourt."
             },
             {
               "player": "Karl-Anthony Towns",
-              "team": "New York Knicks",
+              "team": "NYK",
               "angle": "10+ Rebounds",
-              "rationale": "Strong rebounding setup with Utah thin at the center spot."
+              "rationale": "Strong glass workload in a physical frontcourt matchup."
             },
             {
               "player": "Mikal Bridges",
-              "team": "New York Knicks",
+              "team": "NYK",
               "angle": "15+ Points",
-              "rationale": "Secondary scoring wing benefiting from clean corner and transition looks."
+              "rationale": "Steady secondary scorer benefiting from Brunson's gravity."
             }
           ]
         }
@@ -190,45 +131,45 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Guard-led scoring duel with Maxey and Booker",
+      "anglePreview": "Backcourt duel between Tyrese Maxey and Devin Booker in Phoenix.",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "31 Dec · 10:36 AEDT",
+          "updated": "Updated 31 Dec, 11:45 AEDT",
           "diffNote": null,
-          "script": "Phoenix enters without Dillon Brooks, Mark Williams, and Koa Peat, placing heavy offensive creation on Devin Booker in a back-and-forth matchup against Tyrese Maxey.",
+          "script": "Two high-volume guards trade half-court possessions in a competitive inter-conference matchup.",
           "conditions": [
             {
-              "label": "Suns Outs",
-              "value": "D. Brooks, M. Williams, K. Peat"
-            },
-            {
-              "label": "Records",
-              "value": "PHI 22-11 vs PHX 16-16"
-            },
-            {
               "label": "Venue",
-              "value": "Mortgage Matchup Center"
+              "value": "Mortgage Matchup Center (Indoor)"
+            },
+            {
+              "label": "Tip-Off",
+              "value": "13:00 AEDT"
+            },
+            {
+              "label": "Matchup Context",
+              "value": "PHI (19-10) at PHX (15-14)"
             }
           ],
           "reads": [
             {
               "player": "Tyrese Maxey",
-              "team": "Philadelphia 76ers",
+              "team": "PHI",
               "angle": "20+ Points",
-              "rationale": "Speed and pull-up volume against a Phoenix defense missing key wing and rim help."
+              "rationale": "Primary perimeter initiator with consistent downhill and pull-up volume."
             },
             {
               "player": "Devin Booker",
-              "team": "Phoenix Suns",
+              "team": "PHX",
               "angle": "20+ Points",
-              "rationale": "Averaging 28.0 points over his last 20 games and carrying Phoenix's scoring load."
+              "rationale": "Main offensive focal point at home against Philadelphia's perimeter defense."
             },
             {
               "player": "Devin Booker",
-              "team": "Phoenix Suns",
+              "team": "PHX",
               "angle": "4+ Assists",
-              "rationale": "Handles extra playmaking duties out of double teams with Dillon Brooks sidelined."
+              "rationale": "Regular playmaking share when attracting extra defensive attention."
             }
           ]
         }
@@ -248,46 +189,45 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Shorthanded star duel with Curry and Durant out",
-      "whatChanged": "Injury update: Stephen Curry (knee) and Kevin Durant (rest) are out; Alperen Sengun (hand) is questionable.",
+      "anglePreview": "Houston's interior attack and athleticism against Golden State's spacing.",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "31 Dec · 10:36 AEDT",
+          "updated": "Updated 31 Dec, 11:45 AEDT",
           "diffNote": null,
-          "script": "Both teams are missing headline scorers with Stephen Curry and Kevin Durant ruled out, shifting offensive volume to Alperen Sengun (if cleared), Amen Thompson, and Brandin Podziemski.",
+          "script": "Houston leans on Alperen Sengun in the post and Amen Thompson's downhill energy while Brandin Podziemski drives perimeter volume for Golden State.",
           "conditions": [
             {
-              "label": "Rockets Status",
-              "value": "K. Durant out; A. Sengun Q"
-            },
-            {
-              "label": "Warriors Status",
-              "value": "S. Curry out (knee)"
-            },
-            {
               "label": "Venue",
-              "value": "Chase Center"
+              "value": "Chase Center (Indoor)"
+            },
+            {
+              "label": "Tip-Off",
+              "value": "14:00 AEDT"
+            },
+            {
+              "label": "Matchup Context",
+              "value": "HOU (21-8) at GSW (15-14)"
             }
           ],
           "reads": [
             {
               "player": "Alperen Sengun",
-              "team": "Houston Rockets",
+              "team": "HOU",
               "angle": "20+ Points",
-              "rationale": "Monitor hand status pre-tip; focal post scorer with Kevin Durant resting."
+              "rationale": "Focal point in the paint against a smaller Golden State frontcourt."
             },
             {
               "player": "Amen Thompson",
-              "team": "Houston Rockets",
+              "team": "HOU",
               "angle": "12+ Points",
-              "rationale": "Gets extra transition and cutting touches in a thinner Houston rotation."
+              "rationale": "High-efficiency cutter and transition finisher in up-tempo minutes."
             },
             {
               "player": "Brandin Podziemski",
-              "team": "Golden State Warriors",
+              "team": "GSW",
               "angle": "15+ Points",
-              "rationale": "Steps into heavier on-ball scoring usage with Stephen Curry sidelined."
+              "rationale": "Active off-the-dribble and catch-and-shoot role at home."
             }
           ]
         }
@@ -296,7 +236,7 @@
     {
       "slug": "aleague-mariners-city",
       "sport": "A-League",
-      "leagueLabel": "A-League Men · Round 11",
+      "leagueLabel": "A-League Men",
       "readType": "same-game",
       "teamA": "Central Coast Mariners",
       "teamB": "Melbourne City",
@@ -307,46 +247,45 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Melbourne City control script on New Year's Eve",
-      "whatChanged": "Lineup update: Andrew Nabbout is sidelined for Melbourne City, so Ben Mazzeo steps into the shot-volume slot.",
+      "anglePreview": "New Year's Eve clash in Gosford with City pushing attacking volume.",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "31 Dec · 10:36 AEDT",
+          "updated": "Updated 31 Dec, 11:45 AEDT",
           "diffNote": null,
-          "script": "Fifth-placed Melbourne City carry momentum off a 3-0 win over Auckland FC, facing a Mariners side without a shot on target last round and missing Trent Sainsbury.",
+          "script": "Melbourne City looks to dictate possession and generate shots in Gosford while the Mariners absorb pressure in front of a lively New Year's Eve crowd.",
           "conditions": [
             {
-              "label": "Mariners Outs",
-              "value": "T. Sainsbury, D. Scarlett"
-            },
-            {
-              "label": "City Status",
-              "value": "A. Nabbout, M. Memeti out; B. Mazzeo returns"
-            },
-            {
               "label": "Venue",
-              "value": "polytec Stadium (NYE)"
+              "value": "polytec Stadium, Gosford"
+            },
+            {
+              "label": "Kick-Off",
+              "value": "19:00 AEDT"
+            },
+            {
+              "label": "Lineup Status",
+              "value": "Confirmed ~60m pre-kickoff"
             }
           ],
           "reads": [
             {
               "player": "Max Caputo",
-              "team": "Melbourne City",
+              "team": "MCY",
               "angle": "1+ Shot on Target",
-              "rationale": "On the scoresheet last round and leads City's central box presence."
+              "rationale": "Central striker role with steady box presence and finishing opportunities."
             },
             {
               "player": "Ben Mazzeo",
-              "team": "Melbourne City",
+              "team": "MCY",
               "angle": "1+ Shot",
-              "rationale": "Returns to the squad with Andrew Nabbout and Medin Memeti sidelined in attack."
+              "rationale": "Attacking midfielder regularly pushing into shooting zones."
             },
             {
               "player": "Oliver Lavale",
-              "team": "Central Coast Mariners",
+              "team": "MCY",
               "angle": "1+ Shot",
-              "rationale": "Home attacking outlet tasked with testing City on the counter."
+              "rationale": "Active final-third movement supporting City's shot volume."
             }
           ]
         }
@@ -355,7 +294,7 @@
     {
       "slug": "bbl-strikers-stars",
       "sport": "BBL",
-      "leagueLabel": "BBL|16 · Match 18",
+      "leagueLabel": "BBL|16",
       "readType": "same-game",
       "teamA": "Adelaide Strikers",
       "teamB": "Melbourne Stars",
@@ -366,51 +305,51 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "NYE Adelaide Oval core: Short, Siddle, Maxwell, Rauf",
+      "anglePreview": "True bounce and short square boundaries for New Year's Eve at Adelaide Oval.",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "31 Dec · 10:36 AEDT",
+          "updated": "Updated 31 Dec, 11:45 AEDT",
           "diffNote": null,
-          "script": "Adelaide Oval's true bounce and short square boundaries reward clean top-order strokeplay, while frontline seamers remain key through the power surge and death overs.",
+          "script": "Adelaide Oval's true surface rewards aggressive top-order strokeplay, while hard-length and death-over pace bowlers stay firmly in the wicket column.",
           "conditions": [
-            {
-              "label": "Bat Flip",
-              "value": "~18:45 AEDT (30m pre-start)"
-            },
-            {
-              "label": "Surface",
-              "value": "True bounce, short square boundaries"
-            },
             {
               "label": "Venue",
               "value": "Adelaide Oval"
+            },
+            {
+              "label": "Bat Flip",
+              "value": "18:45 AEDT (XIs ~18:50 AEDT)"
+            },
+            {
+              "label": "Pitch Profile",
+              "value": "Even bounce, short square boundaries"
             }
           ],
           "reads": [
             {
               "player": "Matt Short",
-              "team": "Adelaide Strikers",
+              "team": "STR",
               "angle": "20+ Runs",
-              "rationale": "Home captain opening on a batting-friendly Adelaide Oval surface."
+              "rationale": "Opening batter suited to Adelaide Oval's true bounce and powerplay pace."
             },
             {
               "player": "Peter Siddle",
-              "team": "Melbourne Stars",
+              "team": "STR",
               "angle": "1+ Wicket",
-              "rationale": "Hard-length and death-over experience suited to Adelaide Oval's straight boundaries."
+              "rationale": "Veteran death-over bowler hitting disciplined hard lengths under lights."
             },
             {
               "player": "Glenn Maxwell",
-              "team": "Melbourne Stars",
+              "team": "STA",
               "angle": "20+ Runs",
-              "rationale": "Targets the short square pockets through the middle overs for the table-topping Stars."
+              "rationale": "Explosive middle-order hitter who capitalises on short square boundaries."
             },
             {
               "player": "Haris Rauf",
-              "team": "Adelaide Strikers",
+              "team": "STA",
               "angle": "1+ Wicket",
-              "rationale": "Frontline pace option bowling key late overs with the ball gripping slightly."
+              "rationale": "Frontline pace option operating in high-leverage surge and death overs."
             }
           ]
         }
