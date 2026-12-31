@@ -2159,66 +2159,89 @@
         }
       }
 
+      function matchNonUsVenueTz(text) {
+        if (/go media|mount smart|mt smart|auckland|sky stadium|wellington|christchurch|eden park|auckland fc|wellington phoenix/.test(text)) return "Pacific/Auckland";
+        if (/brisbane|gold coast|redcliffe|gabba|suncorp|kayo|heritage|metricon|people first|cbus/.test(text)) return "Australia/Brisbane";
+        if (/adelaide/.test(text)) return "Australia/Adelaide";
+        if (/perth|optus|hbf/.test(text)) return "Australia/Perth";
+        if (/melbourne|mcg|marvel|docklands|aami park|junction oval|geelong|gmhba|sydney|scg|accor|allianz|commbank|engie|showground|manuka|canberra|hobart|ninja|bellerive|launceston|utas|newcastle|wollongong|gosford|polytec/.test(text)) return "Australia/Sydney";
+        return "";
+      }
+
+      function matchUsVenueTz(text) {
+        if (/phoenix|arizona|phx arena|footprint|suns|cardinals/.test(text)) return "America/Phoenix";
+        if (/los angeles|san francisco|sacramento|portland|seattle|las vegas|golden state|crypto\.com|chase center|intuit|sofi|lumen|levi's|allegiant|clippers|lakers|warriors|kings|blazers|rams|chargers|49ers|seahawks|raiders/.test(text)) return "America/Los_Angeles";
+        if (/denver|utah|salt lake|delta center|ball arena|empower field|nuggets|jazz|broncos/.test(text)) return "America/Denver";
+        if (/chicago|dallas|houston|memphis|minnesota|new orleans|oklahoma|san antonio|milwaukee|american airlines|target center|fedexforum|toyota center|united center|fiserv|frost bank|smoothie king|paycom|at&t stadium|lambeau|soldier field|arrowhead|nrg stadium|us bank|caesars superdome/.test(text)) return "America/Chicago";
+        if (/new york|brooklyn|boston|philadelphia|toronto|miami|orlando|atlanta|charlotte|cleveland|detroit|indiana|washington|barclays|madison square|td garden|wells fargo|scotiabank|kaseya|kia center|state farm|spectrum|rocket mortgage|little caesars|gainbridge|capital one|metlife|gillette|lincoln financial|hard rock|mercedes-benz|bank of america/.test(text)) return "America/New_York";
+        return "";
+      }
+
       function inferVenueTimeZone(m) {
         if (m && m.venueTimeZone) return String(m.venueTimeZone);
         const sport = String((m && m.sport) || "");
-        const blob = [m && m.venue || "", m && m.teamA || "", m && m.teamB || ""].join(" ").toLowerCase();
+        const venue = String((m && m.venue) || "").toLowerCase();
+        const teamA = String((m && m.teamA) || "").toLowerCase();
+        const teamB = String((m && m.teamB) || "").toLowerCase();
         if (sport === "NBA" || sport === "NFL") {
-          if (/phoenix|arizona|footprint|suns|cardinals/.test(blob)) return "America/Phoenix";
-          if (/los angeles|san francisco|sacramento|portland|seattle|las vegas|golden state|crypto\.com|chase center|intuit|sofi|lumen|levi's|allegiant|clippers|lakers|warriors|kings|blazers|rams|chargers|49ers|seahawks|raiders/.test(blob)) return "America/Los_Angeles";
-          if (/denver|utah|salt lake|delta center|ball arena|empower field|nuggets|jazz|broncos/.test(blob)) return "America/Denver";
-          if (/chicago|dallas|houston|memphis|minnesota|new orleans|oklahoma|san antonio|milwaukee|american airlines|target center|fedexforum|toyota center|united center|fiserv|frost bank|smoothie king|paycom|at&t stadium|lambeau|soldier field|arrowhead|nrg stadium|us bank|caesars superdome/.test(blob)) return "America/Chicago";
-          return "America/New_York";
+          return matchUsVenueTz(venue) || matchUsVenueTz(teamB) || matchUsVenueTz(teamA) || "America/New_York";
         }
-        if (/brisbane|gold coast|redcliffe|gabba|suncorp|kayo|heritage|metricon|people first|cbus/.test(blob)) return "Australia/Brisbane";
-        if (/adelaide/.test(blob)) return "Australia/Adelaide";
-        if (/perth|optus|hbf/.test(blob)) return "Australia/Perth";
-        if (/auckland|wellington|christchurch|mt smart|sky stadium|eden park|go media/.test(blob)) return "Pacific/Auckland";
-        return "Australia/Sydney";
+        return matchNonUsVenueTz(venue) || matchNonUsVenueTz(teamA) || matchNonUsVenueTz(teamB) || "Australia/Sydney";
+      }
+
+      const FRIENDLY_TZ_MAP = {
+        "America/New_York": { std: [-300, "EST"], dst: [-240, "EDT"] },
+        "America/Chicago": { std: [-360, "CST"], dst: [-300, "CDT"] },
+        "America/Denver": { std: [-420, "MST"], dst: [-360, "MDT"] },
+        "America/Phoenix": { std: [-420, "MST"], dst: [-420, "MST"] },
+        "America/Los_Angeles": { std: [-480, "PST"], dst: [-420, "PDT"] },
+        "Australia/Sydney": { std: [600, "AEST"], dst: [660, "AEDT"] },
+        "Australia/Melbourne": { std: [600, "AEST"], dst: [660, "AEDT"] },
+        "Australia/Hobart": { std: [600, "AEST"], dst: [660, "AEDT"] },
+        "Australia/Brisbane": { std: [600, "AEST"], dst: [600, "AEST"] },
+        "Australia/Adelaide": { std: [570, "ACST"], dst: [630, "ACDT"] },
+        "Australia/Perth": { std: [480, "AWST"], dst: [480, "AWST"] },
+        "Pacific/Auckland": { std: [720, "NZST"], dst: [780, "NZDT"] }
+      };
+
+      function getViewerTimeZone() {
+        try {
+          return Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function getTzOffsetMinutes(dateObj, timeZone) {
+        if (!timeZone) return -dateObj.getTimezoneOffset();
+        try {
+          const parts = new Intl.DateTimeFormat("en-US", {
+            timeZone,
+            hour12: false,
+            year: "numeric", month: "2-digit", day: "2-digit",
+            hour: "2-digit", minute: "2-digit", second: "2-digit"
+          }).formatToParts(dateObj);
+          const g = (t) => Number((parts.find((x) => x.type === t) || {}).value || 0);
+          const asUtc = Date.UTC(g("year"), g("month") - 1, g("day"), g("hour") % 24, g("minute"), g("second"));
+          return Math.round((asUtc - dateObj.getTime()) / 60000);
+        } catch (e) {
+          return -dateObj.getTimezoneOffset();
+        }
       }
 
       function getFriendlyTzAbbr(dateObj, timeZone) {
-        if (!timeZone) {
-          try {
-            const p = new Intl.DateTimeFormat("en-US", { timeZoneName: "short" }).formatToParts(dateObj);
-            return (p.find((x) => x.type === "timeZoneName") || {}).value || "";
-          } catch (e) {
-            return "";
-          }
-        }
-        // Compute UTC offset (in minutes) at dateObj for DST-accurate friendly labels
-        const tzMap = {
-          "America/New_York": { std: [-300, "EST"], dst: [-240, "EDT"] },
-          "America/Chicago": { std: [-360, "CST"], dst: [-300, "CDT"] },
-          "America/Denver": { std: [-420, "MST"], dst: [-360, "MDT"] },
-          "America/Phoenix": { std: [-420, "MST"], dst: [-420, "MST"] },
-          "America/Los_Angeles": { std: [-480, "PST"], dst: [-420, "PDT"] },
-          "Australia/Sydney": { std: [600, "AEST"], dst: [660, "AEDT"] },
-          "Australia/Melbourne": { std: [600, "AEST"], dst: [660, "AEDT"] },
-          "Australia/Hobart": { std: [600, "AEST"], dst: [660, "AEDT"] },
-          "Australia/Brisbane": { std: [600, "AEST"], dst: [600, "AEST"] },
-          "Australia/Adelaide": { std: [570, "ACST"], dst: [630, "ACDT"] },
-          "Australia/Perth": { std: [480, "AWST"], dst: [480, "AWST"] },
-          "Pacific/Auckland": { std: [720, "NZST"], dst: [780, "NZDT"] }
-        };
+        const resolvedTz = timeZone || getViewerTimeZone();
         try {
-          const entry = tzMap[timeZone];
+          const entry = FRIENDLY_TZ_MAP[resolvedTz];
           if (entry) {
-            const parts = new Intl.DateTimeFormat("en-US", {
-              timeZone,
-              hour12: false,
-              year: "numeric", month: "2-digit", day: "2-digit",
-              hour: "2-digit", minute: "2-digit", second: "2-digit"
-            }).formatToParts(dateObj);
-            const g = (t) => Number((parts.find((x) => x.type === t) || {}).value || 0);
-            const asUtc = Date.UTC(g("year"), g("month") - 1, g("day"), g("hour") % 24, g("minute"), g("second"));
-            const offsetMin = Math.round((asUtc - dateObj.getTime()) / 60000);
+            const offsetMin = getTzOffsetMinutes(dateObj, resolvedTz);
             if (offsetMin === entry.dst[0]) return entry.dst[1];
             if (offsetMin === entry.std[0]) return entry.std[1];
           }
-          const enUs = new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "short" }).formatToParts(dateObj);
-          const raw = (enUs.find((x) => x.type === "timeZoneName") || {}).value || "";
-          return raw;
+          const opts = { timeZoneName: "short" };
+          if (resolvedTz) opts.timeZone = resolvedTz;
+          const enUs = new Intl.DateTimeFormat("en-US", opts).formatToParts(dateObj);
+          return (enUs.find((x) => x.type === "timeZoneName") || {}).value || "";
         } catch (e) {
           return "";
         }
@@ -2254,6 +2277,43 @@
         return formatTimeInZone(isoStr, undefined) || fallbackText || isoStr;
       }
 
+      function formatArchiveDate(isoStr) {
+        if (!isoStr) return "TBC";
+        try {
+          const d = new Date(isoStr);
+          if (isNaN(d.getTime())) return String(isoStr);
+          return new Intl.DateTimeFormat("en-AU", {
+            timeZone: "Australia/Sydney",
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+          }).format(d).replace(/,\s+/g, " ");
+        } catch (e) {
+          return String(isoStr);
+        }
+      }
+
+      function extractRoundLabel(item) {
+        const explicit = String((item && item.round) || "").trim();
+        if (explicit) return explicit;
+        for (const field of ["leagueLabel", "note"]) {
+          const val = String((item && item[field]) || "");
+          const m = val.match(/\b(Round\s+\d+|Grand Final|Preliminary Final|Semi[- ]?Final|Elimination Final)\b/i);
+          if (m) return m[1];
+        }
+        return "";
+      }
+
+      function formatResultMeta(r) {
+        const parts = [formatArchiveDate(r.startIso)];
+        const rnd = extractRoundLabel(r);
+        if (rnd) parts.push(rnd);
+        parts.push(`${r.hits}/${r.legCount} legs`);
+        parts.push(formatReadLabel(r.league, r.legCount, r));
+        return parts.join(" · ");
+      }
+
       function getCountdownText(isoStr, matchObj) {
         if (!isoStr) return "";
         const target = new Date(isoStr).getTime();
@@ -2281,10 +2341,13 @@
 
       function getMatchDualTimeHtml(m) {
         if (!m.startIso) return escapeHtml(m.kickoffFallback || "Off-Season");
+        const d = new Date(m.startIso);
         const venueTz = inferVenueTimeZone(m);
+        const viewerTz = getViewerTimeZone();
         const venueFormatted = formatTimeInZone(m.startIso, venueTz);
-        const yourFormatted = formatTimeInZone(m.startIso, undefined);
-        const showYourTime = yourFormatted && yourFormatted !== venueFormatted;
+        const yourFormatted = formatTimeInZone(m.startIso, viewerTz || undefined);
+        const sameZone = !isNaN(d.getTime()) && getTzOffsetMinutes(d, venueTz) === getTzOffsetMinutes(d, viewerTz || undefined);
+        const showYourTime = !sameZone && yourFormatted && yourFormatted !== venueFormatted;
         const cdText = getCountdownText(m.startIso, m);
         const isStarted = cdText === "In play" || cdText === "Started";
         const noteSuffix = m.kickoffNote ? ` (${escapeHtml(m.kickoffNote)})` : "";
@@ -2627,7 +2690,7 @@
                     <span class="league-pill sport-tinted ${getSportClass(r.league)}">${getSportIconSvg(r.league, 11)}${escapeHtml(r.league)}</span>
                     <span>${escapeHtml(r.match)}</span>
                   </div>
-                  <div class="result-meta">${escapeHtml(formatIsoTime(r.startIso))} &middot; ${r.hits}/${r.legCount} legs &middot; ${escapeHtml(formatReadLabel(r.league, r.legCount, r))}</div>
+                  <div class="result-meta">${escapeHtml(formatResultMeta(r))}</div>
                 </div>
                 <div class="result-right">
                   <span class="${isHit ? "hit-badge" : "miss-badge"}">${escapeHtml(r.outcome)}</span>
