@@ -183,6 +183,9 @@ def is_match_stale(m: dict, now_syd: dt.datetime, hours: float = STALE_LOCKED_HO
         return False
 
 
+CONFIRM_GRACE_MINUTES = 90
+
+
 def has_match_started(match: dict, now_syd: dt.datetime | None = None) -> bool:
     """Return True if a match's scheduled startIso has already passed."""
     iso = match.get("startIso")
@@ -195,6 +198,22 @@ def has_match_started(match: dict, now_syd: dt.datetime | None = None) -> bool:
         return False
 
 
+def is_in_confirm_grace(match: dict, now_syd: dt.datetime | None = None) -> bool:
+    """Return True if an unconfirmed match is started but still within the post-start grace window."""
+    if is_match_confirmed(match):
+        return False
+    iso = match.get("startIso")
+    if not iso:
+        return False
+    ref = now_syd or dt.datetime.now(SYDNEY_TZ)
+    try:
+        start_dt = parse_iso_timestamp(str(iso))
+        elapsed = ref - start_dt
+        return dt.timedelta(0) <= elapsed <= dt.timedelta(minutes=CONFIRM_GRACE_MINUTES)
+    except Exception:
+        return False
+
+
 def split_existing_matches(
     matches: list[dict],
     results: list[dict],
@@ -202,8 +221,10 @@ def split_existing_matches(
 ) -> tuple[list[dict], list[dict]]:
     """Partition active matches into (locked_matches, editable_matches).
 
-    Any match that is confirmed, already in results, OR has already kicked off
-    is locked so the LLM can never silently drop an awaiting-result card.
+    Already-confirmed matches, finished matches, and started matches past the
+    post-start grace window are strictly locked. Unconfirmed ('early') started
+    matches within CONFIRM_GRACE_MINUTES stay editable so late-indexed toss/XIs
+    can upgrade them to 'confirmed' (merge_matches still blocks silent drops).
     """
     finished_ids = {base_match_id(r.get("id")) for r in results if r.get("id")}
     ref = now_syd or dt.datetime.now(SYDNEY_TZ)
@@ -213,7 +234,7 @@ def split_existing_matches(
         if (
             base_match_id(m.get("slug")) in finished_ids
             or is_match_confirmed(m)
-            or has_match_started(m, ref)
+            or (has_match_started(m, ref) and not is_in_confirm_grace(m, ref))
         ):
             locked.append(m)
         else:
@@ -574,19 +595,30 @@ def merge_matches(
     finished_ids = {base_match_id(r.get("id")) for r in merged_results if r.get("id")}
     existing_by_slug: dict[str, dict] = {m["slug"]: m for m in existing_matches if isinstance(m, dict) and m.get("slug")}
     locked_by_slug: dict[str, dict] = {}
+    grace_by_slug: dict[str, dict] = {}
     for m in existing_matches:
         slug = m.get("slug")
-        if slug and (is_match_confirmed(m) or has_match_started(m, now_syd)) and base_match_id(slug) not in finished_ids:
+        if not slug or base_match_id(slug) in finished_ids:
+            continue
+        if is_match_confirmed(m):
             locked_by_slug[slug] = copy.deepcopy(m)
-            if now_syd is not None and is_match_stale(m, now_syd):
-                print(
-                    f"WARNING: Stale locked match '{slug}' ({m.get('startIso')}) is >{STALE_LOCKED_HOURS}h past kickoff "
-                    f"and still missing from newResults — preserved pending settlement.",
-                    file=sys.stderr,
-                    flush=True,
-                )
+        elif has_match_started(m, now_syd):
+            if is_in_confirm_grace(m, now_syd):
+                grace_by_slug[slug] = copy.deepcopy(m)
+            else:
+                locked_by_slug[slug] = copy.deepcopy(m)
+        if (slug in locked_by_slug or slug in grace_by_slug) and now_syd is not None and is_match_stale(m, now_syd):
+            print(
+                f"WARNING: Stale locked match '{slug}' ({m.get('startIso')}) is >{STALE_LOCKED_HOURS}h past kickoff "
+                f"and still missing from newResults — preserved pending settlement.",
+                file=sys.stderr,
+                flush=True,
+            )
 
-    merged_by_slug: dict[str, dict] = dict(locked_by_slug)
+    # Always seed merged_by_slug with both locked AND grace-window started matches so omissions never drop a card.
+    merged_by_slug: dict[str, dict] = {}
+    merged_by_slug.update(locked_by_slug)
+    merged_by_slug.update(grace_by_slug)
     for inc in incoming_matches:
         if not isinstance(inc, dict):
             continue
@@ -604,6 +636,9 @@ def merge_matches(
             str(inc.get("defaultStage", "")).strip().lower() == "confirmed"
             or str(inc.get("statusGroup", "")).strip().lower() == "confirmed"
         )
+        if slug in grace_by_slug and not inc_flagged_conf:
+            print(f"Preserving started early card '{slug}' verbatim inside grace window (incoming not confirmed).", flush=True)
+            continue
         if prev and inc_flagged_conf:
             # Support lean confirmation: flip existing early card to confirmed without losing reads/script
             inc_stages = inc.get("stages") or {}
