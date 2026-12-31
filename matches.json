@@ -2,60 +2,6 @@
   "slateDate": "Fri 1 Jan 2027",
   "matches": [
     {
-      "slug": "nba-spurs-hornets",
-      "sport": "NBA",
-      "leagueLabel": "NBA",
-      "readType": "same-game",
-      "teamA": "San Antonio Spurs",
-      "teamB": "Charlotte Hornets",
-      "shortA": "SAS",
-      "shortB": "CHA",
-      "startIso": "2027-01-01T05:00:00+11:00",
-      "venue": "Spectrum Center",
-      "defaultStage": "early",
-      "statusGroup": "early",
-      "isSample": false,
-      "anglePreview": "Wembanyama controls both ends while Miller carries Charlotte's wing scoring.",
-      "stages": {
-        "early": {
-          "badgeText": "Early Read",
-          "updated": "Thu 31 Dec · 9:26 pm AEDT",
-          "diffNote": null,
-          "script": "San Antonio should generate high-value paint touches and rebounds through Wembanyama, while Charlotte leans on Miller's perimeter volume to stay close.",
-          "conditions": [
-            {
-              "label": "Tip-off",
-              "value": "5:00 am AEDT"
-            },
-            {
-              "label": "Lineups",
-              "value": "Early (unconfirmed)"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Victor Wembanyama",
-              "team": "SAS",
-              "angle": "20+ Points",
-              "rationale": "Primary offensive option facing a Hornets frontcourt that concedes interior scoring."
-            },
-            {
-              "player": "Victor Wembanyama",
-              "team": "SAS",
-              "angle": "8+ Rebounds",
-              "rationale": "Consistent defensive glass anchor with high minute load in competitive scripts."
-            },
-            {
-              "player": "Brandon Miller",
-              "team": "CHA",
-              "angle": "15+ Points",
-              "rationale": "High shot volume on the wing keeps his scoring floor elevated at home."
-            }
-          ]
-        }
-      }
-    },
-    {
       "slug": "nba-nuggets-timberwolves",
       "sport": "NBA",
       "leagueLabel": "NBA",
@@ -119,25 +65,29 @@
       "shortA": "LAL",
       "shortB": "NOP",
       "startIso": "2027-01-01T12:00:00+11:00",
-      "venue": "Smoothie King Center",
+      "venue": "Smoothie King Center, New Orleans",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "LeBron sets the table in transition and half-court sets for Reaves' secondary scoring.",
+      "anglePreview": "Lakers Half-Court Playmaking",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "Thu 31 Dec · 9:26 pm AEDT",
+          "updated": "2027-01-01 09:35 AEDT",
           "diffNote": null,
-          "script": "Los Angeles' half-court offense runs through LeBron's kick-outs and pick-and-roll reads, freeing Reaves for clean perimeter and pull-up looks.",
+          "script": "Los Angeles controls tempo against a struggling New Orleans defense, creating clean half-court scoring and kick-out looks for their primary ball-handlers.",
           "conditions": [
             {
               "label": "Tip-off",
-              "value": "12:00 pm AEDT"
+              "value": "12:00 PM AEDT"
             },
             {
-              "label": "Lineups",
-              "value": "Early (unconfirmed)"
+              "label": "Venue",
+              "value": "Smoothie King Center"
+            },
+            {
+              "label": "Status",
+              "value": "Pre-tip check pending"
             }
           ],
           "reads": [
@@ -145,13 +95,13 @@
               "player": "LeBron James",
               "team": "LAL",
               "angle": "6+ Assists",
-              "rationale": "Primary facilitator with strong ball-handling control in road games."
+              "rationale": "Primary initiator operating in open space against a leaky New Orleans perimeter defense."
             },
             {
               "player": "Austin Reaves",
               "team": "LAL",
               "angle": "15+ Points",
-              "rationale": "Reliable secondary scorer benefiting from defensive attention on the Lakers' stars."
+              "rationale": "Secondary creator positioned for steady shot volume and spot-up looks off James drives."
             }
           ]
         }
@@ -167,25 +117,29 @@
       "shortA": "MIA",
       "shortB": "OKC",
       "startIso": "2027-01-01T12:00:00+11:00",
-      "venue": "Paycom Center",
+      "venue": "Paycom Center, Oklahoma City",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "OKC drives the pace through Gilgeous-Alexander while Miami leans on Adebayo and Herro.",
+      "anglePreview": "High-Usage Guard Clash",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "Thu 31 Dec · 9:26 pm AEDT",
+          "updated": "2027-01-01 09:35 AEDT",
           "diffNote": null,
-          "script": "Oklahoma City's pressure defense creates transition chances for Gilgeous-Alexander, while Miami needs Adebayo on the boards and Herro shooting to keep up.",
+          "script": "Oklahoma City pushes pace at home while Miami leans on its core interior rebounding and perimeter scoring to keep this competitive.",
           "conditions": [
             {
               "label": "Tip-off",
-              "value": "12:00 pm AEDT"
+              "value": "12:00 PM AEDT"
             },
             {
-              "label": "Lineups",
-              "value": "Early (unconfirmed)"
+              "label": "Venue",
+              "value": "Paycom Center"
+            },
+            {
+              "label": "Status",
+              "value": "Pre-tip check pending"
             }
           ],
           "reads": [
@@ -193,19 +147,19 @@
               "player": "Shai Gilgeous-Alexander",
               "team": "OKC",
               "angle": "25+ Points",
-              "rationale": "Relentless paint pressure and mid-range efficiency anchor OKC's attack."
+              "rationale": "Clear offensive focal point attacking downhill against Miami's half-court shell."
             },
             {
               "player": "Bam Adebayo",
               "team": "MIA",
               "angle": "8+ Rebounds",
-              "rationale": "Miami's lone consistent interior rebounder against a small-ball-leaning Thunder frontcourt."
+              "rationale": "Anchors the glass for Miami against a fast-shooting Thunder perimeter attack."
             },
             {
               "player": "Tyler Herro",
               "team": "MIA",
               "angle": "15+ Points",
-              "rationale": "High perimeter usage as Miami's primary shot creator on the road."
+              "rationale": "High-volume perimeter scorer needed to generate offence on the road."
             }
           ]
         }
@@ -221,25 +175,29 @@
       "shortA": "BAL",
       "shortB": "CIN",
       "startIso": "2027-01-01T12:15:00+11:00",
-      "venue": "Paycor Stadium",
+      "venue": "Paycor Stadium, Cincinnati",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "AFC North shootout leans on Burrow-to-Chase volume and Jackson's scrambling floor.",
+      "anglePreview": "AFC North Aerial Script",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "Thu 31 Dec · 9:26 pm AEDT",
+          "updated": "2027-01-01 09:35 AEDT",
           "diffNote": null,
-          "script": "Division clashes between these two routinely turn into back-and-forth affairs with heavy dropback volume for Burrow and designed/scramble rushing lanes for Jackson.",
+          "script": "Divisional shootouts between these quarterbacks tend to tilt toward high passing volume for Cincinnati and extended scrambling lanes for Baltimore.",
           "conditions": [
             {
               "label": "Kick-off",
-              "value": "12:15 pm AEDT"
+              "value": "12:15 PM AEDT"
+            },
+            {
+              "label": "Matchup",
+              "value": "AFC North"
             },
             {
               "label": "Status",
-              "value": "Early (inactives pending)"
+              "value": "Inactives 90m prior"
             }
           ],
           "reads": [
@@ -247,19 +205,19 @@
               "player": "Joe Burrow",
               "team": "CIN",
               "angle": "225+ Passing Yards",
-              "rationale": "Pass-heavy Bengals script keeps Burrow's yardage ceiling high at home."
+              "rationale": "Cincinnati leans heavily on quick-game volume against Baltimore's front seven."
             },
             {
               "player": "Ja'Marr Chase",
               "team": "CIN",
               "angle": "6+ Receptions",
-              "rationale": "Clear alpha target share on quick-game and intermediate routes."
+              "rationale": "Top target-share option positioned for steady underneath and intermediate looks."
             },
             {
               "player": "Lamar Jackson",
               "team": "BAL",
               "angle": "30+ Rushing Yards",
-              "rationale": "Consistent rushing floor in tight division matchups."
+              "rationale": "Designed keeps and scramble lanes remain a consistent floor in divisional play."
             }
           ]
         }
@@ -275,25 +233,29 @@
       "shortA": "NYK",
       "shortB": "PHX",
       "startIso": "2027-01-01T13:00:00+11:00",
-      "venue": "Footprint Center",
+      "venue": "Mortgage Matchup Center, Phoenix",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "High-usage guards trade baskets while Towns controls New York's defensive glass.",
+      "anglePreview": "Star Scoring & Glass Control",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "Thu 31 Dec · 9:26 pm AEDT",
+          "updated": "2027-01-01 09:35 AEDT",
           "diffNote": null,
-          "script": "Expect both lead guards to shoulder heavy pick-and-roll scoring loads while Towns cleans up the glass inside.",
+          "script": "Two evenly matched clubs square off in Phoenix, setting up heavy usage for both lead guards alongside consistent interior rebounding from New York.",
           "conditions": [
             {
               "label": "Tip-off",
-              "value": "1:00 pm AEDT"
+              "value": "1:00 PM AEDT"
             },
             {
-              "label": "Lineups",
-              "value": "Early (unconfirmed)"
+              "label": "Venue",
+              "value": "Mortgage Matchup Center"
+            },
+            {
+              "label": "Status",
+              "value": "Pre-tip check pending"
             }
           ],
           "reads": [
@@ -301,19 +263,19 @@
               "player": "Jalen Brunson",
               "team": "NYK",
               "angle": "20+ Points",
-              "rationale": "Primary scorer and closer in tight road contests."
+              "rationale": "Carries primary half-court creation in a tight road matchup."
             },
             {
               "player": "Devin Booker",
               "team": "PHX",
               "angle": "20+ Points",
-              "rationale": "Sustained mid-range and perimeter volume at home."
+              "rationale": "Leads Phoenix's scoring attack in a nationally televised home spot."
             },
             {
               "player": "Karl-Anthony Towns",
               "team": "NYK",
               "angle": "8+ Rebounds",
-              "rationale": "Strong rebounding role anchored near the paint on defense."
+              "rationale": "Primary defensive rebounder for New York in a close four-quarter script."
             }
           ]
         }
@@ -329,25 +291,29 @@
       "shortA": "AKL",
       "shortB": "ADL",
       "startIso": "2027-01-01T15:00:00+11:00",
-      "venue": "Go Media Stadium",
+      "venue": "Go Media Stadium, Auckland",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Auckland presses aggressively at home while Adelaide counters through Jovanovic.",
+      "anglePreview": "Home Front-Foot Pressure",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "Thu 31 Dec · 9:26 pm AEDT",
+          "updated": "2027-01-01 09:35 AEDT",
           "diffNote": null,
-          "script": "Auckland's home tempo should create regular box entries for May and Rogerson, with Adelaide looking to release Jovanovic in transition.",
+          "script": "Auckland looks to assert front-foot control at home against an Adelaide side conceding regularly on the road.",
           "conditions": [
             {
               "label": "Kick-off",
-              "value": "3:00 pm AEDT"
+              "value": "3:00 PM AEDT"
+            },
+            {
+              "label": "Round",
+              "value": "A-League Men R11"
             },
             {
               "label": "Lineups",
-              "value": "Early (unconfirmed)"
+              "value": "Pending ~60m prior"
             }
           ],
           "reads": [
@@ -355,19 +321,19 @@
               "player": "Guillermo May",
               "team": "AKL",
               "angle": "1+ Shot on Target",
-              "rationale": "Leads the line and gets consistent high-value looks inside the area."
+              "rationale": "Central focal point in Auckland's attack with steady penalty-box volume."
             },
             {
               "player": "Logan Rogerson",
               "team": "AKL",
               "angle": "1+ Shot",
-              "rationale": "Direct winger who regularly attacks the back post and fires on the break."
+              "rationale": "Direct wide runner generating regular attempts off transition breaks."
             },
             {
               "player": "Luka Jovanovic",
               "team": "ADL",
               "angle": "1+ Shot",
-              "rationale": "Key outlet striker for Adelaide's counter-attacking moments."
+              "rationale": "Adelaide's primary counter-attacking outlet looking to test the keeper early."
             }
           ]
         }
@@ -383,25 +349,33 @@
       "shortA": "REN",
       "shortB": "SIX",
       "startIso": "2027-01-01T16:00:00+11:00",
-      "venue": "Marvel Stadium",
+      "venue": "MCG, Melbourne",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Indoor deck favours clean top-order hitting paired with frontline death-overs quicks.",
+      "anglePreview": "MCG Top-Order & Seam Core",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "Thu 31 Dec · 9:26 pm AEDT",
+          "updated": "2027-01-01 09:35 AEDT",
           "diffNote": null,
-          "script": "Under the roof at Marvel Stadium, both top-order aggressors should find true bounce early while death-over seamers remain prime wicket threats.",
+          "script": "Big square boundaries at the MCG reward aggressive top-order stroke-makers and frontline seam bowlers hitting the surface hard through the middle and death overs.",
           "conditions": [
             {
-              "label": "Start",
-              "value": "4:00 pm AEDT"
+              "label": "First Ball",
+              "value": "4:00 PM AEDT"
             },
             {
-              "label": "Toss",
-              "value": "Pending (~3:30 pm AEDT)"
+              "label": "Bat Flip",
+              "value": "3:30 PM AEDT (est.)"
+            },
+            {
+              "label": "Venue",
+              "value": "MCG, Melbourne"
+            },
+            {
+              "label": "Squad Notes",
+              "value": "Lynn out (REN), Chohan out (SIX)"
             }
           ],
           "reads": [
@@ -409,25 +383,25 @@
               "player": "Jake Fraser-McGurk",
               "team": "REN",
               "angle": "20+ Runs",
-              "rationale": "Explosive opener on a flat indoor surface."
+              "rationale": "Aggressive opener with full Powerplay licence on a true Melbourne afternoon deck."
             },
             {
               "player": "Mustafizur Rahman",
               "team": "REN",
               "angle": "1+ Wicket",
-              "rationale": "Frontline death-over specialist with deceptive slower balls."
+              "rationale": "Frontline death-over option whose cutters suit the longer MCG square boundaries."
             },
             {
               "player": "Josh Philippe",
               "team": "SIX",
               "angle": "20+ Runs",
-              "rationale": "Consistent top-order anchor who thrives on true bounce."
+              "rationale": "Key top-order anchor for the Sixers with strong boundary-finding rhythm against pace."
             },
             {
               "player": "Ben Dwarshuis",
               "team": "SIX",
               "angle": "1+ Wicket",
-              "rationale": "New-ball and death-over role delivers regular wicket opportunities."
+              "rationale": "Reliable left-arm seamer bowling key Powerplay and late-innings overs."
             }
           ]
         }
@@ -443,25 +417,29 @@
       "shortA": "WSW",
       "shortB": "MAC",
       "startIso": "2027-01-01T19:00:00+11:00",
-      "venue": "CommBank Stadium",
+      "venue": "CommBank Stadium, Sydney",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Local derby heat points to open transitions and high shot counts from both front threes.",
+      "anglePreview": "Western Sydney Attacking Tempo",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "Thu 31 Dec · 9:26 pm AEDT",
+          "updated": "2027-01-01 09:35 AEDT",
           "diffNote": null,
-          "script": "Western Sydney derbies rarely stay cagey for long, giving key attackers on both sides steady shooting lanes.",
+          "script": "A high-energy derby at CommBank Stadium typically brings open transitional stretches and steady shot volume from both forward lines.",
           "conditions": [
             {
               "label": "Kick-off",
-              "value": "7:00 pm AEDT"
+              "value": "7:00 PM AEDT"
+            },
+            {
+              "label": "Venue",
+              "value": "CommBank Stadium"
             },
             {
               "label": "Lineups",
-              "value": "Early (unconfirmed)"
+              "value": "Pending ~60m prior"
             }
           ],
           "reads": [
@@ -469,19 +447,19 @@
               "player": "Brandon Borrello",
               "team": "WSW",
               "angle": "1+ Shot on Target",
-              "rationale": "Relentless runner in transition who tests keepers frequently at home."
+              "rationale": "Relentless forward runner consistently getting on the end of home attacking moves."
             },
             {
               "player": "Bozhidar Kraev",
               "team": "WSW",
               "angle": "1+ Shot",
-              "rationale": "Arrives late into the box and looks to shoot early around the arc."
+              "rationale": "Arrives late into the box regularly during sustained home possession spells."
             },
             {
               "player": "Marin Jakolis",
               "team": "MAC",
               "angle": "1+ Shot",
-              "rationale": "Macarthur's most dangerous outlet cutting inside off the flank."
+              "rationale": "Primary wide threat for Macarthur cutting inside onto his favoured foot."
             }
           ]
         }
@@ -497,25 +475,29 @@
       "shortA": "HEA",
       "shortB": "HUR",
       "startIso": "2027-01-01T19:15:00+11:00",
-      "venue": "The Gabba",
+      "venue": "The Gabba, Brisbane",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Bounce and carry at the Gabba keep aggressive batters and tall quicks right in the game.",
+      "anglePreview": "Gabba Bounce & Powerplay Core",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "Thu 31 Dec · 9:26 pm AEDT",
+          "updated": "2027-01-01 09:35 AEDT",
           "diffNote": null,
-          "script": "The Gabba's extra bounce rewards clean horizontal-bat hitters while offering genuine seam movement and wicket-taking carry for pace bowlers.",
+          "script": "True Gabba bounce rewards clean-hitting top-order batters while offering steady seam movement for tall quicks bowling at the top and death.",
           "conditions": [
             {
-              "label": "Start",
-              "value": "7:15 pm AEDT"
+              "label": "First Ball",
+              "value": "7:15 PM AEDT"
             },
             {
-              "label": "Toss",
-              "value": "Pending (~6:45 pm AEDT)"
+              "label": "Bat Flip",
+              "value": "6:45 PM AEDT (est.)"
+            },
+            {
+              "label": "Venue",
+              "value": "The Gabba, Brisbane"
             }
           ],
           "reads": [
@@ -523,25 +505,25 @@
               "player": "Max Bryant",
               "team": "HEA",
               "angle": "20+ Runs",
-              "rationale": "Aggressive powerplay hitter suited to the Gabba's true bounce."
+              "rationale": "Thrives on the true Gabba pace and bounce inside the opening six overs."
             },
             {
               "player": "Xavier Bartlett",
               "team": "HEA",
               "angle": "1+ Wicket",
-              "rationale": "Prime swing and death-over threat on his home deck."
+              "rationale": "Premier new-ball and death bowler for Brisbane on his home deck."
             },
             {
               "player": "Ben McDermott",
               "team": "HUR",
               "angle": "20+ Runs",
-              "rationale": "Proven top-order scorer against pace at Brisbane."
+              "rationale": "Reliable top-order anchor with strong historical strike output on fast Australian pitches."
             },
             {
               "player": "Billy Stanlake",
               "team": "HUR",
               "angle": "1+ Wicket",
-              "rationale": "Extracts steep bounce early in the innings at the Gabba."
+              "rationale": "Extra bounce at the Gabba suits his high-release seam bowling profile."
             }
           ]
         }
@@ -549,6 +531,31 @@
     }
   ],
   "results": [
+    {
+      "id": "nba-spurs-hornets",
+      "startIso": "2027-01-01T05:00:00+11:00",
+      "league": "NBA",
+      "match": "San Antonio Spurs vs Charlotte Hornets",
+      "venue": "Spectrum Center",
+      "hits": 2,
+      "legCount": 3,
+      "outcome": "1 Leg Short",
+      "note": "CHA 93 - SA 115 — 2/3 legs hit (1 Leg Short).",
+      "legs": [
+        {
+          "text": "Victor Wembanyama (20+ Points) — 31 pts",
+          "hit": true
+        },
+        {
+          "text": "Victor Wembanyama (8+ Rebounds) — 13 reb",
+          "hit": true
+        },
+        {
+          "text": "Brandon Miller (15+ Points) — 14 pts",
+          "hit": false
+        }
+      ]
+    },
     {
       "id": "bbl-strikers-stars",
       "startIso": "2026-12-31T19:15:00+11:00",
