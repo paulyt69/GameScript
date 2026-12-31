@@ -2365,8 +2365,7 @@
       }
 
       function formatResultBadgeText(outcome, voidCount) {
-        if (outcome === "Void") return "VOID";
-        if (outcome === "Hit" && voidCount > 0) return `Hit (${voidCount} Void)`;
+        if (outcome === "Void" || voidCount > 0) return "VOID";
         return outcome;
       }
 
@@ -2751,7 +2750,7 @@
           const isHit = r.outcome === "Hit";
           const isVoidCard = r.outcome === "Void";
           const tally = getResultTally(r);
-          const badgeCls = isVoidCard ? "void-badge" : (isHit ? "hit-badge" : "miss-badge");
+          const badgeCls = (isVoidCard || tally.voidCount > 0) ? "void-badge" : (isHit ? "hit-badge" : "miss-badge");
           const badgeTxt = formatResultBadgeText(r.outcome, tally.voidCount);
           return `
             <div class="result-card ${isOpen ? "open" : ""}" data-result-card="${escapeHtml(r.id)}">
