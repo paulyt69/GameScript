@@ -1,6 +1,553 @@
 {
   "slateDate": "Fri 1 Jan 2027",
-  "matches": [],
+  "matches": [
+    {
+      "slug": "nba-spurs-hornets",
+      "sport": "NBA",
+      "leagueLabel": "NBA",
+      "readType": "same-game",
+      "teamA": "San Antonio Spurs",
+      "teamB": "Charlotte Hornets",
+      "shortA": "SAS",
+      "shortB": "CHA",
+      "startIso": "2027-01-01T05:00:00+11:00",
+      "venue": "Spectrum Center",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Wembanyama controls both ends while Miller carries Charlotte's wing scoring.",
+      "stages": {
+        "early": {
+          "badgeText": "Early Read",
+          "updated": "Thu 31 Dec · 9:26 pm AEDT",
+          "diffNote": null,
+          "script": "San Antonio should generate high-value paint touches and rebounds through Wembanyama, while Charlotte leans on Miller's perimeter volume to stay close.",
+          "conditions": [
+            {
+              "label": "Tip-off",
+              "value": "5:00 am AEDT"
+            },
+            {
+              "label": "Lineups",
+              "value": "Early (unconfirmed)"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Victor Wembanyama",
+              "team": "SAS",
+              "angle": "20+ Points",
+              "rationale": "Primary offensive option facing a Hornets frontcourt that concedes interior scoring."
+            },
+            {
+              "player": "Victor Wembanyama",
+              "team": "SAS",
+              "angle": "8+ Rebounds",
+              "rationale": "Consistent defensive glass anchor with high minute load in competitive scripts."
+            },
+            {
+              "player": "Brandon Miller",
+              "team": "CHA",
+              "angle": "15+ Points",
+              "rationale": "High shot volume on the wing keeps his scoring floor elevated at home."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "nba-nuggets-timberwolves",
+      "sport": "NBA",
+      "leagueLabel": "NBA",
+      "readType": "same-game",
+      "teamA": "Denver Nuggets",
+      "teamB": "Minnesota Timberwolves",
+      "shortA": "DEN",
+      "shortB": "MIN",
+      "startIso": "2027-01-01T08:00:00+11:00",
+      "venue": "Target Center",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Physical half-court clash with Jokic facilitating and both bigs owning the glass.",
+      "stages": {
+        "early": {
+          "badgeText": "Early Read",
+          "updated": "Thu 31 Dec · 9:26 pm AEDT",
+          "diffNote": null,
+          "script": "Minnesota's length typically forces Denver into half-court sets where Jokic creates out of the high post while Gobert patrols the paint for rebounds.",
+          "conditions": [
+            {
+              "label": "Tip-off",
+              "value": "8:00 am AEDT"
+            },
+            {
+              "label": "Lineups",
+              "value": "Early (unconfirmed)"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Nikola Jokic",
+              "team": "DEN",
+              "angle": "8+ Assists",
+              "rationale": "Playmaking volume spikes against double-teams and drop coverage."
+            },
+            {
+              "player": "Nikola Jokic",
+              "team": "DEN",
+              "angle": "10+ Rebounds",
+              "rationale": "Heavy defensive rebounding share in a slower half-court matchup."
+            },
+            {
+              "player": "Rudy Gobert",
+              "team": "MIN",
+              "angle": "10+ Rebounds",
+              "rationale": "Remains anchored near the rim for extended stretches in this matchup."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "nba-lakers-pelicans",
+      "sport": "NBA",
+      "leagueLabel": "NBA",
+      "readType": "same-game",
+      "teamA": "Los Angeles Lakers",
+      "teamB": "New Orleans Pelicans",
+      "shortA": "LAL",
+      "shortB": "NOP",
+      "startIso": "2027-01-01T12:00:00+11:00",
+      "venue": "Smoothie King Center",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "LeBron sets the table in transition and half-court sets for Reaves' secondary scoring.",
+      "stages": {
+        "early": {
+          "badgeText": "Early Read",
+          "updated": "Thu 31 Dec · 9:26 pm AEDT",
+          "diffNote": null,
+          "script": "Los Angeles' half-court offense runs through LeBron's kick-outs and pick-and-roll reads, freeing Reaves for clean perimeter and pull-up looks.",
+          "conditions": [
+            {
+              "label": "Tip-off",
+              "value": "12:00 pm AEDT"
+            },
+            {
+              "label": "Lineups",
+              "value": "Early (unconfirmed)"
+            }
+          ],
+          "reads": [
+            {
+              "player": "LeBron James",
+              "team": "LAL",
+              "angle": "6+ Assists",
+              "rationale": "Primary facilitator with strong ball-handling control in road games."
+            },
+            {
+              "player": "Austin Reaves",
+              "team": "LAL",
+              "angle": "15+ Points",
+              "rationale": "Reliable secondary scorer benefiting from defensive attention on the Lakers' stars."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "nba-heat-thunder",
+      "sport": "NBA",
+      "leagueLabel": "NBA",
+      "readType": "same-game",
+      "teamA": "Miami Heat",
+      "teamB": "Oklahoma City Thunder",
+      "shortA": "MIA",
+      "shortB": "OKC",
+      "startIso": "2027-01-01T12:00:00+11:00",
+      "venue": "Paycom Center",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "OKC drives the pace through Gilgeous-Alexander while Miami leans on Adebayo and Herro.",
+      "stages": {
+        "early": {
+          "badgeText": "Early Read",
+          "updated": "Thu 31 Dec · 9:26 pm AEDT",
+          "diffNote": null,
+          "script": "Oklahoma City's pressure defense creates transition chances for Gilgeous-Alexander, while Miami needs Adebayo on the boards and Herro shooting to keep up.",
+          "conditions": [
+            {
+              "label": "Tip-off",
+              "value": "12:00 pm AEDT"
+            },
+            {
+              "label": "Lineups",
+              "value": "Early (unconfirmed)"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Shai Gilgeous-Alexander",
+              "team": "OKC",
+              "angle": "25+ Points",
+              "rationale": "Relentless paint pressure and mid-range efficiency anchor OKC's attack."
+            },
+            {
+              "player": "Bam Adebayo",
+              "team": "MIA",
+              "angle": "8+ Rebounds",
+              "rationale": "Miami's lone consistent interior rebounder against a small-ball-leaning Thunder frontcourt."
+            },
+            {
+              "player": "Tyler Herro",
+              "team": "MIA",
+              "angle": "15+ Points",
+              "rationale": "High perimeter usage as Miami's primary shot creator on the road."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "nfl-ravens-bengals",
+      "sport": "NFL",
+      "leagueLabel": "NFL",
+      "readType": "same-game",
+      "teamA": "Baltimore Ravens",
+      "teamB": "Cincinnati Bengals",
+      "shortA": "BAL",
+      "shortB": "CIN",
+      "startIso": "2027-01-01T12:15:00+11:00",
+      "venue": "Paycor Stadium",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "AFC North shootout leans on Burrow-to-Chase volume and Jackson's scrambling floor.",
+      "stages": {
+        "early": {
+          "badgeText": "Early Read",
+          "updated": "Thu 31 Dec · 9:26 pm AEDT",
+          "diffNote": null,
+          "script": "Division clashes between these two routinely turn into back-and-forth affairs with heavy dropback volume for Burrow and designed/scramble rushing lanes for Jackson.",
+          "conditions": [
+            {
+              "label": "Kick-off",
+              "value": "12:15 pm AEDT"
+            },
+            {
+              "label": "Status",
+              "value": "Early (inactives pending)"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Joe Burrow",
+              "team": "CIN",
+              "angle": "225+ Passing Yards",
+              "rationale": "Pass-heavy Bengals script keeps Burrow's yardage ceiling high at home."
+            },
+            {
+              "player": "Ja'Marr Chase",
+              "team": "CIN",
+              "angle": "6+ Receptions",
+              "rationale": "Clear alpha target share on quick-game and intermediate routes."
+            },
+            {
+              "player": "Lamar Jackson",
+              "team": "BAL",
+              "angle": "30+ Rushing Yards",
+              "rationale": "Consistent rushing floor in tight division matchups."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "nba-knicks-suns",
+      "sport": "NBA",
+      "leagueLabel": "NBA",
+      "readType": "same-game",
+      "teamA": "New York Knicks",
+      "teamB": "Phoenix Suns",
+      "shortA": "NYK",
+      "shortB": "PHX",
+      "startIso": "2027-01-01T13:00:00+11:00",
+      "venue": "Footprint Center",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "High-usage guards trade baskets while Towns controls New York's defensive glass.",
+      "stages": {
+        "early": {
+          "badgeText": "Early Read",
+          "updated": "Thu 31 Dec · 9:26 pm AEDT",
+          "diffNote": null,
+          "script": "Expect both lead guards to shoulder heavy pick-and-roll scoring loads while Towns cleans up the glass inside.",
+          "conditions": [
+            {
+              "label": "Tip-off",
+              "value": "1:00 pm AEDT"
+            },
+            {
+              "label": "Lineups",
+              "value": "Early (unconfirmed)"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Jalen Brunson",
+              "team": "NYK",
+              "angle": "20+ Points",
+              "rationale": "Primary scorer and closer in tight road contests."
+            },
+            {
+              "player": "Devin Booker",
+              "team": "PHX",
+              "angle": "20+ Points",
+              "rationale": "Sustained mid-range and perimeter volume at home."
+            },
+            {
+              "player": "Karl-Anthony Towns",
+              "team": "NYK",
+              "angle": "8+ Rebounds",
+              "rationale": "Strong rebounding role anchored near the paint on defense."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "aleague-auckland-adelaide",
+      "sport": "A-League",
+      "leagueLabel": "A-League Men",
+      "readType": "same-game",
+      "teamA": "Auckland FC",
+      "teamB": "Adelaide United",
+      "shortA": "AKL",
+      "shortB": "ADL",
+      "startIso": "2027-01-01T15:00:00+11:00",
+      "venue": "Go Media Stadium",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Auckland presses aggressively at home while Adelaide counters through Jovanovic.",
+      "stages": {
+        "early": {
+          "badgeText": "Early Read",
+          "updated": "Thu 31 Dec · 9:26 pm AEDT",
+          "diffNote": null,
+          "script": "Auckland's home tempo should create regular box entries for May and Rogerson, with Adelaide looking to release Jovanovic in transition.",
+          "conditions": [
+            {
+              "label": "Kick-off",
+              "value": "3:00 pm AEDT"
+            },
+            {
+              "label": "Lineups",
+              "value": "Early (unconfirmed)"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Guillermo May",
+              "team": "AKL",
+              "angle": "1+ Shot on Target",
+              "rationale": "Leads the line and gets consistent high-value looks inside the area."
+            },
+            {
+              "player": "Logan Rogerson",
+              "team": "AKL",
+              "angle": "1+ Shot",
+              "rationale": "Direct winger who regularly attacks the back post and fires on the break."
+            },
+            {
+              "player": "Luka Jovanovic",
+              "team": "ADL",
+              "angle": "1+ Shot",
+              "rationale": "Key outlet striker for Adelaide's counter-attacking moments."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "bbl-renegades-sixers",
+      "sport": "BBL",
+      "leagueLabel": "BBL|16",
+      "readType": "same-game",
+      "teamA": "Melbourne Renegades",
+      "teamB": "Sydney Sixers",
+      "shortA": "REN",
+      "shortB": "SIX",
+      "startIso": "2027-01-01T16:00:00+11:00",
+      "venue": "Marvel Stadium",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Indoor deck favours clean top-order hitting paired with frontline death-overs quicks.",
+      "stages": {
+        "early": {
+          "badgeText": "Early Read",
+          "updated": "Thu 31 Dec · 9:26 pm AEDT",
+          "diffNote": null,
+          "script": "Under the roof at Marvel Stadium, both top-order aggressors should find true bounce early while death-over seamers remain prime wicket threats.",
+          "conditions": [
+            {
+              "label": "Start",
+              "value": "4:00 pm AEDT"
+            },
+            {
+              "label": "Toss",
+              "value": "Pending (~3:30 pm AEDT)"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Jake Fraser-McGurk",
+              "team": "REN",
+              "angle": "20+ Runs",
+              "rationale": "Explosive opener on a flat indoor surface."
+            },
+            {
+              "player": "Mustafizur Rahman",
+              "team": "REN",
+              "angle": "1+ Wicket",
+              "rationale": "Frontline death-over specialist with deceptive slower balls."
+            },
+            {
+              "player": "Josh Philippe",
+              "team": "SIX",
+              "angle": "20+ Runs",
+              "rationale": "Consistent top-order anchor who thrives on true bounce."
+            },
+            {
+              "player": "Ben Dwarshuis",
+              "team": "SIX",
+              "angle": "1+ Wicket",
+              "rationale": "New-ball and death-over role delivers regular wicket opportunities."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "aleague-wanderers-macarthur",
+      "sport": "A-League",
+      "leagueLabel": "A-League Men",
+      "readType": "same-game",
+      "teamA": "Western Sydney Wanderers",
+      "teamB": "Macarthur FC",
+      "shortA": "WSW",
+      "shortB": "MAC",
+      "startIso": "2027-01-01T19:00:00+11:00",
+      "venue": "CommBank Stadium",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Local derby heat points to open transitions and high shot counts from both front threes.",
+      "stages": {
+        "early": {
+          "badgeText": "Early Read",
+          "updated": "Thu 31 Dec · 9:26 pm AEDT",
+          "diffNote": null,
+          "script": "Western Sydney derbies rarely stay cagey for long, giving key attackers on both sides steady shooting lanes.",
+          "conditions": [
+            {
+              "label": "Kick-off",
+              "value": "7:00 pm AEDT"
+            },
+            {
+              "label": "Lineups",
+              "value": "Early (unconfirmed)"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Brandon Borrello",
+              "team": "WSW",
+              "angle": "1+ Shot on Target",
+              "rationale": "Relentless runner in transition who tests keepers frequently at home."
+            },
+            {
+              "player": "Bozhidar Kraev",
+              "team": "WSW",
+              "angle": "1+ Shot",
+              "rationale": "Arrives late into the box and looks to shoot early around the arc."
+            },
+            {
+              "player": "Marin Jakolis",
+              "team": "MAC",
+              "angle": "1+ Shot",
+              "rationale": "Macarthur's most dangerous outlet cutting inside off the flank."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "bbl-heat-hurricanes",
+      "sport": "BBL",
+      "leagueLabel": "BBL|16",
+      "readType": "same-game",
+      "teamA": "Brisbane Heat",
+      "teamB": "Hobart Hurricanes",
+      "shortA": "HEA",
+      "shortB": "HUR",
+      "startIso": "2027-01-01T19:15:00+11:00",
+      "venue": "The Gabba",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Bounce and carry at the Gabba keep aggressive batters and tall quicks right in the game.",
+      "stages": {
+        "early": {
+          "badgeText": "Early Read",
+          "updated": "Thu 31 Dec · 9:26 pm AEDT",
+          "diffNote": null,
+          "script": "The Gabba's extra bounce rewards clean horizontal-bat hitters while offering genuine seam movement and wicket-taking carry for pace bowlers.",
+          "conditions": [
+            {
+              "label": "Start",
+              "value": "7:15 pm AEDT"
+            },
+            {
+              "label": "Toss",
+              "value": "Pending (~6:45 pm AEDT)"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Max Bryant",
+              "team": "HEA",
+              "angle": "20+ Runs",
+              "rationale": "Aggressive powerplay hitter suited to the Gabba's true bounce."
+            },
+            {
+              "player": "Xavier Bartlett",
+              "team": "HEA",
+              "angle": "1+ Wicket",
+              "rationale": "Prime swing and death-over threat on his home deck."
+            },
+            {
+              "player": "Ben McDermott",
+              "team": "HUR",
+              "angle": "20+ Runs",
+              "rationale": "Proven top-order scorer against pace at Brisbane."
+            },
+            {
+              "player": "Billy Stanlake",
+              "team": "HUR",
+              "angle": "1+ Wicket",
+              "rationale": "Extracts steep bounce early in the innings at the Gabba."
+            }
+          ]
+        }
+      }
+    }
+  ],
   "results": [
     {
       "id": "bbl-strikers-stars",
@@ -30,7 +577,8 @@
           "text": "Haris Rauf — 1+ Wicket",
           "hit": true
         }
-      ]
+      ],
+      "round": "Match 18"
     },
     {
       "id": "aleague-mariners-city",
