@@ -2,6 +2,65 @@
   "slateDate": "Thu 31 Dec 2026",
   "matches": [
     {
+      "slug": "nba-wizards-raptors",
+      "sport": "NBA",
+      "leagueLabel": "NBA Regular Season",
+      "readType": "same-game",
+      "teamA": "Washington Wizards",
+      "teamB": "Toronto Raptors",
+      "shortA": "WAS",
+      "shortB": "TOR",
+      "startIso": "2026-12-31T11:30:00+11:00",
+      "venue": "Scotiabank Arena, Toronto",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Trae Young lead-guard usage + RJ Barrett scoring boost",
+      "whatChanged": "Injury update: Scottie Barnes (knee) is out and Immanuel Quickley (finger) is questionable, lifting RJ Barrett's usage.",
+      "stages": {
+        "early": {
+          "badgeText": "Early Read",
+          "updated": "31 Dec · 10:36 AEDT",
+          "diffNote": null,
+          "script": "Both teams enter shorthanded, pointing to heavy half-court creation through Trae Young for Washington and RJ Barrett for Toronto.",
+          "conditions": [
+            {
+              "label": "Wizards Outs",
+              "value": "A. Davis, K. George, J. Champagnie"
+            },
+            {
+              "label": "Raptors Status",
+              "value": "S. Barnes out; I. Quickley Q"
+            },
+            {
+              "label": "Venue",
+              "value": "Scotiabank Arena"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Trae Young",
+              "team": "Washington Wizards",
+              "angle": "20+ Points",
+              "rationale": "Primary on-ball scorer with Kyshawn George out and Washington needing steady perimeter volume."
+            },
+            {
+              "player": "Trae Young",
+              "team": "Washington Wizards",
+              "angle": "8+ Assists",
+              "rationale": "Controls Washington's pick-and-roll orchestration against a depleted Raptors rotation."
+            },
+            {
+              "player": "RJ Barrett",
+              "team": "Toronto Raptors",
+              "angle": "20+ Points",
+              "rationale": "Gains primary wing usage with Scottie Barnes sidelined and Immanuel Quickley questionable."
+            }
+          ]
+        }
+      }
+    },
+    {
       "slug": "nba-celtics-bulls",
       "sport": "NBA",
       "leagueLabel": "NBA Regular Season",

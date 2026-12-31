@@ -2177,6 +2177,53 @@
         return "Australia/Sydney";
       }
 
+      function getFriendlyTzAbbr(dateObj, timeZone) {
+        if (!timeZone) {
+          try {
+            const p = new Intl.DateTimeFormat("en-US", { timeZoneName: "short" }).formatToParts(dateObj);
+            return (p.find((x) => x.type === "timeZoneName") || {}).value || "";
+          } catch (e) {
+            return "";
+          }
+        }
+        // Compute UTC offset (in minutes) at dateObj for DST-accurate friendly labels
+        const tzMap = {
+          "America/New_York": { std: [-300, "EST"], dst: [-240, "EDT"] },
+          "America/Chicago": { std: [-360, "CST"], dst: [-300, "CDT"] },
+          "America/Denver": { std: [-420, "MST"], dst: [-360, "MDT"] },
+          "America/Phoenix": { std: [-420, "MST"], dst: [-420, "MST"] },
+          "America/Los_Angeles": { std: [-480, "PST"], dst: [-420, "PDT"] },
+          "Australia/Sydney": { std: [600, "AEST"], dst: [660, "AEDT"] },
+          "Australia/Melbourne": { std: [600, "AEST"], dst: [660, "AEDT"] },
+          "Australia/Hobart": { std: [600, "AEST"], dst: [660, "AEDT"] },
+          "Australia/Brisbane": { std: [600, "AEST"], dst: [600, "AEST"] },
+          "Australia/Adelaide": { std: [570, "ACST"], dst: [630, "ACDT"] },
+          "Australia/Perth": { std: [480, "AWST"], dst: [480, "AWST"] },
+          "Pacific/Auckland": { std: [720, "NZST"], dst: [780, "NZDT"] }
+        };
+        try {
+          const entry = tzMap[timeZone];
+          if (entry) {
+            const parts = new Intl.DateTimeFormat("en-US", {
+              timeZone,
+              hour12: false,
+              year: "numeric", month: "2-digit", day: "2-digit",
+              hour: "2-digit", minute: "2-digit", second: "2-digit"
+            }).formatToParts(dateObj);
+            const g = (t) => Number((parts.find((x) => x.type === t) || {}).value || 0);
+            const asUtc = Date.UTC(g("year"), g("month") - 1, g("day"), g("hour") % 24, g("minute"), g("second"));
+            const offsetMin = Math.round((asUtc - dateObj.getTime()) / 60000);
+            if (offsetMin === entry.dst[0]) return entry.dst[1];
+            if (offsetMin === entry.std[0]) return entry.std[1];
+          }
+          const enUs = new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "short" }).formatToParts(dateObj);
+          const raw = (enUs.find((x) => x.type === "timeZoneName") || {}).value || "";
+          return raw;
+        } catch (e) {
+          return "";
+        }
+      }
+
       function formatTimeInZone(isoStr, timeZone) {
         if (!isoStr) return "";
         try {
@@ -2188,14 +2235,15 @@
             month: "short",
             hour: "numeric",
             minute: "2-digit",
-            hour12: true,
-            timeZoneName: "short"
+            hour12: true
           };
           if (timeZone) opts.timeZone = timeZone;
-          return new Intl.DateTimeFormat("en-AU", opts)
+          const base = new Intl.DateTimeFormat("en-AU", opts)
             .format(d)
             .replace(/,\s+/g, " ")
-            .replace(/\s+(am|pm)\s+/i, (m, ap) => " " + ap.toLowerCase() + " ");
+            .replace(/\s+(am|pm)\b/i, (m, ap) => " " + ap.toLowerCase());
+          const abbr = getFriendlyTzAbbr(d, timeZone);
+          return abbr ? `${base} ${abbr}` : base;
         } catch (e) {
           return String(isoStr);
         }
