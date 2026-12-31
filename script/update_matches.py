@@ -183,13 +183,38 @@ def is_match_stale(m: dict, now_syd: dt.datetime, hours: float = STALE_LOCKED_HO
         return False
 
 
-def split_existing_matches(matches: list[dict], results: list[dict]) -> tuple[list[dict], list[dict]]:
-    """Partition active matches into (locked_matches, editable_matches)."""
+def has_match_started(match: dict, now_syd: dt.datetime | None = None) -> bool:
+    """Return True if a match's scheduled startIso has already passed."""
+    iso = match.get("startIso")
+    if not iso:
+        return False
+    ref = now_syd or dt.datetime.now(SYDNEY_TZ)
+    try:
+        return parse_iso_timestamp(str(iso)) <= ref
+    except Exception:
+        return False
+
+
+def split_existing_matches(
+    matches: list[dict],
+    results: list[dict],
+    now_syd: dt.datetime | None = None,
+) -> tuple[list[dict], list[dict]]:
+    """Partition active matches into (locked_matches, editable_matches).
+
+    Any match that is confirmed, already in results, OR has already kicked off
+    is locked so the LLM can never silently drop an awaiting-result card.
+    """
     finished_ids = {base_match_id(r.get("id")) for r in results if r.get("id")}
+    ref = now_syd or dt.datetime.now(SYDNEY_TZ)
     locked: list[dict] = []
     editable: list[dict] = []
     for m in matches:
-        if base_match_id(m.get("slug")) in finished_ids or is_match_confirmed(m):
+        if (
+            base_match_id(m.get("slug")) in finished_ids
+            or is_match_confirmed(m)
+            or has_match_started(m, ref)
+        ):
             locked.append(m)
         else:
             editable.append(m)
@@ -220,7 +245,7 @@ def build_prompt(now_syd: dt.datetime, existing: dict) -> str:
     slate_str = now_syd.strftime("%a %d %b %Y").replace(" 0", " ")
     time_str = now_syd.strftime("%Y-%m-%d %H:%M %Z (%z)")
     locked_matches, editable_matches = split_existing_matches(
-        existing.get("matches", []), existing.get("results", [])
+        existing.get("matches", []), existing.get("results", []), now_syd
     )
     stale_locked_matches = [m for m in locked_matches if is_match_stale(m, now_syd)]
     active_locked_matches = [m for m in locked_matches if not is_match_stale(m, now_syd)]
