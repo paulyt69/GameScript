@@ -2451,6 +2451,46 @@ def main() -> int:
         print(f"STATIC PAGES OK: {stats['match_pages']} match page(s), {stats['sitemap_urls']} sitemap URL(s).")
         return 0
 
+    if "--settle-only" in sys.argv:
+        now_syd = dt.datetime.now(SYDNEY_TZ)
+        print(f"Running GameScript --settle-only (0 Gemini tokens) for {now_syd.isoformat()}", flush=True)
+        espn_new_results = espn_auto_settle_matches(
+            existing.get("matches", []),
+            existing.get("results", []),
+            now_syd,
+        )
+        if not espn_new_results:
+            print("Settle-only: 0 new ESPN results (0 tokens). matches.json untouched.", flush=True)
+            return 0
+        settled_ids = {base_match_id(r.get("id")) for r in espn_new_results if r.get("id")}
+        merged_results = merge_results(existing.get("results", []), espn_new_results)
+        remaining_matches = [
+            m for m in existing.get("matches", [])
+            if base_match_id(m.get("slug")) not in settled_ids
+        ]
+        candidate = {
+            "slateDate": existing.get("slateDate"),
+            "matches": remaining_matches,
+            "results": merged_results,
+        }
+        if isinstance(existing.get("editorPicks"), list) and existing["editorPicks"]:
+            candidate["editorPicks"] = copy.deepcopy(existing["editorPicks"])
+        try:
+            validate_payload(candidate, existing.get("results", []))
+            check_compliance(candidate)
+        except Exception as exc:
+            print(f"SETTLE-ONLY ABORTED (existing matches.json preserved): {exc}", file=sys.stderr, flush=True)
+            return 1
+        MATCHES_PATH.write_text(json.dumps(candidate, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        stats = generate_static_pages(candidate, Path("."))
+        print(
+            f"Settle-only complete (0 tokens): settled {len(espn_new_results)} match(es); "
+            f"matches={len(candidate['matches'])}, results={len(candidate['results'])}; "
+            f"generated {stats['match_pages']} match page(s), {stats['sitemap_urls']} sitemap URL(s).",
+            flush=True,
+        )
+        return 0
+
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         print("ERROR: GEMINI_API_KEY environment variable is not set.", file=sys.stderr, flush=True)
