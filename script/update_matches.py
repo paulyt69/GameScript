@@ -1160,36 +1160,46 @@ def format_us_tipoff(iso_str: object) -> str:
     except Exception:
         return ""
 
+def _match_non_us_venue_tz(text: str) -> str:
+    if re.search(r"go media|mount smart|mt smart|auckland|sky stadium|wellington|christchurch|eden park|auckland fc|wellington phoenix", text):
+        return "Pacific/Auckland"
+    if re.search(r"brisbane|gold coast|redcliffe|gabba|suncorp|kayo|heritage|metricon|people first|cbus", text):
+        return "Australia/Brisbane"
+    if re.search(r"adelaide", text):
+        return "Australia/Adelaide"
+    if re.search(r"perth|optus|hbf", text):
+        return "Australia/Perth"
+    if re.search(r"melbourne|mcg|marvel|docklands|aami park|junction oval|geelong|gmhba|sydney|scg|accor|allianz|commbank|engie|showground|manuka|canberra|hobart|ninja|bellerive|launceston|utas|newcastle|wollongong|gosford|polytec", text):
+        return "Australia/Sydney"
+    return ""
+
+
+def _match_us_venue_tz(text: str) -> str:
+    if re.search(r"phoenix|arizona|phx arena|footprint|suns|cardinals", text):
+        return "America/Phoenix"
+    if re.search(r"los angeles|san francisco|sacramento|portland|seattle|las vegas|golden state|crypto\.com|chase center|intuit|sofi|lumen|levi's|allegiant|clippers|lakers|warriors|kings|blazers|rams|chargers|49ers|seahawks|raiders", text):
+        return "America/Los_Angeles"
+    if re.search(r"denver|utah|salt lake|delta center|ball arena|empower field|nuggets|jazz|broncos", text):
+        return "America/Denver"
+    if re.search(r"chicago|dallas|houston|memphis|minnesota|new orleans|oklahoma|san antonio|milwaukee|american airlines|target center|fedexforum|toyota center|united center|fiserv|frost bank|smoothie king|paycom|at&t stadium|lambeau|soldier field|arrowhead|nrg stadium|us bank|caesars superdome", text):
+        return "America/Chicago"
+    if re.search(r"new york|brooklyn|boston|philadelphia|toronto|miami|orlando|atlanta|charlotte|cleveland|detroit|indiana|washington|barclays|madison square|td garden|wells fargo|scotiabank|kaseya|kia center|state farm|spectrum|rocket mortgage|little caesars|gainbridge|capital one|metlife|gillette|lincoln financial|hard rock|mercedes-benz|bank of america", text):
+        return "America/New_York"
+    return ""
+
+
 def infer_venue_tz(match: dict) -> str:
-    """Infer official local IANA timezone for a match venue."""
+    """Infer official local IANA timezone for a match venue (venue & home team checked first)."""
     explicit = str(match.get("venueTimeZone") or "").strip()
     if explicit:
         return explicit
     sport = str(match.get("sport") or "")
-    blob = " ".join([
-        str(match.get("venue") or ""),
-        str(match.get("teamA") or ""),
-        str(match.get("teamB") or ""),
-    ]).lower()
+    venue = str(match.get("venue") or "").lower()
+    team_a = str(match.get("teamA") or "").lower()
+    team_b = str(match.get("teamB") or "").lower()
     if sport in ("NBA", "NFL"):
-        if re.search(r"phoenix|arizona|footprint|suns|cardinals", blob):
-            return "America/Phoenix"
-        if re.search(r"los angeles|san francisco|sacramento|portland|seattle|las vegas|golden state|crypto\.com|chase center|intuit|sofi|lumen|levi's|allegiant|clippers|lakers|warriors|kings|blazers|rams|chargers|49ers|seahawks|raiders", blob):
-            return "America/Los_Angeles"
-        if re.search(r"denver|utah|salt lake|delta center|ball arena|empower field|nuggets|jazz|broncos", blob):
-            return "America/Denver"
-        if re.search(r"chicago|dallas|houston|memphis|minnesota|new orleans|oklahoma|san antonio|milwaukee|american airlines|target center|fedexforum|toyota center|united center|fiserv|frost bank|smoothie king|paycom|at&t stadium|lambeau|soldier field|arrowhead|nrg stadium|us bank|caesars superdome", blob):
-            return "America/Chicago"
-        return "America/New_York"
-    if re.search(r"brisbane|gold coast|redcliffe|gabba|suncorp|kayo|heritage|metricon|people first|cbus", blob):
-        return "Australia/Brisbane"
-    if re.search(r"adelaide", blob):
-        return "Australia/Adelaide"
-    if re.search(r"perth|optus|hbf", blob):
-        return "Australia/Perth"
-    if re.search(r"auckland|wellington|christchurch|mt smart|sky stadium|eden park|go media", blob):
-        return "Pacific/Auckland"
-    return "Australia/Sydney"
+        return _match_us_venue_tz(venue) or _match_us_venue_tz(team_b) or _match_us_venue_tz(team_a) or "America/New_York"
+    return _match_non_us_venue_tz(venue) or _match_non_us_venue_tz(team_a) or _match_non_us_venue_tz(team_b) or "Australia/Sydney"
 
 
 def format_venue_local_time(match: dict) -> str:
@@ -1248,6 +1258,31 @@ def format_syd_date(iso_str: object) -> str:
         return d.strftime("%a %d %b %Y, %I:%M %p %Z").replace(" 0", " ").replace("AM", "am").replace("PM", "pm")
     except Exception:
         return str(iso_str)
+
+
+def format_archive_date(iso_str: object) -> str:
+    """Format ISO timestamp as date only (no clock time or timezone) for /archive/ cards."""
+    if not iso_str:
+        return "TBC"
+    try:
+        d = parse_iso_timestamp(str(iso_str)).astimezone(SYDNEY_TZ)
+        return d.strftime("%a %d %b %Y").replace(" 0", " ")
+    except Exception:
+        return str(iso_str)
+
+
+def extract_round_label(item: dict) -> str:
+    """Extract a clean round/stage label (e.g. 'Round 10') if present on the entry."""
+    explicit = str(item.get("round") or "").strip()
+    if explicit:
+        return explicit
+    for field in ("leagueLabel", "note"):
+        val = str(item.get(field) or "")
+        m = re.search(r"\b(Round\s+\d+|Grand Final|Preliminary Final|Semi[- ]?Final|Elimination Final)\b", val, re.I)
+        if m:
+            lbl = m.group(1)
+            return lbl if lbl.lower().startswith("round") else lbl
+    return ""
 
 
 def iso_date_only(iso_str: object, fallback: str) -> str:
@@ -1446,37 +1481,44 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
               "Australia/Perth": [[480, "AWST"]],
               "Pacific/Auckland": [[720, "NZST"], [780, "NZDT"]]
             };
+            function tzOffsetMin(dt, tz) {
+              if (!tz) return -dt.getTimezoneOffset();
+              var ps = new Intl.DateTimeFormat("en-US", {
+                timeZone: tz, hour12: false,
+                year: "numeric", month: "2-digit", day: "2-digit",
+                hour: "2-digit", minute: "2-digit", second: "2-digit"
+              }).formatToParts(dt);
+              var gv = function (t) { return Number((ps.find(function (x) { return x.type === t; }) || {}).value || 0); };
+              var asUtc = Date.UTC(gv("year"), gv("month") - 1, gv("day"), gv("hour") % 24, gv("minute"), gv("second"));
+              return Math.round((asUtc - dt.getTime()) / 60000);
+            }
             function friendlyAbbr(dt, tz) {
-              if (!tz) {
-                var lp = new Intl.DateTimeFormat("en-US", { timeZoneName: "short" }).formatToParts(dt);
-                return (lp.find(function (x) { return x.type === "timeZoneName"; }) || {}).value || "";
-              }
-              var entries = tzMap[tz];
+              var resolved = tz || (Intl.DateTimeFormat().resolvedOptions().timeZone || "");
+              var entries = tzMap[resolved];
               if (entries) {
-                var ps = new Intl.DateTimeFormat("en-US", {
-                  timeZone: tz, hour12: false,
-                  year: "numeric", month: "2-digit", day: "2-digit",
-                  hour: "2-digit", minute: "2-digit", second: "2-digit"
-                }).formatToParts(dt);
-                var gv = function (t) { return Number((ps.find(function (x) { return x.type === t; }) || {}).value || 0); };
-                var asUtc = Date.UTC(gv("year"), gv("month") - 1, gv("day"), gv("hour") % 24, gv("minute"), gv("second"));
-                var off = Math.round((asUtc - dt.getTime()) / 60000);
+                var off = tzOffsetMin(dt, resolved);
                 for (var i = 0; i < entries.length; i++) {
                   if (entries[i][0] === off) return entries[i][1];
                 }
               }
-              var rp = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "short" }).formatToParts(dt);
+              var opts = { timeZoneName: "short" };
+              if (resolved) opts.timeZone = resolved;
+              var rp = new Intl.DateTimeFormat("en-US", opts).formatToParts(dt);
               return (rp.find(function (x) { return x.type === "timeZoneName"; }) || {}).value || "";
+            }
+            var vtz = el.getAttribute("data-venue-tz") || "";
+            var viewerTz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+            if (vtz && tzOffsetMin(d, vtz) === tzOffsetMin(d, viewerTz)) {
+              el.textContent = "";
+              return;
             }
             var localBase = new Intl.DateTimeFormat("en-AU", {
               weekday: "short", day: "numeric", month: "short", year: "numeric",
               hour: "numeric", minute: "2-digit", hour12: true
             }).format(d).replace(/,\s+/g, " ").replace(/\s+(am|pm)\b/i, function (_, ap) { return " " + ap.toLowerCase(); });
-            var localAbbr = friendlyAbbr(d, "");
+            var localAbbr = friendlyAbbr(d, viewerTz);
             var local = localAbbr ? (localBase + " " + localAbbr) : localBase;
-            el.textContent = (vt && vt.indexOf(local.slice(0, 10)) !== -1 && vt.split(" ").pop() === local.split(" ").pop())
-              ? ""
-              : ("Your time: " + local);
+            el.textContent = "Your time: " + local;
           } catch (e) {}
         });
       }
@@ -1718,6 +1760,14 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         style_attr = ' style="display:none"' if source == "editor" else ""
         note_text = str(r.get("note") or "")
         note_html = f'<p class="archive-note">{esc(note_text)}</p>' if note_text else ""
+        date_part = format_archive_date(r.get("startIso"))
+        round_part = extract_round_label(r)
+        meta_parts = [esc(date_part)]
+        if round_part:
+            meta_parts.append(esc(round_part))
+        meta_parts.append(f"{hits}/{leg_count} legs")
+        meta_parts.append(esc(format_read_label(lg, leg_count, r)))
+        archive_meta_html = " &middot; ".join(meta_parts)
         legs_markup = "".join(
             f'<div class="archive-leg{"" if leg.get("hit") else " missed"}">'
             f'<span class="{"leg-icon-hit" if leg.get("hit") else "leg-icon-miss"}" aria-label="{"Hit" if leg.get("hit") else "Missed"}">'
@@ -1734,7 +1784,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
             f'<div class="archive-main">'
             f'<div class="archive-title"><span class="league-pill sport-pill {sc}">{get_sport_icon_svg(lg, 11)}{esc(lg)}</span>'
             f'<span>{esc(r.get("match"))}</span></div>'
-            f'<div class="archive-meta">{esc(format_syd_date(r.get("startIso")))} &middot; {esc(r.get("venue"))} &middot; {hits}/{leg_count} legs &middot; {esc(format_read_label(lg, leg_count, r))}</div>'
+            f'<div class="archive-meta">{archive_meta_html}</div>' 
             f'</div>'
             f'<div class="archive-right">'
             f'<span class="{"badge-hit" if is_hit else "badge-miss"}">{esc(outcome)}</span>'
