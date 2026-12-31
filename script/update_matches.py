@@ -576,7 +576,7 @@ def merge_matches(
     locked_by_slug: dict[str, dict] = {}
     for m in existing_matches:
         slug = m.get("slug")
-        if slug and is_match_confirmed(m) and base_match_id(slug) not in finished_ids:
+        if slug and (is_match_confirmed(m) or has_match_started(m, now_syd)) and base_match_id(slug) not in finished_ids:
             locked_by_slug[slug] = copy.deepcopy(m)
             if now_syd is not None and is_match_stale(m, now_syd):
                 print(
@@ -1432,10 +1432,48 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
           try {
             var d = new Date(iso);
             if (isNaN(d.getTime())) return;
-            var local = new Intl.DateTimeFormat("en-AU", {
+            var tzMap = {
+              "America/New_York": [[-300, "EST"], [-240, "EDT"]],
+              "America/Chicago": [[-360, "CST"], [-300, "CDT"]],
+              "America/Denver": [[-420, "MST"], [-360, "MDT"]],
+              "America/Phoenix": [[-420, "MST"]],
+              "America/Los_Angeles": [[-480, "PST"], [-420, "PDT"]],
+              "Australia/Sydney": [[600, "AEST"], [660, "AEDT"]],
+              "Australia/Melbourne": [[600, "AEST"], [660, "AEDT"]],
+              "Australia/Hobart": [[600, "AEST"], [660, "AEDT"]],
+              "Australia/Brisbane": [[600, "AEST"]],
+              "Australia/Adelaide": [[570, "ACST"], [630, "ACDT"]],
+              "Australia/Perth": [[480, "AWST"]],
+              "Pacific/Auckland": [[720, "NZST"], [780, "NZDT"]]
+            };
+            function friendlyAbbr(dt, tz) {
+              if (!tz) {
+                var lp = new Intl.DateTimeFormat("en-US", { timeZoneName: "short" }).formatToParts(dt);
+                return (lp.find(function (x) { return x.type === "timeZoneName"; }) || {}).value || "";
+              }
+              var entries = tzMap[tz];
+              if (entries) {
+                var ps = new Intl.DateTimeFormat("en-US", {
+                  timeZone: tz, hour12: false,
+                  year: "numeric", month: "2-digit", day: "2-digit",
+                  hour: "2-digit", minute: "2-digit", second: "2-digit"
+                }).formatToParts(dt);
+                var gv = function (t) { return Number((ps.find(function (x) { return x.type === t; }) || {}).value || 0); };
+                var asUtc = Date.UTC(gv("year"), gv("month") - 1, gv("day"), gv("hour") % 24, gv("minute"), gv("second"));
+                var off = Math.round((asUtc - dt.getTime()) / 60000);
+                for (var i = 0; i < entries.length; i++) {
+                  if (entries[i][0] === off) return entries[i][1];
+                }
+              }
+              var rp = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "short" }).formatToParts(dt);
+              return (rp.find(function (x) { return x.type === "timeZoneName"; }) || {}).value || "";
+            }
+            var localBase = new Intl.DateTimeFormat("en-AU", {
               weekday: "short", day: "numeric", month: "short", year: "numeric",
-              hour: "numeric", minute: "2-digit", hour12: true, timeZoneName: "short"
-            }).format(d).replace(/,\s+/g, " ").replace(/\s+(am|pm)\s+/i, function (_, ap) { return " " + ap.toLowerCase() + " "; });
+              hour: "numeric", minute: "2-digit", hour12: true
+            }).format(d).replace(/,\s+/g, " ").replace(/\s+(am|pm)\b/i, function (_, ap) { return " " + ap.toLowerCase(); });
+            var localAbbr = friendlyAbbr(d, "");
+            var local = localAbbr ? (localBase + " " + localAbbr) : localBase;
             el.textContent = (vt && vt.indexOf(local.slice(0, 10)) !== -1 && vt.split(" ").pop() === local.split(" ").pop())
               ? ""
               : ("Your time: " + local);
@@ -1535,7 +1573,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         <span class="badge-stage{pill_extra_cls}">{esc(pill_label)}</span>
       </div>
       <h1>{esc(matchup)}</h1>
-      <p class="meta">{esc(tipoff_line)} &middot; {esc(m.get("venue"))}<span class="countdown-pill" data-countdown-iso="{esc(match_iso)}"></span></p><span class="your-time-tag" data-your-time-iso="{esc(match_iso)}" data-venue-time="{esc(venue_local_line)}"></span>
+      <p class="meta">{esc(tipoff_line)} &middot; {esc(m.get("venue"))}<span class="countdown-pill" data-countdown-iso="{esc(match_iso)}"></span></p><span class="your-time-tag" data-your-time-iso="{esc(match_iso)}" data-venue-time="{esc(venue_local_line)}" data-venue-tz="{esc(infer_venue_tz(m))}"></span>
     </section>
 {"".join(stage_blocks)}
 {related_html}"""
