@@ -1011,6 +1011,16 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
   font-size: 0.78rem; font-weight: 700; color: var(--emerald-bright); text-decoration: none;
 }
 .archive-full-link:hover { text-decoration: underline; }
+.your-time-tag { font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px; display: block; }
+.countdown-pill {
+  display: inline-flex; align-items: center; margin-left: 6px;
+  font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  color: #a7f3d0; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(52, 211, 153, 0.28);
+  white-space: nowrap; vertical-align: middle;
+}
+.countdown-pill.started {
+  color: #fde68a; background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.3);
+}
 .filter-btn {
   flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;
   font-size: 0.76rem; font-weight: 700; color: var(--muted);
@@ -1149,6 +1159,50 @@ def format_us_tipoff(iso_str: object) -> str:
         return d.strftime("%a %d %b, %I:%M %p %Z").replace(" 0", " ").replace("AM", "am").replace("PM", "pm")
     except Exception:
         return ""
+
+def infer_venue_tz(match: dict) -> str:
+    """Infer official local IANA timezone for a match venue."""
+    explicit = str(match.get("venueTimeZone") or "").strip()
+    if explicit:
+        return explicit
+    sport = str(match.get("sport") or "")
+    blob = " ".join([
+        str(match.get("venue") or ""),
+        str(match.get("teamA") or ""),
+        str(match.get("teamB") or ""),
+    ]).lower()
+    if sport in ("NBA", "NFL"):
+        if re.search(r"phoenix|arizona|footprint|suns|cardinals", blob):
+            return "America/Phoenix"
+        if re.search(r"los angeles|san francisco|sacramento|portland|seattle|las vegas|golden state|crypto\.com|chase center|intuit|sofi|lumen|levi's|allegiant|clippers|lakers|warriors|kings|blazers|rams|chargers|49ers|seahawks|raiders", blob):
+            return "America/Los_Angeles"
+        if re.search(r"denver|utah|salt lake|delta center|ball arena|empower field|nuggets|jazz|broncos", blob):
+            return "America/Denver"
+        if re.search(r"chicago|dallas|houston|memphis|minnesota|new orleans|oklahoma|san antonio|milwaukee|american airlines|target center|fedexforum|toyota center|united center|fiserv|frost bank|smoothie king|paycom|at&t stadium|lambeau|soldier field|arrowhead|nrg stadium|us bank|caesars superdome", blob):
+            return "America/Chicago"
+        return "America/New_York"
+    if re.search(r"brisbane|gold coast|redcliffe|gabba|suncorp|kayo|heritage|metricon|people first|cbus", blob):
+        return "Australia/Brisbane"
+    if re.search(r"adelaide", blob):
+        return "Australia/Adelaide"
+    if re.search(r"perth|optus|hbf", blob):
+        return "Australia/Perth"
+    if re.search(r"auckland|wellington|christchurch|mt smart|sky stadium|eden park|go media", blob):
+        return "Pacific/Auckland"
+    return "Australia/Sydney"
+
+
+def format_venue_local_time(match: dict) -> str:
+    """Format a match's startIso in its official venue local timezone."""
+    iso_str = match.get("startIso")
+    if not iso_str:
+        return "TBC"
+    try:
+        from zoneinfo import ZoneInfo
+        d = parse_iso_timestamp(str(iso_str)).astimezone(ZoneInfo(infer_venue_tz(match)))
+        return d.strftime("%a %d %b %Y, %I:%M %p %Z").replace(" 0", " ").replace("AM", "am").replace("PM", "pm")
+    except Exception:
+        return format_syd_date(iso_str)
 
 
 def dated_match_slug(item: dict) -> str:
@@ -1349,6 +1403,50 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
     seen_slugs: set[str] = set()
     match_pages_written = 0
 
+    PREVIEW_TIME_JS = """  <script>
+    (function () {
+      function updateTimes() {
+        var now = Date.now();
+        document.querySelectorAll("[data-countdown-iso]").forEach(function (el) {
+          var iso = el.getAttribute("data-countdown-iso");
+          if (!iso) return;
+          var t = new Date(iso).getTime();
+          if (isNaN(t)) return;
+          var diff = t - now;
+          if (diff <= 0) {
+            el.textContent = "Started";
+            el.classList.add("started");
+            return;
+          }
+          var mins = Math.max(1, Math.ceil(diff / 60000));
+          var d = Math.floor(mins / 1440);
+          var h = Math.floor((mins % 1440) / 60);
+          var m = mins % 60;
+          el.textContent = d > 0 ? ("Starts in " + d + "d " + h + "h") : (h > 0 ? ("Starts in " + h + "h " + m + "m") : ("Starts in " + m + "m"));
+          el.classList.remove("started");
+        });
+        document.querySelectorAll("[data-your-time-iso]").forEach(function (el) {
+          var iso = el.getAttribute("data-your-time-iso");
+          var vt = el.getAttribute("data-venue-time") || "";
+          if (!iso) return;
+          try {
+            var d = new Date(iso);
+            if (isNaN(d.getTime())) return;
+            var local = new Intl.DateTimeFormat("en-AU", {
+              weekday: "short", day: "numeric", month: "short", year: "numeric",
+              hour: "numeric", minute: "2-digit", hour12: true, timeZoneName: "short"
+            }).format(d).replace(/,\s+/g, " ").replace(/\s+(am|pm)\s+/i, function (_, ap) { return " " + ap.toLowerCase() + " "; });
+            el.textContent = (vt && vt.indexOf(local.slice(0, 10)) !== -1 && vt.split(" ").pop() === local.split(" ").pop())
+              ? ""
+              : ("Your time: " + local);
+          } catch (e) {}
+        });
+      }
+      updateTimes();
+      setInterval(updateTimes, 60000);
+    })();
+  </script>"""
+
     # 1. Active matches
     for m in matches:
         slug = dated_match_slug(m)
@@ -1418,8 +1516,9 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         reads_lbl = format_read_label(sport, len(active_stage.get("reads") or []))
         stage_blocks = [render_stage_panel(active_stage, "Match Read", reads_lbl, status_banner)] if active_stage else []
 
-        us_tip = format_us_tipoff(m.get("startIso")) if sport in ("NBA", "NFL") else ""
-        tipoff_line = f"{format_syd_date(m.get('startIso'))} ({us_tip})" if us_tip else format_syd_date(m.get("startIso"))
+        venue_local_line = format_venue_local_time(m)
+        match_iso = str(m.get("startIso") or "")
+        tipoff_line = venue_local_line
         related_html = render_related_html(
             [str(m.get("teamA") or "").lower(), str(m.get("teamB") or "").lower()],
             slug,
@@ -1436,14 +1535,14 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         <span class="badge-stage{pill_extra_cls}">{esc(pill_label)}</span>
       </div>
       <h1>{esc(matchup)}</h1>
-      <p class="meta">{esc(tipoff_line)} &middot; {esc(m.get("venue"))}</p>
+      <p class="meta">{esc(tipoff_line)} &middot; {esc(m.get("venue"))}<span class="countdown-pill" data-countdown-iso="{esc(match_iso)}"></span></p><span class="your-time-tag" data-your-time-iso="{esc(match_iso)}" data-venue-time="{esc(venue_local_line)}"></span>
     </section>
 {"".join(stage_blocks)}
 {related_html}"""
 
         page_dir = matches_dir / slug
         page_dir.mkdir(parents=True, exist_ok=True)
-        (page_dir / "index.html").write_text(render_static_shell(title, desc, canonical, body), encoding="utf-8")
+        (page_dir / "index.html").write_text(render_static_shell(title, desc, canonical, body, extra_script=PREVIEW_TIME_JS), encoding="utf-8")
         sitemap_entries.append((canonical, iso_date_only(m.get("startIso"), today_str)))
         match_pages_written += 1
 
