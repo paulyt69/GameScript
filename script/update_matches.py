@@ -757,6 +757,8 @@ def compute_result_tally(r: dict) -> tuple[int, int, int]:
 
 
 def format_result_badge_text(outcome: str, void_count: int) -> str:
+    if outcome == "Pending":
+        return "PENDING"
     if outcome == "Void" or void_count > 0:
         return "VOID"
     return outcome
@@ -1706,7 +1708,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         title = f"{matchup} Result ({hits}/{leg_count}) | GameScript"
         desc = f"Verified {league} result for {matchup}: {badge_txt} ({hits}/{leg_count} legs{void_suffix}). {r.get('note') or ''}".strip()[:158]
 
-        badge_cls = "badge-void" if (outcome == "Void" or void_count > 0) else ("badge-hit" if outcome == "Hit" else "badge-miss")
+        badge_cls = "badge-void" if (outcome in ("Pending", "Void") or void_count > 0) else ("badge-hit" if outcome == "Hit" else "badge-miss")
         def _static_leg_html(leg: dict) -> str:
             if is_leg_void(leg):
                 vr = str(leg.get("voidReason") or "Void").strip()
@@ -1771,7 +1773,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         title = f"{matchup} — Editor's Pick ({hits}/{leg_count}) | GameScript"
         desc = f"Personal Editor's Pick ({league}) for {matchup}: {badge_txt} ({hits}/{leg_count} legs{void_suffix}). Tracked separately from core GameScript model reads."[:158]
 
-        badge_cls = "badge-void" if (outcome == "Void" or void_count > 0) else ("badge-hit" if outcome == "Hit" else "badge-miss")
+        badge_cls = "badge-void" if (outcome in ("Pending", "Void") or void_count > 0) else ("badge-hit" if outcome == "Hit" else "badge-miss")
         def _ep_leg_html(leg: dict) -> str:
             if is_leg_void(leg):
                 vr = str(leg.get("voidReason") or "Void").strip()
@@ -1847,7 +1849,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         outcome = str(r.get("outcome") or "")
         is_hit = outcome == "Hit"
         is_void_card = outcome == "Void"
-        badge_cls = "badge-void" if (is_void_card or void_count > 0) else ("badge-hit" if is_hit else "badge-miss")
+        badge_cls = "badge-void" if (outcome == "Pending" or is_void_card or void_count > 0) else ("badge-hit" if is_hit else "badge-miss")
         badge_txt = format_result_badge_text(outcome, void_count)
         style_attr = ' style="display:none"' if source == "editor" else ""
         note_text = str(r.get("note") or "")
@@ -1883,7 +1885,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         return (
             f'<div class="archive-card sport-card-accent {sc}" '
             f'data-source="{esc(source)}" data-league="{esc(lg)}" '
-            f'data-hit="{1 if is_hit else 0}" data-hits="{hits}" data-legs="{leg_count}"{style_attr}>'
+            f'data-pending="{1 if outcome == "Pending" else 0}" data-hit="{1 if is_hit else 0}" data-hits="{hits}" data-legs="{leg_count}"{style_attr}>'
             f'<button type="button" class="archive-toggle" aria-expanded="false">'
             f'<div class="archive-main">'
             f'<div class="archive-title"><span class="league-pill sport-pill {sc}">{get_sport_icon_svg(lg, 11)}{esc(lg)}</span>'
@@ -1968,6 +1970,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
           var show = sameSrc && matchesSport(activeFilter, card.getAttribute("data-league") || "");
           card.style.display = show ? "" : "none";
           if (show) {
+            if (card.getAttribute("data-pending") === "1") return;
             count++;
             lHit += Number(card.getAttribute("data-hits") || 0);
             lTot += Number(card.getAttribute("data-legs") || 0);
