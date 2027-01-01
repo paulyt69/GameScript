@@ -2029,7 +2029,8 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         var shown = 0, count = 0, full = 0, lHit = 0, lTot = 0, pending = 0;
         cards.forEach(function (card) {
           var src = card.getAttribute("data-source") || "model";
-          var matchSrc = (activeSource === "model") ? true : (src === "editor");
+          var isPend = card.getAttribute("data-pending") === "1";
+          var matchSrc = (activeSource === "model") ? !(src === "editor" && isPend) : (src === "editor");
           var show = matchSrc && matchesSport(activeFilter, card.getAttribute("data-league") || "");
           card.style.display = show ? "" : "none";
           if (show) {
