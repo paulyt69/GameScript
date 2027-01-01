@@ -139,13 +139,13 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
   color: #a7f3d0; background: rgba(16, 185, 129, 0.11); border: 1px solid rgba(52, 211, 153, 0.3);
 }
 @keyframes gsLivePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
-.live-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #6ee7b7; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.5); }
-.live-dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px rgba(52, 211, 153, 0.85); animation: gsLivePulse 1.3s ease-in-out infinite; display: inline-block; }
-.live-note-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 8px; padding: 7px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 600; color: #d1fae5; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(52, 211, 153, 0.3); }
+.live-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #fca5a5; background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.55); }
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.85); animation: gsLivePulse 1.3s ease-in-out infinite; display: inline-block; }
+.live-note-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 8px; padding: 7px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 600; color: #f1f5f9; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.28); border-left: 3px solid #ef4444; }
 .live-updated-ts { font-size: 0.7rem; font-weight: 600; color: #94a3b8; white-space: nowrap; }
 .read-live-stat { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; margin-left: 6px; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; color: #fde68a; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(251, 191, 36, 0.4); }
 .read-idx.hit { color: #052e1e; background: #34d399; border-color: #34d399; }
-.read-idx.live { color: #6ee7b7; background: rgba(16, 185, 129, 0.18); border-color: rgba(52, 211, 153, 0.6); }
+.read-idx.live { color: #fca5a5; background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.55); }
 .related-list { display: flex; flex-direction: column; gap: 8px; }
 .related-link {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -320,15 +320,15 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
       <a href="https://gamescript.com.au/archive/">Full Archive</a>
       <button type="button" class="share-pill-btn" data-share-btn data-share-title="Brisbane Heat vs Hobart Hurricanes" data-share-text="Brisbane Heat vs Hobart Hurricanes — Free GameScript Read (no paywalls)" data-share-url="https://gamescript.com.au/matches/bbl-heat-hurricanes-2027-01-01/"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg><span class="share-label">Share</span></button>
     </div>
-    <section class="hero sport-card-accent sport-cricket">
+    <section class="hero sport-card-accent sport-cricket" data-live-kind="match" data-live-slug="bbl-heat-hurricanes-2027-01-01">
       <div class="hero-top">
         <span class="league-pill sport-pill sport-cricket"><span class="sport-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M7.2 7.2c2.2 2.4 3.4 4.1 5.6 6.5"></path><path d="M11.2 11.2c2.2 2.4 3.4 4.1 5.6 6.5" stroke-dasharray="1.8 2"></path><path d="M6.8 9.2l2.1-2.1"></path><path d="M15.1 17.1l2.1-2.1"></path></svg></span>BBL|16</span>
-        
+        <span data-live-badge-slot="1"><span class="live-badge"><span class="live-dot" aria-hidden="true"></span>LIVE UPDATES</span></span>
         <span class="badge-stage badge-live">In Progress</span>
       </div>
       <h1>Brisbane Heat vs Hobart Hurricanes</h1>
       <p class="meta">Fri 1 Jan 2027, 6:15 pm AEST &middot; The Gabba, Brisbane<span class="countdown-pill" data-countdown-iso="2027-01-01T19:15:00+11:00"></span></p><span class="your-time-tag" data-your-time-iso="2027-01-01T19:15:00+11:00" data-venue-time="Fri 1 Jan 2027, 6:15 pm AEST" data-venue-tz="Australia/Brisbane"></span>
-      
+      <div data-live-note-slot="1"><div class="live-note-bar"><span>LIVE - Hurricanes finish 7/155</span><span class="live-updated-ts">Updated 9:03 pm AEDT</span></div></div>
     </section>
     <section class="panel">
       <h2>Match Read <span class="panel-badge">4-Leg Same-Game Read</span></h2>
@@ -336,7 +336,7 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
       <p class="script-text">True Gabba bounce rewards clean-hitting top-order batters while offering steady seam movement for tall quicks bowling at the top and death.</p>
       <div class="cond-grid" style="margin-bottom:12px"><div class="cond-chip"><div class="cond-label">First Ball</div><div class="cond-value">7:15 PM AEDT</div></div><div class="cond-chip"><div class="cond-label">Bat Flip</div><div class="cond-value">6:45 PM AEDT (est.)</div></div><div class="cond-chip"><div class="cond-label">Venue</div><div class="cond-value">The Gabba, Brisbane</div></div></div>
       <p class="meta" style="margin-bottom:10px">Match underway &middot; Pre-game read locked for tracking.</p>
-      <div><div class="read-row"><span class="read-idx">1</span><div style="flex:1"><div class="read-head"><div><span class="read-player">Max Bryant</span><span class="read-team">HEA</span></div><span class="read-angle">20+ Runs</span></div><div class="read-rat">Thrives on the true Gabba pace and bounce inside the opening six overs.</div><div style="display:flex;flex-wrap:wrap;align-items:center;"></div></div></div><div class="read-row"><span class="read-idx">2</span><div style="flex:1"><div class="read-head"><div><span class="read-player">Xavier Bartlett</span><span class="read-team">HEA</span></div><span class="read-angle">1+ Wicket</span></div><div class="read-rat">Premier new-ball and death bowler for Brisbane on his home deck.</div><div style="display:flex;flex-wrap:wrap;align-items:center;"></div></div></div><div class="read-row"><span class="read-idx">3</span><div style="flex:1"><div class="read-head"><div><span class="read-player">Ben McDermott</span><span class="read-team">HUR</span></div><span class="read-angle">20+ Runs</span></div><div class="read-rat">Reliable top-order anchor with strong historical strike output on fast Australian pitches.</div><div style="display:flex;flex-wrap:wrap;align-items:center;"></div></div></div><div class="read-row"><span class="read-idx">4</span><div style="flex:1"><div class="read-head"><div><span class="read-player">Billy Stanlake</span><span class="read-team">HUR</span></div><span class="read-angle">1+ Wicket</span></div><div class="read-rat">Extra bounce at the Gabba suits his high-release seam bowling profile.</div><div style="display:flex;flex-wrap:wrap;align-items:center;"></div></div></div></div>
+      <div><div class="read-row" data-live-leg-idx="0"><span class="read-idx" data-live-icon="1" aria-label="Pending">&#9675;</span><div style="flex:1"><div class="read-head"><div><span class="read-player">Max Bryant</span><span class="read-team">HEA</span></div><span class="read-angle">20+ Runs</span></div><div class="read-rat">Thrives on the true Gabba pace and bounce inside the opening six overs.</div><div style="display:flex;flex-wrap:wrap;align-items:center;"><span data-live-stat-slot="1"></span></div></div></div><div class="read-row" data-live-leg-idx="1"><span class="read-idx hit" data-live-icon="1" aria-label="Hit">&#10003;</span><div style="flex:1"><div class="read-head"><div><span class="read-player">Xavier Bartlett</span><span class="read-team">HEA</span></div><span class="read-angle">1+ Wicket</span></div><div class="read-rat">Premier new-ball and death bowler for Brisbane on his home deck.</div><div style="display:flex;flex-wrap:wrap;align-items:center;"><span data-live-stat-slot="1"><span class="read-live-stat">2/33</span></span></div></div></div><div class="read-row" data-live-leg-idx="2"><span class="read-idx miss" data-live-icon="1" aria-label="Miss">&#10005;</span><div style="flex:1"><div class="read-head"><div><span class="read-player">Ben McDermott</span><span class="read-team">HUR</span></div><span class="read-angle">20+ Runs</span></div><div class="read-rat">Reliable top-order anchor with strong historical strike output on fast Australian pitches.</div><div style="display:flex;flex-wrap:wrap;align-items:center;"><span data-live-stat-slot="1"><span class="read-live-stat">17 (17)</span></span></div></div></div><div class="read-row" data-live-leg-idx="3"><span class="read-idx" data-live-icon="1" aria-label="Pending">&#9675;</span><div style="flex:1"><div class="read-head"><div><span class="read-player">Billy Stanlake</span><span class="read-team">HUR</span></div><span class="read-angle">1+ Wicket</span></div><div class="read-rat">Extra bounce at the Gabba suits his high-release seam bowling profile.</div><div style="display:flex;flex-wrap:wrap;align-items:center;"><span data-live-stat-slot="1"></span></div></div></div></div>
     </section>
     <section class="panel" aria-label="Related past reads">
       <h2>Related Past Reads <span class="panel-badge">4</span></h2>
@@ -488,6 +488,164 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
           fallbackCopy();
         }
       });
+    })();
+  </script>
+  <script>
+    (function () {
+      var hero = document.querySelector("[data-live-kind][data-live-slug]");
+      if (!hero) return;
+      var kind = hero.getAttribute("data-live-kind") || "";
+      var targetSlug = hero.getAttribute("data-live-slug") || "";
+      if (!kind || !targetSlug) return;
+
+      function escHtml(v) {
+        return String(v == null ? "" : v)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function epSlug(ep) {
+        var raw = String((ep && (ep.slug || ep.id)) || "").trim().toLowerCase();
+        if (!raw) return "";
+        if (raw.indexOf("editor-") === 0) return raw;
+        if (raw.indexOf("ed-") === 0) return "editor-" + raw.slice(3);
+        return "editor-" + raw;
+      }
+
+      function matchSlugWithDate(m) {
+        var s = String((m && m.slug) || "").trim();
+        var iso = String((m && m.startIso) || "");
+        var d = iso.slice(0, 10);
+        if (d && s && s.indexOf(d) === -1) return s + "-" + d;
+        return s;
+      }
+
+      function fmtAedt(iso) {
+        if (!iso) return "";
+        var dt = new Date(iso);
+        if (isNaN(dt.getTime())) return "";
+        try {
+          var base = new Intl.DateTimeFormat("en-AU", {
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true,
+            timeZone: "Australia/Sydney"
+          }).format(dt).replace(/\s+(am|pm)\b/i, function (_, ap) { return " " + ap.toLowerCase(); });
+          var tz = new Intl.DateTimeFormat("en-AU", {
+            timeZoneName: "short",
+            timeZone: "Australia/Sydney"
+          }).formatToParts(dt).find(function (p) { return p.type === "timeZoneName"; });
+          return "Updated " + base + " " + (tz ? tz.value : "AEDT");
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function isLive(item, legs) {
+        if (!item) return false;
+        if (item.liveUpdates === true) return true;
+        if (String(item.liveNote || "").trim()) return true;
+        return (legs || []).some(function (l) {
+          var st = String((l && l.liveState) || "pending").toLowerCase();
+          return Boolean(l && String(l.liveStat || "").trim()) || (st && st !== "pending");
+        });
+      }
+
+      function activeReads(m) {
+        var stages = (m && m.stages) || {};
+        var def = String((m && m.defaultStage) || "").toLowerCase();
+        if (def && stages[def] && Array.isArray(stages[def].reads)) return stages[def].reads;
+        if (stages.confirmed && Array.isArray(stages.confirmed.reads)) return stages.confirmed.reads;
+        if (stages.early && Array.isArray(stages.early.reads)) return stages.early.reads;
+        return [];
+      }
+
+      function applyLive(item, legs, isEditor) {
+        var live = isLive(item, legs);
+        var badgeSlot = hero.querySelector("[data-live-badge-slot]");
+        if (badgeSlot) {
+          badgeSlot.innerHTML = live
+            ? '<span class="live-badge"><span class="live-dot" aria-hidden="true"></span>LIVE UPDATES</span>'
+            : "";
+        }
+        var noteSlot = hero.querySelector("[data-live-note-slot]");
+        if (noteSlot) {
+          var note = String((item && item.liveNote) || "").trim();
+          var ts = fmtAedt(item && item.liveUpdatedAt);
+          if (live && (note || ts)) {
+            noteSlot.innerHTML = '<div class="live-note-bar"><span>' +
+              escHtml(note || "Live tracking active") + '</span>' +
+              (ts ? '<span class="live-updated-ts">' + escHtml(ts) + '</span>' : '') + '</div>';
+          } else {
+            noteSlot.innerHTML = "";
+          }
+        }
+        document.querySelectorAll("[data-live-leg-idx]").forEach(function (row) {
+          var idx = Number(row.getAttribute("data-live-leg-idx"));
+          var leg = legs[idx];
+          if (!leg) return;
+          var st = String(leg.liveState || "").trim().toLowerCase();
+          var iconEl = row.querySelector("[data-live-icon]");
+          if (iconEl) {
+            if (st === "hit") {
+              iconEl.className = "read-idx hit";
+              iconEl.setAttribute("aria-label", "Hit");
+              iconEl.innerHTML = "&#10003;";
+            } else if (st === "miss") {
+              iconEl.className = "read-idx miss";
+              iconEl.setAttribute("aria-label", "Miss");
+              iconEl.innerHTML = "&#10005;";
+            } else if (st === "void") {
+              iconEl.className = "read-idx void";
+              iconEl.setAttribute("aria-label", "Void");
+              iconEl.innerHTML = "&#8856;";
+            } else if (st === "live") {
+              iconEl.className = "read-idx live";
+              iconEl.setAttribute("aria-label", "Live");
+              iconEl.innerHTML = '<span class="live-dot" aria-hidden="true"></span>';
+            } else if (live) {
+              iconEl.className = isEditor ? "read-idx void" : "read-idx";
+              iconEl.setAttribute("aria-label", "Pending");
+              iconEl.innerHTML = "&#9675;";
+            }
+          }
+          var labelEl = row.querySelector("[data-live-state-label]");
+          if (labelEl && isEditor) {
+            var lbl = st === "live" ? "Live" : (st === "hit" ? "Hit" : (st === "miss" ? "Miss" : (st === "void" ? "Void" : "Pending")));
+            var col = (st === "live" || st === "hit") ? "#6EE7B7" : (st === "miss" ? "#FECACA" : "#FCD34D");
+            labelEl.textContent = lbl;
+            labelEl.style.color = col;
+          }
+          var statSlot = row.querySelector("[data-live-stat-slot]");
+          if (statSlot) {
+            var stat = String(leg.liveStat || "").trim();
+            statSlot.innerHTML = stat ? '<span class="read-live-stat">' + escHtml(stat) + '</span>' : "";
+          }
+        });
+      }
+
+      fetch("/matches.json?t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data) return;
+          if (kind === "editor") {
+            var eps = Array.isArray(data.editorPicks) ? data.editorPicks : [];
+            var ep = eps.find(function (x) {
+              return epSlug(x) === targetSlug || String(x.slug || "") === targetSlug || String(x.id || "") === targetSlug;
+            });
+            if (ep) applyLive(ep, Array.isArray(ep.legs) ? ep.legs : [], true);
+          } else if (kind === "match") {
+            var ms = Array.isArray(data.matches) ? data.matches : [];
+            var m = ms.find(function (x) {
+              return matchSlugWithDate(x) === targetSlug || String(x.slug || "") === targetSlug;
+            });
+            if (m) applyLive(m, activeReads(m), false);
+          }
+        })
+        .catch(function () {});
     })();
   </script>
 </body>

@@ -139,13 +139,13 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
   color: #a7f3d0; background: rgba(16, 185, 129, 0.11); border: 1px solid rgba(52, 211, 153, 0.3);
 }
 @keyframes gsLivePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
-.live-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #6ee7b7; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.5); }
-.live-dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px rgba(52, 211, 153, 0.85); animation: gsLivePulse 1.3s ease-in-out infinite; display: inline-block; }
-.live-note-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 8px; padding: 7px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 600; color: #d1fae5; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(52, 211, 153, 0.3); }
+.live-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #fca5a5; background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.55); }
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.85); animation: gsLivePulse 1.3s ease-in-out infinite; display: inline-block; }
+.live-note-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 8px; padding: 7px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 600; color: #f1f5f9; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.28); border-left: 3px solid #ef4444; }
 .live-updated-ts { font-size: 0.7rem; font-weight: 600; color: #94a3b8; white-space: nowrap; }
 .read-live-stat { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; margin-left: 6px; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; color: #fde68a; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(251, 191, 36, 0.4); }
 .read-idx.hit { color: #052e1e; background: #34d399; border-color: #34d399; }
-.read-idx.live { color: #6ee7b7; background: rgba(16, 185, 129, 0.18); border-color: rgba(52, 211, 153, 0.6); }
+.read-idx.live { color: #fca5a5; background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.55); }
 .related-list { display: flex; flex-direction: column; gap: 8px; }
 .related-link {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -320,17 +320,17 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
       <a href="https://gamescript.com.au/archive/#editor-picks">Editor&#39;s Picks Archive</a>
       <button type="button" class="share-pill-btn" data-share-btn data-share-title="Sydney Roosters Women vs Brisbane Broncos Women" data-share-text="Sydney Roosters Women vs Brisbane Broncos Women — Free GameScript Editor&#x27;s Pick (no paywalls)" data-share-url="https://gamescript.com.au/matches/editor-nrlw-gf-2026-roosters-broncos-2026-10-04/"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg><span class="share-label">Share</span></button>
     </div>
-    <section class="hero sport-card-accent sport-nrl">
+    <section class="hero sport-card-accent sport-nrl" data-live-kind="editor" data-live-slug="editor-nrlw-gf-2026-roosters-broncos-2026-10-04">
       <div class="hero-top">
         <span class="league-pill sport-pill sport-nrl"><span class="sport-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="10" ry="6.2" transform="rotate(-18 12 12)"></ellipse><path d="M4.2 14.6c4.2-2.6 11.4-4.9 15.6-5.2"></path></svg></span>NRLW</span>
         <span class="badge-editor">Editor&#39;s Pick</span>
-        
+        <span data-live-badge-slot="1"></span>
         <span class="badge-miss">3 Legs Short · 0/3</span>
       </div>
       <h1>Sydney Roosters Women vs Brisbane Broncos Women</h1>
       <p class="meta">Sun 4 Oct 2026, 4:00 pm AEDT &middot; Accor Stadium, Sydney</p>
       <p class="meta" style="margin-top:6px">Personal editor selection. Past results do not indicate future outcomes.</p>
-      
+      <div data-live-note-slot="1"></div>
     </section>
     <section class="panel">
       <h2>Editor&#39;s Pick Breakdown <span class="panel-badge">3-Leg Editor&#x27;s Pick · 0/3 Legs Hit</span></h2>

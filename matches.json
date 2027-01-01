@@ -2,64 +2,6 @@
   "slateDate": "Fri 1 Jan 2027",
   "matches": [
     {
-      "slug": "aleague-wanderers-macarthur",
-      "sport": "A-League",
-      "leagueLabel": "A-League Men",
-      "readType": "same-game",
-      "teamA": "Western Sydney Wanderers",
-      "teamB": "Macarthur FC",
-      "shortA": "WSW",
-      "shortB": "MAC",
-      "startIso": "2027-01-01T19:00:00+11:00",
-      "venue": "CommBank Stadium, Sydney",
-      "defaultStage": "early",
-      "statusGroup": "early",
-      "isSample": false,
-      "anglePreview": "Western Sydney Attacking Tempo",
-      "stages": {
-        "early": {
-          "badgeText": "Early Read",
-          "updated": "2027-01-01 09:35 AEDT",
-          "diffNote": null,
-          "script": "A high-energy derby at CommBank Stadium typically brings open transitional stretches and steady shot volume from both forward lines.",
-          "conditions": [
-            {
-              "label": "Kick-off",
-              "value": "7:00 PM AEDT"
-            },
-            {
-              "label": "Venue",
-              "value": "CommBank Stadium"
-            },
-            {
-              "label": "Lineups",
-              "value": "Pending ~60m prior"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Brandon Borrello",
-              "team": "WSW",
-              "angle": "1+ Shot on Target",
-              "rationale": "Relentless forward runner consistently getting on the end of home attacking moves."
-            },
-            {
-              "player": "Bozhidar Kraev",
-              "team": "WSW",
-              "angle": "1+ Shot",
-              "rationale": "Arrives late into the box regularly during sustained home possession spells."
-            },
-            {
-              "player": "Marin Jakolis",
-              "team": "MAC",
-              "angle": "1+ Shot",
-              "rationale": "Primary wide threat for Macarthur cutting inside onto his favoured foot."
-            }
-          ]
-        }
-      }
-    },
-    {
       "slug": "bbl-heat-hurricanes",
       "sport": "BBL",
       "leagueLabel": "BBL|16",
@@ -554,6 +496,35 @@
     }
   ],
   "results": [
+    {
+      "id": "aleague-wanderers-macarthur",
+      "startIso": "2027-01-01T19:00:00+11:00",
+      "league": "A-League",
+      "match": "Western Sydney Wanderers vs Macarthur FC",
+      "venue": "CommBank Stadium, Sydney",
+      "hits": 1,
+      "legCount": 1,
+      "outcome": "Hit",
+      "note": "WSW 3 - MAC 1 — All 1 active legs hit cleanly (2 Void).",
+      "legs": [
+        {
+          "text": "Brandon Borrello (1+ Shot on Target) — 1 SOT",
+          "hit": true
+        },
+        {
+          "text": "Bozhidar Kraev (1+ Shot) — Did not play",
+          "hit": false,
+          "void": true,
+          "voidReason": "Did not play"
+        },
+        {
+          "text": "Marin Jakolis (1+ Shot) — Did not play",
+          "hit": false,
+          "void": true,
+          "voidReason": "Did not play"
+        }
+      ]
+    },
     {
       "id": "bbl-renegades-sixers",
       "startIso": "2027-01-01T16:00:00+11:00",
