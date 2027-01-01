@@ -306,6 +306,7 @@ Return ONLY a single valid JSON object with EXACTLY these 3 top-level keys (do N
 Strict GameScript Rules:
 - Return ONLY raw JSON (no markdown fences, no commentary, no trailing commas).
 - Keep every "script" concise (1-2 punchy sentences) and every "rationale" short (1 brief sentence). NEVER put live in-game scores or in-progress player stats (e.g., "already past 30 points late in the 3Q") inside pre-game "reads" rationales.
+- ALWAYS include the "form" key on every read you generate/refresh: a concise, verified 1-line stat (max 60 chars, factual only, e.g. "Last 5: 4/5 hit · avg 24.6 pts" or "Last 5: 3/5 hit · 9 sixes"). Use web search to confirm recent game logs; set "form": "" ONLY if recent stats are genuinely unavailable — never invent numbers.
 - ZERO mentions of gambling, betting, wagering, bookmakers, odds, stakes, payouts, bonus bets, promo labels, operators, or meta-omission phrases.
 - ZERO dollar signs ($) or "guaranteed" phrasing.
 Sport-by-Sport Analysis Playbooks (public-safe wording only; apply strictly when building reads & scripts):
@@ -321,7 +322,7 @@ Sport-by-Sport Analysis Playbooks (public-safe wording only; apply strictly when
 - All "startIso" fields MUST be ISO-8601 strings ending with "+11:00" (AEDT) or "+10:00" (AEST), e.g., "2026-12-29T19:15:00+11:00".
 - Match schema keys: "slug", "sport", "leagueLabel", "readType" (one of "same-game", "first-innings", "standalone", "exact-score", "single" — allow 1-2 "standalone" reads whenever no genuinely correlated same-game script stands out), "teamA", "teamB", "shortA", "shortB", "startIso", "venue", "defaultStage", "statusGroup", "isSample" (false), "anglePreview", "stages".
 - LEAN SINGLE-CARD CONFIRMATION RULE: For unconfirmed "early" matches (and all "Cricket-INTL" matches), output ONLY "stages": {{"early": ...}} and omit "stages.confirmed". When lineups/toss confirm with NO leg changes, do NOT regenerate a duplicate "stages.confirmed" object — simply set "defaultStage": "confirmed", "statusGroup": "confirmed", and a concise "confirmationNote" (e.g., "Lineups confirmed: no changes, read stands." or "Post-toss confirmed: no changes, read stands." for Cricket). Only provide "stages.confirmed" + "whatChanged" (one punchy sentence) if a leg actually needs to change.
-- Each stage keys: "badgeText", "updated", "diffNote" (string or null), "script", "conditions" (list of 2-4 {{"label", "value"}}), "reads" (list of {{"player", "team", "angle", "rationale"}} plus optional "form": max 60 chars, factual only e.g. "Last 5: 4/5 hit · avg 24.6 pts" — omit or "" if unverified, never guess).
+- Each stage keys: "badgeText", "updated", "diffNote" (string or null), "script", "conditions" (list of 2-4 {{"label", "value"}}), "reads" (list of {{"player", "team", "angle", "rationale", "form"}}).
 - newResults item keys: "id", "startIso", "league", "readType" (same allowed values), "match", "venue", "hits" (active hits excluding void legs), "legCount" (active non-void leg count), "outcome" ("Hit", "1 Leg Short", "X Legs Short", or "Void" if all legs void), "note", "legs" (list of {{"text", "hit": true/false}} or optional {{"text", "hit": false, "void": true, "voidReason": "<short factual reason>"}} — use void for cricket "Did not face a ball" / "Did not bat", NRL/AFL "Injured 1st half" / "Did not play", A-League/NBA/NFL "Did not play", or "Match abandoned").
 
 STALE PAST LOCKED MATCHES (>5h past kickoff — MUST settle into "newResults" now using the exact same slug as "id"; if a single niche stat is unavailable in standard box scores or the player exited early, mark that leg hit: false with an honest note rather than leaving the match stuck as upcoming):
@@ -714,6 +715,33 @@ def merge_matches(
         if prev and prev.get("editorPick") and not inc.get("editorPick"):
             inc = copy.deepcopy(inc)
             inc["editorPick"] = copy.deepcopy(prev["editorPick"])
+        if prev:
+            for lk in ("liveUpdates", "liveNote", "liveUpdatedAt"):
+                if lk in prev and lk not in inc:
+                    inc = copy.deepcopy(inc)
+                    inc[lk] = copy.deepcopy(prev[lk])
+            prev_stages = prev.get("stages") or {}
+            inc_stages = inc.get("stages") or {}
+            for st_key, inc_st in inc_stages.items():
+                prev_st = prev_stages.get(st_key)
+                if not isinstance(inc_st, dict) or not isinstance(prev_st, dict):
+                    continue
+                prev_reads = prev_st.get("reads") or []
+                inc_reads = inc_st.get("reads") or []
+                prev_by_key = {
+                    (str(r.get("player") or "").strip().lower(), str(r.get("angle") or "").strip().lower()): r
+                    for r in prev_reads if isinstance(r, dict)
+                }
+                for ri, r_inc in enumerate(inc_reads):
+                    if not isinstance(r_inc, dict):
+                        continue
+                    r_prev = prev_by_key.get((str(r_inc.get("player") or "").strip().lower(), str(r_inc.get("angle") or "").strip().lower()))
+                    if r_prev is None and ri < len(prev_reads) and isinstance(prev_reads[ri], dict):
+                        r_prev = prev_reads[ri]
+                    if r_prev:
+                        for lrk in ("liveStat", "liveState"):
+                            if lrk in r_prev and lrk not in r_inc:
+                                r_inc[lrk] = r_prev[lrk]
         merged_by_slug[slug] = inc
 
     def _sort_key(m: dict) -> tuple[int, float, str]:
@@ -753,6 +781,10 @@ def validate_stage(stage: dict, label: str, sport: str) -> None:
                 raise ValueError(f"{label}: invalid read field '{rk}' in {read!r}")
         if read.get("form") is not None and not isinstance(read.get("form"), str):
             raise ValueError(f"{label}: optional read field 'form' must be a string in {read!r}")
+        if read.get("liveStat") is not None and not isinstance(read.get("liveStat"), str):
+            raise ValueError(f"{label}: optional read field 'liveStat' must be a string in {read!r}")
+        if read.get("liveState") is not None and str(read.get("liveState")).strip().lower() not in ("", "pending", "live", "hit", "miss", "void"):
+            raise ValueError(f"{label}: invalid optional read field 'liveState' in {read!r}")
         if sport in ("BBL", "WBBL"):
             market = f"{read['player']} {read['angle']}"
             if BBL_BANNED_TOTAL_RE.search(market):
@@ -1054,6 +1086,14 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
   font-size: 0.7rem; font-weight: 700; letter-spacing: 0.01em;
   color: #a7f3d0; background: rgba(16, 185, 129, 0.11); border: 1px solid rgba(52, 211, 153, 0.3);
 }
+@keyframes gsLivePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
+.live-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #6ee7b7; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.5); }
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px rgba(52, 211, 153, 0.85); animation: gsLivePulse 1.3s ease-in-out infinite; display: inline-block; }
+.live-note-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 8px; padding: 7px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 600; color: #d1fae5; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(52, 211, 153, 0.3); }
+.live-updated-ts { font-size: 0.7rem; font-weight: 600; color: #94a3b8; white-space: nowrap; }
+.read-live-stat { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; margin-left: 6px; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; color: #fde68a; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(251, 191, 36, 0.4); }
+.read-idx.hit { color: #052e1e; background: #34d399; border-color: #34d399; }
+.read-idx.live { color: #6ee7b7; background: rgba(16, 185, 129, 0.18); border-color: rgba(52, 211, 153, 0.6); }
 .related-list { display: flex; flex-direction: column; gap: 8px; }
 .related-link {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -1598,23 +1638,88 @@ def _form_pill(rd: dict) -> str:
     return f'<div class="read-form">{esc(val)}</div>' if val else ""
 
 
+def _is_item_live(item: dict, legs: list[dict] | None = None) -> bool:
+    if item.get("liveUpdates") is True:
+        return True
+    if str(item.get("liveNote") or "").strip():
+        return True
+    for l in (legs or []):
+        if isinstance(l, dict):
+            st = str(l.get("liveState") or "pending").strip().lower()
+            if str(l.get("liveStat") or "").strip() or (st and st != "pending"):
+                return True
+    return False
+
+
+def _format_live_updated_aedt(iso: object) -> str:
+    raw = str(iso or "").strip()
+    if not raw:
+        return ""
+    try:
+        dt_obj = parse_iso_timestamp(raw).astimezone(SYDNEY_TZ)
+        hour_12 = dt_obj.hour % 12 or 12
+        ampm = "am" if dt_obj.hour < 12 else "pm"
+        tz_lbl = dt_obj.tzname() or "AEDT"
+        return f"Updated {hour_12}:{dt_obj.minute:02d} {ampm} {tz_lbl}"
+    except Exception:
+        return ""
+
+
+def _render_live_badge() -> str:
+    return '<span class="live-badge"><span class="live-dot" aria-hidden="true"></span>LIVE UPDATES</span>'
+
+
+def _render_live_note_bar(item: dict, legs: list[dict] | None = None) -> str:
+    if not _is_item_live(item, legs):
+        return ""
+    note = str(item.get("liveNote") or "").strip()
+    ts = _format_live_updated_aedt(item.get("liveUpdatedAt"))
+    if not note and not ts:
+        return ""
+    note_html = f"<span>{esc(note)}</span>" if note else "<span>Live tracking active</span>"
+    ts_html = f'<span class="live-updated-ts">{esc(ts)}</span>' if ts else ""
+    return f'<div class="live-note-bar">{note_html}{ts_html}</div>'
+
+
+def _render_live_stat_pill(leg: dict) -> str:
+    val = str(leg.get("liveStat") or "").strip()
+    return f'<span class="read-live-stat">{esc(val)}</span>' if val else ""
+
+
+def _live_leg_idx_html(leg: dict, fallback_idx: int, is_live: bool = False) -> str:
+    st = str(leg.get("liveState") or "").strip().lower()
+    if st == "hit":
+        return '<span class="read-idx hit" aria-label="Hit">&#10003;</span>'
+    if st == "miss":
+        return '<span class="read-idx miss" aria-label="Miss">&#10005;</span>'
+    if st == "void":
+        return '<span class="read-idx void" aria-label="Void">&#8856;</span>'
+    if st == "live":
+        return '<span class="read-idx live" aria-label="Live"><span class="live-dot" aria-hidden="true"></span></span>'
+    if is_live:
+        return '<span class="read-idx" aria-label="Pending">&#9675;</span>'
+    return f'<span class="read-idx">{fallback_idx}</span>'
+
+
 def render_stage_panel(stage: dict, title: str, badge: str, status_banner_html: str = "") -> str:
     conds_html = "".join(
         f'<div class="cond-chip"><div class="cond-label">{esc(c.get("label"))}</div>'
         f'<div class="cond-value">{esc(c.get("value"))}</div></div>'
         for c in (stage.get("conditions") or [])
     )
+    stage_reads = stage.get("reads") or []
+    any_leg_live = _is_item_live({}, stage_reads)
     reads_html = "".join(
         f'<div class="read-row">'
-        f'<span class="read-idx">{i + 1}</span>'
+        f'{_live_leg_idx_html(rd, i + 1, any_leg_live)}'
         f'<div style="flex:1">'
         f'<div class="read-head"><div><span class="read-player">{esc(rd.get("player"))}</span>'
         f'<span class="read-team">{esc(rd.get("team"))}</span></div>'
         f'<span class="read-angle">{esc(rd.get("angle"))}</span></div>'
         f'<div class="read-rat">{esc(rd.get("rationale"))}</div>'
-        f'{_form_pill(rd)}'
+        f'<div style="display:flex;flex-wrap:wrap;align-items:center;">{_form_pill(rd)}{_render_live_stat_pill(rd)}</div>'
         f'</div></div>'
-        for i, rd in enumerate(stage.get("reads") or [])
+        for i, rd in enumerate(stage_reads)
     )
     return f"""    <section class="panel">
       <h2>{esc(title)} <span class="panel-badge">{esc(badge)}</span></h2>
@@ -1816,6 +1921,9 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
             f"{matchup} — Free GameScript Read (no paywalls)",
             canonical,
         )
+        active_is_live = _is_item_live(m, active_stage.get("reads") or [])
+        live_badge_html = _render_live_badge() if active_is_live else ""
+        live_note_html = _render_live_note_bar(m, active_stage.get("reads") or [])
         body = f"""    <div class="back-row">
       <a href="{SITE_URL}/">&larr; Live Slate</a>
       <span>&middot;</span>
@@ -1825,10 +1933,12 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
     <section class="hero sport-card-accent {get_sport_class(sport)}">
       <div class="hero-top">
         <span class="league-pill sport-pill {get_sport_class(sport)}">{get_sport_icon_svg(sport, 12)}{esc(m.get("leagueLabel") or sport)}</span>
+        {live_badge_html}
         <span class="badge-stage{pill_extra_cls}">{esc(pill_label)}</span>
       </div>
       <h1>{esc(matchup)}</h1>
       <p class="meta">{esc(tipoff_line)} &middot; {esc(m.get("venue"))}<span class="countdown-pill" data-countdown-iso="{esc(match_iso)}"></span></p><span class="your-time-tag" data-your-time-iso="{esc(match_iso)}" data-venue-time="{esc(venue_local_line)}" data-venue-tz="{esc(infer_venue_tz(m))}"></span>
+      {live_note_html}
     </section>
 {"".join(stage_blocks)}
 {related_html}"""
@@ -1956,11 +2066,15 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
                     f'</div>'
                 )
             if is_pending_ep:
+                lst = str(leg.get("liveState") or "").strip().lower()
+                st_lbl = "Live" if lst == "live" else ("Hit" if lst == "hit" else ("Miss" if lst == "miss" else ("Void" if lst == "void" else "Pending")))
+                st_col = "#6EE7B7" if lst in ("live", "hit") else ("#FECACA" if lst == "miss" else "#FCD34D")
+                idx_html = _live_leg_idx_html(leg, 0, True) if lst else '<span class="read-idx void" aria-label="Pending">&#9675;</span>'
                 return (
                     f'<div class="read-row">'
-                    f'<span class="read-idx void" aria-label="Pending">&#9675;</span>'
+                    f'{idx_html}'
                     f'<div style="flex:1"><div class="read-player">{esc(leg.get("text"))}</div>'
-                    f'<div class="meta" style="color:#FCD34D">Pending</div></div>'
+                    f'<div class="meta" style="color:{st_col};display:flex;align-items:center;flex-wrap:wrap;gap:6px;">{st_lbl}{_render_live_stat_pill(leg)}</div></div>'
                     f'</div>'
                 )
             ok = leg.get("hit") is True
@@ -1987,11 +2101,13 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
       <div class="hero-top">
         <span class="league-pill sport-pill {get_sport_class(league)}">{get_sport_icon_svg(league, 12)}{esc(league)}</span>
         <span class="badge-editor">Editor&#39;s Pick</span>
+        {_render_live_badge() if _is_item_live(ep, ep.get("legs") or []) else ""}
         <span class="{badge_cls}">{esc(ep_hero_badge)}</span>
       </div>
       <h1>{esc(matchup)}</h1>
       <p class="meta">{esc(format_syd_date(ep.get("startIso")))} &middot; {esc(ep.get("venue"))}</p>
       <p class="meta" style="margin-top:6px">Personal editor selection. Past results do not indicate future outcomes.</p>
+      {_render_live_note_bar(ep, ep.get("legs") or [])}
     </section>
     <section class="panel">
       <h2>Editor&#39;s Pick Breakdown <span class="panel-badge">{esc(ep_panel_badge)}</span></h2>
