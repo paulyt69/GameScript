@@ -170,64 +170,6 @@
       }
     },
     {
-      "slug": "nba-knicks-suns",
-      "sport": "NBA",
-      "leagueLabel": "NBA",
-      "readType": "same-game",
-      "teamA": "New York Knicks",
-      "teamB": "Phoenix Suns",
-      "shortA": "NYK",
-      "shortB": "PHX",
-      "startIso": "2027-01-01T13:00:00+11:00",
-      "venue": "Mortgage Matchup Center, Phoenix",
-      "defaultStage": "early",
-      "statusGroup": "early",
-      "isSample": false,
-      "anglePreview": "Star Scoring & Glass Control",
-      "stages": {
-        "early": {
-          "badgeText": "Early Read",
-          "updated": "2027-01-01 09:35 AEDT",
-          "diffNote": null,
-          "script": "Two evenly matched clubs square off in Phoenix, setting up heavy usage for both lead guards alongside consistent interior rebounding from New York.",
-          "conditions": [
-            {
-              "label": "Tip-off",
-              "value": "1:00 PM AEDT"
-            },
-            {
-              "label": "Venue",
-              "value": "Mortgage Matchup Center"
-            },
-            {
-              "label": "Status",
-              "value": "Pre-tip check pending"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Jalen Brunson",
-              "team": "NYK",
-              "angle": "20+ Points",
-              "rationale": "Carries primary half-court creation in a tight road matchup."
-            },
-            {
-              "player": "Devin Booker",
-              "team": "PHX",
-              "angle": "20+ Points",
-              "rationale": "Leads Phoenix's scoring attack in a nationally televised home spot."
-            },
-            {
-              "player": "Karl-Anthony Towns",
-              "team": "NYK",
-              "angle": "8+ Rebounds",
-              "rationale": "Primary defensive rebounder for New York in a close four-quarter script."
-            }
-          ]
-        }
-      }
-    },
-    {
       "slug": "aleague-auckland-adelaide",
       "sport": "A-League",
       "leagueLabel": "A-League Men",
@@ -477,6 +419,31 @@
     }
   ],
   "results": [
+    {
+      "id": "nba-knicks-suns",
+      "startIso": "2027-01-01T13:00:00+11:00",
+      "league": "NBA",
+      "match": "New York Knicks vs Phoenix Suns",
+      "venue": "Mortgage Matchup Center, Phoenix",
+      "hits": 3,
+      "legCount": 3,
+      "outcome": "Hit",
+      "note": "PHX 121 - NY 102 — All 3 active legs hit cleanly.",
+      "legs": [
+        {
+          "text": "Jalen Brunson (20+ Points) — 24 pts",
+          "hit": true
+        },
+        {
+          "text": "Devin Booker (20+ Points) — 37 pts",
+          "hit": true
+        },
+        {
+          "text": "Karl-Anthony Towns (8+ Rebounds) — 20 reb",
+          "hit": true
+        }
+      ]
+    },
     {
       "id": "nba-nuggets-timberwolves",
       "startIso": "2027-01-01T08:00:00+11:00",
