@@ -2700,6 +2700,69 @@
         return "";
       }
 
+      function findPendingEditorPicksForMatch(m) {
+        if (!Array.isArray(EDITOR_PICKS) || !EDITOR_PICKS.length) return [];
+        const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+        const a = norm(m.teamA);
+        const b = norm(m.teamB);
+        const mDay = getDayKeyAndLabel(m.startIso).key;
+        return EDITOR_PICKS.filter((ep) => {
+          if (ep.outcome !== "Pending") return false;
+          const epMatch = norm(ep.match);
+          const epDay = getDayKeyAndLabel(ep.startIso).key;
+          return a && b && epMatch.includes(a) && epMatch.includes(b) && (epDay === mDay || !mDay || !epDay);
+        });
+      }
+
+      function renderPendingEditorPickSlateCard(ep, parentMatch) {
+        const league = parentMatch ? parentMatch.sport : ep.league;
+        const leagueBadgeText = parentMatch ? parentMatch.leagueLabel : ep.league;
+        const totalLegs = (ep.legs || []).length || ep.legCount || 0;
+        const parts = String(ep.match || "").split(/\s+vs\s+/i);
+        const matchupHtml = parts.length === 2
+          ? `${escapeHtml(parts[0])}<span class="teams-vs">vs</span>${escapeHtml(parts[1])}`
+          : escapeHtml(ep.match || "");
+        const timeInfo = parentMatch
+          ? getMatchDualTimeHtml(parentMatch)
+          : escapeHtml(formatArchiveDate(ep.startIso));
+        const venueText = ep.venue || (parentMatch ? parentMatch.venue : "");
+        return `
+          <a class="match-card ${getSportClass(league)}" href="./matches/${escapeHtml(editorPickSlug(ep))}/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;">
+            <div class="card-top">
+              <div class="league-row">
+                <span class="league-pill sport-tinted ${getSportClass(league)}">${getSportIconSvg(league, 12)}${escapeHtml(leagueBadgeText)}</span>
+                <span class="editor-pick-pill">Editor&rsquo;s Pick</span>
+              </div>
+              <span class="void-badge">PENDING</span>
+            </div>
+
+            <div class="matchup">
+              <div class="teams-line">${matchupHtml}</div>
+              <div class="meta-line">
+                <span class="meta-item">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  ${timeInfo}
+                </span>
+                ${venueText ? `<span class="meta-item">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                  ${escapeHtml(venueText)}
+                </span>` : ""}
+              </div>
+            </div>
+
+            ${ep.note ? `<div class="angle-preview">${escapeHtml(ep.note)}</div>` : ""}
+
+            <div class="card-footer">
+              <span>${totalLegs}-Leg Editor&rsquo;s Pick</span>
+              <span class="card-cta">
+                Open pick
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </span>
+            </div>
+          </a>
+        `;
+      }
+
       function renderMatchCard(m) {
         const isConfirmed = isMatchConfirmedStatus(m);
         const { stage: stageData } = getActiveStage(m);
@@ -2772,7 +2835,7 @@
           ? EDITOR_PICKS.map((r) => ({ ...r, _isEditor: true }))
           : [
               ...PRE_LAUNCH_RESULTS.map((r) => ({ ...r, _isEditor: false })),
-              ...EDITOR_PICKS.map((r) => ({ ...r, _isEditor: true }))
+              ...EDITOR_PICKS.filter((r) => r.outcome !== "Pending").map((r) => ({ ...r, _isEditor: true }))
             ].sort((a, b) => _sortTs(b) - _sortTs(a));
         const visibleResults = sourceList.filter((r) => matchesActiveFilter(r.league));
         if (!visibleResults.length) {
@@ -2948,6 +3011,7 @@
       function renderFeedView() {
         const filtered = MATCHES.filter((m) => matchesActiveFilter(m.sport));
         const dateGroups = groupMatchesByDate(filtered);
+        const matchedPendingIds = new Set();
 
         let groupsHtml = dateGroups.map((group) => {
           const isTbc = group.key === "TBC";
@@ -2959,12 +3023,31 @@
                 <span class="date-divider-line" aria-hidden="true"></span>
                 <span class="date-divider-count">${escapeHtml(countLabel)}</span>
               </div>
-              <div class="cards-grid">${group.items.map(renderMatchCard).join("")}</div>
+              <div class="cards-grid">${group.items.map((m) => {
+                const matchedEps = findPendingEditorPicksForMatch(m);
+                matchedEps.forEach((ep) => matchedPendingIds.add(ep.id));
+                return renderMatchCard(m) + matchedEps.map((ep) => renderPendingEditorPickSlateCard(ep, m)).join("");
+              }).join("")}</div>
             </section>
           `;
         }).join("");
 
-        if (!filtered.length) {
+        const orphanPending = (Array.isArray(EDITOR_PICKS) ? EDITOR_PICKS : [])
+          .filter((ep) => ep.outcome === "Pending" && !matchedPendingIds.has(ep.id) && matchesActiveFilter(ep.league));
+        if (orphanPending.length) {
+          groupsHtml += `
+            <section class="date-group" aria-label="Pending Editor's Picks">
+              <div class="date-divider">
+                <span class="date-divider-label">Pending Editor&rsquo;s Picks</span>
+                <span class="date-divider-line" aria-hidden="true"></span>
+                <span class="date-divider-count">${orphanPending.length} ${orphanPending.length === 1 ? "pick" : "picks"}</span>
+              </div>
+              <div class="cards-grid">${orphanPending.map((ep) => renderPendingEditorPickSlateCard(ep, null)).join("")}</div>
+            </section>
+          `;
+        }
+
+        if (!filtered.length && !orphanPending.length) {
           groupsHtml = `
             <div class="empty-state">
               <span class="empty-state-icon" aria-hidden="true">
