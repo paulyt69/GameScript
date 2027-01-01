@@ -2069,8 +2069,8 @@
         {
           "text": "Spencer Johnson (Heat) — 1+ Wicket",
           "hit": false,
-          "liveState": "live",
-          "liveStat": "0/26 off 3."
+          "liveState": "miss",
+          "liveStat": "0/37"
         },
         {
           "text": "Nathan Ellis (Hurricanes) — 1+ Wicket",
@@ -2090,8 +2090,8 @@
         }
       ],
       "liveUpdates": true,
-      "liveNote": "LIVE - Hurricanes batting first.",
-      "liveUpdatedAt": "2027-01-01T09:50:52.113Z"
+      "liveNote": "LIVE - Hurricanes finish 7/155",
+      "liveUpdatedAt": "2027-01-01T10:04:17.501Z"
     },
     {
       "id": "ed-bbl-renegades-thunder-2026-12-27",
