@@ -18,6 +18,21 @@ on:
         required: false
         type: boolean
         default: false
+      live_stats_only:
+        description: "Fetch live scores & player stats from public feeds (0 Gemini tokens)"
+        required: false
+        type: boolean
+        default: false
+      match_slug:
+        description: "Optional single match slug to update (post-toss or live stats)"
+        required: false
+        type: string
+        default: ""
+      lineup_hint:
+        description: "Optional confirmed XI / batting order / starters for single-match update"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -39,8 +54,28 @@ jobs:
         if: ${{ github.event.schedule == '0 5 * * *' || inputs.settle_only == true || github.event.inputs.settle_only == 'true' }}
         run: python script/update_matches.py --settle-only
 
+      - name: Run zero-token live stats fetch
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.settle_only != true && github.event.inputs.settle_only != 'true' && (inputs.live_stats_only == true || github.event.inputs.live_stats_only == 'true') }}
+        env:
+          MATCH_SLUG: ${{ inputs.match_slug }}
+        run: |
+          if [ -n "$MATCH_SLUG" ]; then
+            python script/update_matches.py --live-stats --match-slug "$MATCH_SLUG"
+          else
+            python script/update_matches.py --live-stats
+          fi
+
+      - name: Run single-match update
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.settle_only != true && github.event.inputs.settle_only != 'true' && inputs.live_stats_only != true && github.event.inputs.live_stats_only != 'true' && inputs.match_slug != '' && inputs.match_slug != null }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-helium
+          MATCH_SLUG: ${{ inputs.match_slug }}
+          LINEUP_HINT: ${{ inputs.lineup_hint }}
+        run: python script/update_matches.py --match-slug "$MATCH_SLUG" --lineup-hint "$LINEUP_HINT"
+
       - name: Run matches.json auto-updater
-        if: ${{ github.event.schedule != '0 5 * * *' && inputs.settle_only != true && github.event.inputs.settle_only != 'true' }}
+        if: ${{ github.event.schedule != '0 5 * * *' && inputs.settle_only != true && github.event.inputs.settle_only != 'true' && inputs.live_stats_only != true && github.event.inputs.live_stats_only != 'true' && (github.event_name != 'workflow_dispatch' || inputs.match_slug == '' || inputs.match_slug == null) }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: gemini-helium
