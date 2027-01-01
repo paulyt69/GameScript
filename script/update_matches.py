@@ -1041,6 +1041,12 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
   padding: 4px 10px; border-radius: 999px;
   color: #fde68a; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.38);
 }
+.editor-pick-pill {
+  display: inline-flex; align-items: center;
+  font-size: 0.64rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+  color: #e2e8f0; background: rgba(148, 163, 184, 0.16); border: 1px solid rgba(148, 163, 184, 0.42);
+}
 .archive-card {
   background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm);
   margin-bottom: 9px; overflow: hidden; transition: border-color .15s, background .15s;
@@ -1443,13 +1449,20 @@ def render_related_html(teams: list[str], current_slug: str, all_results: list[d
     items = []
     for r in related:
         r_slug = dated_match_slug(r)
-        badge_cls = "badge-hit" if r.get("outcome") == "Hit" else "badge-miss"
+        hits, leg_count, void_count = compute_result_tally(r)
+        outcome = str(r.get("outcome") or "")
+        badge_cls = "badge-void" if (outcome in ("Pending", "Void") or void_count > 0) else ("badge-hit" if outcome == "Hit" else "badge-miss")
+        badge_txt = format_result_badge_text(outcome, void_count)
+        badge_label = badge_txt if outcome == "Pending" else f"{badge_txt} ({hits}/{leg_count})"
+        date_part = format_archive_date(r.get("startIso"))
+        round_part = extract_round_label(r)
+        meta_part = f"{esc(date_part)} &middot; {esc(round_part)}" if round_part else esc(date_part)
         items.append(
             f'<a class="related-link" href="{SITE_URL}/matches/{esc(r_slug)}/">'
             f'<span><span class="league-pill sport-pill {get_sport_class(r.get("league"))}" style="margin-right:7px">{get_sport_icon_svg(r.get("league"), 11)}{esc(r.get("league"))}</span>'
             f'<strong>{esc(r.get("match"))}</strong> '
-            f'<span class="meta">&middot; {esc(format_syd_date(r.get("startIso")))}</span></span>'
-            f'<span class="{badge_cls}">{esc(r.get("outcome"))} ({int(r.get("hits", 0))}/{int(r.get("legCount", 0))})</span>'
+            f'<span class="meta">&middot; {meta_part}</span></span>'
+            f'<span class="{badge_cls}">{esc(badge_label)}</span>'
             f'</a>'
         )
     return f"""    <section class="panel" aria-label="Related past reads">
@@ -1770,8 +1783,25 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         outcome = str(ep.get("outcome") or "")
         badge_txt = format_result_badge_text(outcome, void_count)
         void_suffix = f" · {void_count} Void" if void_count > 0 else ""
-        title = f"{matchup} — Editor's Pick ({hits}/{leg_count}) | GameScript"
-        desc = f"Personal Editor's Pick ({league}) for {matchup}: {badge_txt} ({hits}/{leg_count} legs{void_suffix}). Tracked separately from core GameScript model reads."[:158]
+        raw_legs_n = len(ep.get("legs") or []) or leg_count
+        ep_label = f"{raw_legs_n}-Leg Editor's Pick"
+        is_pending_ep = outcome == "Pending"
+        ep_hero_badge = badge_txt if is_pending_ep else f"{badge_txt} · {hits}/{leg_count}"
+        ep_panel_badge = (
+            f"{ep_label} · {raw_legs_n} {'leg' if raw_legs_n == 1 else 'legs'} · Pending"
+            if is_pending_ep
+            else f"{ep_label} · {hits}/{leg_count} Legs Hit{void_suffix}"
+        )
+        title = (
+            f"{matchup} — Editor's Pick (Pending) | GameScript"
+            if is_pending_ep
+            else f"{matchup} — Editor's Pick ({hits}/{leg_count}) | GameScript"
+        )
+        desc = (
+            f"Pre-match {ep_label} ({league}) for {matchup}: {raw_legs_n} legs · Pending."
+            if is_pending_ep
+            else f"Editor's Pick ({league}) for {matchup}: {badge_txt} ({hits}/{leg_count} legs{void_suffix})."
+        )[:158]
 
         badge_cls = "badge-void" if (outcome in ("Pending", "Void") or void_count > 0) else ("badge-hit" if outcome == "Hit" else "badge-miss")
         def _ep_leg_html(leg: dict) -> str:
@@ -1783,6 +1813,14 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
                     f'<div style="flex:1"><div class="read-player">{esc(leg.get("text"))}'
                     f'<span class="void-pill">VOID &middot; {esc(vr)}</span></div>'
                     f'<div class="meta" style="color:#F59E0B">Void &middot; {esc(vr)}</div></div>'
+                    f'</div>'
+                )
+            if is_pending_ep:
+                return (
+                    f'<div class="read-row">'
+                    f'<span class="read-idx void" aria-label="Pending">&#9675;</span>'
+                    f'<div style="flex:1"><div class="read-player">{esc(leg.get("text"))}</div>'
+                    f'<div class="meta" style="color:#FCD34D">Pending</div></div>'
                     f'</div>'
                 )
             ok = leg.get("hit") is True
@@ -1803,14 +1841,14 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
       <div class="hero-top">
         <span class="league-pill sport-pill {get_sport_class(league)}">{get_sport_icon_svg(league, 12)}{esc(league)}</span>
         <span class="badge-editor">Editor&#39;s Pick</span>
-        <span class="{badge_cls}">{esc(badge_txt)} &middot; {hits}/{leg_count}</span>
+        <span class="{badge_cls}">{esc(ep_hero_badge)}</span>
       </div>
       <h1>{esc(matchup)}</h1>
       <p class="meta">{esc(format_syd_date(ep.get("startIso")))} &middot; {esc(ep.get("venue"))}</p>
-      <p class="meta" style="margin-top:6px">Personal editor selection tracked separately from the core GameScript model record. Past results do not indicate future outcomes.</p>
+      <p class="meta" style="margin-top:6px">Personal editor selection. Past results do not indicate future outcomes.</p>
     </section>
     <section class="panel">
-      <h2>Editor&#39;s Pick Breakdown <span class="panel-badge">{esc(format_read_label(league, len(ep.get("legs") or []) or leg_count, ep))} &middot; {hits}/{leg_count} Legs Hit{esc(void_suffix)}</span></h2>
+      <h2>Editor&#39;s Pick Breakdown <span class="panel-badge">{esc(ep_panel_badge)}</span></h2>
       <p class="script-text">{esc(ep.get("note"))}</p>
       <div>{legs_html}</div>
     </section>"""
@@ -1851,7 +1889,6 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         is_void_card = outcome == "Void"
         badge_cls = "badge-void" if (outcome == "Pending" or is_void_card or void_count > 0) else ("badge-hit" if is_hit else "badge-miss")
         badge_txt = format_result_badge_text(outcome, void_count)
-        style_attr = ' style="display:none"' if source == "editor" else ""
         note_text = str(r.get("note") or "")
         note_html = f'<p class="archive-note">{esc(note_text)}</p>' if note_text else ""
         date_part = format_archive_date(r.get("startIso"))
@@ -1859,10 +1896,16 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         meta_parts = [esc(date_part)]
         if round_part:
             meta_parts.append(esc(round_part))
-        meta_parts.append(f"{hits}/{leg_count} legs")
-        if void_count > 0:
-            meta_parts.append(f"{void_count} Void")
-        meta_parts.append(esc(format_read_label(lg, len(r.get("legs") or []) or leg_count, r)))
+        raw_legs_n = len(r.get("legs") or []) or leg_count
+        if outcome == "Pending":
+            meta_parts.append(f"{raw_legs_n} {'leg' if raw_legs_n == 1 else 'legs'}")
+            meta_parts.append("Pending")
+        else:
+            meta_parts.append(f"{hits}/{leg_count} legs")
+            if void_count > 0:
+                meta_parts.append(f"{void_count} Void")
+        lbl_text = f"{raw_legs_n}-Leg Editor's Pick" if source == "editor" else format_read_label(lg, raw_legs_n, r)
+        meta_parts.append(esc(lbl_text))
         archive_meta_html = " &middot; ".join(meta_parts)
         def _arch_leg_html(leg: dict) -> str:
             if is_leg_void(leg):
@@ -1871,6 +1914,13 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
                     f'<div class="archive-leg void">'
                     f'<span class="leg-icon-void" aria-label="Void">&#8856;</span>'
                     f'<span>{esc(leg.get("text"))}<span class="void-pill">VOID &middot; {esc(vr)}</span></span>'
+                    f'</div>'
+                )
+            if outcome == "Pending":
+                return (
+                    f'<div class="archive-leg">'
+                    f'<span class="leg-icon-void" style="color:#FCD34D" aria-label="Pending">&#9675;</span>'
+                    f'<span>{esc(leg.get("text"))}</span>'
                     f'</div>'
                 )
             ok = leg.get("hit") is True
@@ -1882,13 +1932,15 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
                 f'</div>'
             )
         legs_markup = "".join(_arch_leg_html(leg) for leg in (r.get("legs") or []))
+        ep_pill_html = '<span class="editor-pick-pill">Editor&#39;s Pick</span>' if source == "editor" else ""
         return (
             f'<div class="archive-card sport-card-accent {sc}" '
             f'data-source="{esc(source)}" data-league="{esc(lg)}" '
-            f'data-pending="{1 if outcome == "Pending" else 0}" data-hit="{1 if is_hit else 0}" data-hits="{hits}" data-legs="{leg_count}"{style_attr}>'
+            f'data-pending="{1 if outcome == "Pending" else 0}" data-hit="{1 if is_hit else 0}" data-hits="{hits}" data-legs="{leg_count}">'
             f'<button type="button" class="archive-toggle" aria-expanded="false">'
             f'<div class="archive-main">'
             f'<div class="archive-title"><span class="league-pill sport-pill {sc}">{get_sport_icon_svg(lg, 11)}{esc(lg)}</span>'
+            f'{ep_pill_html}'
             f'<span>{esc(r.get("match"))}</span></div>'
             f'<div class="archive-meta">{archive_meta_html}</div>' 
             f'</div>'
@@ -1905,8 +1957,18 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
             f'</div>'
         )
 
-    model_rows_html = "".join(_archive_card_html(r, "model", dated_match_slug(r)) for r in results)
-    editor_rows_html = "".join(_archive_card_html(ep, "editor", editor_pick_slug(ep)) for ep in editor_picks)
+    def _arch_sort_key(item_tuple: tuple[dict, str, str]) -> float:
+        try:
+            return parse_iso_timestamp(str(item_tuple[0].get("startIso") or "")).timestamp()
+        except Exception:
+            return 0.0
+
+    combined_archive_items = (
+        [(r, "model", dated_match_slug(r)) for r in results]
+        + [(ep, "editor", editor_pick_slug(ep)) for ep in editor_picks]
+    )
+    combined_archive_items.sort(key=_arch_sort_key, reverse=True)
+    archive_rows_html = "".join(_archive_card_html(item, src, slug_val) for item, src, slug_val in combined_archive_items)
     source_tabs_html = (
         '<div class="ed-toggle-row" id="archiveSourceTabs" role="tablist" aria-label="Results source">'
         '<button type="button" class="ed-toggle-btn active" data-source-tab="model" role="tab" aria-selected="true">GameScript Reads</button>'
@@ -1923,7 +1985,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
     </section>
     {source_tabs_html}
     <div class="archive-filters" id="archiveFilters" role="tablist" aria-label="Filter archive by sport">{filters_html}</div>
-    <div id="archiveList">{model_rows_html}{editor_rows_html}</div>
+    <div id="archiveList">{archive_rows_html}</div>
     <p class="meta" id="archiveEmpty" style="display:none;padding:18px 0;text-align:center">No archived results for this sport yet.</p>"""
 
     archive_js = """  <script>
@@ -1964,21 +2026,27 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
       }
 
       function render() {
-        var count = 0, full = 0, lHit = 0, lTot = 0;
+        var shown = 0, count = 0, full = 0, lHit = 0, lTot = 0, pending = 0;
         cards.forEach(function (card) {
-          var sameSrc = (card.getAttribute("data-source") || "model") === activeSource;
-          var show = sameSrc && matchesSport(activeFilter, card.getAttribute("data-league") || "");
+          var src = card.getAttribute("data-source") || "model";
+          var matchSrc = (activeSource === "model") ? true : (src === "editor");
+          var show = matchSrc && matchesSport(activeFilter, card.getAttribute("data-league") || "");
           card.style.display = show ? "" : "none";
           if (show) {
-            if (card.getAttribute("data-pending") === "1") return;
+            shown++;
+            if (src !== activeSource) return;
+            if (card.getAttribute("data-pending") === "1") { pending++; return; }
             count++;
             lHit += Number(card.getAttribute("data-hits") || 0);
             lTot += Number(card.getAttribute("data-legs") || 0);
             if (card.getAttribute("data-hit") === "1") full++;
           }
         });
-        emptyEl.style.display = count ? "none" : "block";
-        summaryEl.textContent = count ? (full + "/" + count + " Full Hits · " + lHit + "/" + lTot + " Legs Hit") : "0 Results";
+        emptyEl.style.display = shown ? "none" : "block";
+        var pSuf = pending > 0 ? (" · " + pending + " Pending") : "";
+        summaryEl.textContent = count
+          ? (full + "/" + count + " Full Hits · " + lHit + "/" + lTot + " Legs Hit" + pSuf)
+          : (pending > 0 ? (pending + " Pending") : "0 Results");
       }
 
       if (tabBar) {
