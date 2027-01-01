@@ -1087,13 +1087,13 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
   color: #a7f3d0; background: rgba(16, 185, 129, 0.11); border: 1px solid rgba(52, 211, 153, 0.3);
 }
 @keyframes gsLivePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
-.live-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #6ee7b7; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.5); }
-.live-dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px rgba(52, 211, 153, 0.85); animation: gsLivePulse 1.3s ease-in-out infinite; display: inline-block; }
-.live-note-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 8px; padding: 7px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 600; color: #d1fae5; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(52, 211, 153, 0.3); }
+.live-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #fca5a5; background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.55); }
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.85); animation: gsLivePulse 1.3s ease-in-out infinite; display: inline-block; }
+.live-note-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 8px; padding: 7px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 600; color: #f1f5f9; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.28); border-left: 3px solid #ef4444; }
 .live-updated-ts { font-size: 0.7rem; font-weight: 600; color: #94a3b8; white-space: nowrap; }
 .read-live-stat { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; margin-left: 6px; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; color: #fde68a; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(251, 191, 36, 0.4); }
 .read-idx.hit { color: #052e1e; background: #34d399; border-color: #34d399; }
-.read-idx.live { color: #6ee7b7; background: rgba(16, 185, 129, 0.18); border-color: rgba(52, 211, 153, 0.6); }
+.read-idx.live { color: #fca5a5; background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.55); }
 .related-list { display: flex; flex-direction: column; gap: 8px; }
 .related-link {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -1686,19 +1686,180 @@ def _render_live_stat_pill(leg: dict) -> str:
     return f'<span class="read-live-stat">{esc(val)}</span>' if val else ""
 
 
+
+STATIC_LIVE_HYDRATE_JS = r"""  <script>
+    (function () {
+      var hero = document.querySelector("[data-live-kind][data-live-slug]");
+      if (!hero) return;
+      var kind = hero.getAttribute("data-live-kind") || "";
+      var targetSlug = hero.getAttribute("data-live-slug") || "";
+      if (!kind || !targetSlug) return;
+
+      function escHtml(v) {
+        return String(v == null ? "" : v)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function epSlug(ep) {
+        var raw = String((ep && (ep.slug || ep.id)) || "").trim().toLowerCase();
+        if (!raw) return "";
+        if (raw.indexOf("editor-") === 0) return raw;
+        if (raw.indexOf("ed-") === 0) return "editor-" + raw.slice(3);
+        return "editor-" + raw;
+      }
+
+      function matchSlugWithDate(m) {
+        var s = String((m && m.slug) || "").trim();
+        var iso = String((m && m.startIso) || "");
+        var d = iso.slice(0, 10);
+        if (d && s && s.indexOf(d) === -1) return s + "-" + d;
+        return s;
+      }
+
+      function fmtAedt(iso) {
+        if (!iso) return "";
+        var dt = new Date(iso);
+        if (isNaN(dt.getTime())) return "";
+        try {
+          var base = new Intl.DateTimeFormat("en-AU", {
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true,
+            timeZone: "Australia/Sydney"
+          }).format(dt).replace(/\s+(am|pm)\b/i, function (_, ap) { return " " + ap.toLowerCase(); });
+          var tz = new Intl.DateTimeFormat("en-AU", {
+            timeZoneName: "short",
+            timeZone: "Australia/Sydney"
+          }).formatToParts(dt).find(function (p) { return p.type === "timeZoneName"; });
+          return "Updated " + base + " " + (tz ? tz.value : "AEDT");
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function isLive(item, legs) {
+        if (!item) return false;
+        if (item.liveUpdates === true) return true;
+        if (String(item.liveNote || "").trim()) return true;
+        return (legs || []).some(function (l) {
+          var st = String((l && l.liveState) || "pending").toLowerCase();
+          return Boolean(l && String(l.liveStat || "").trim()) || (st && st !== "pending");
+        });
+      }
+
+      function activeReads(m) {
+        var stages = (m && m.stages) || {};
+        var def = String((m && m.defaultStage) || "").toLowerCase();
+        if (def && stages[def] && Array.isArray(stages[def].reads)) return stages[def].reads;
+        if (stages.confirmed && Array.isArray(stages.confirmed.reads)) return stages.confirmed.reads;
+        if (stages.early && Array.isArray(stages.early.reads)) return stages.early.reads;
+        return [];
+      }
+
+      function applyLive(item, legs, isEditor) {
+        var live = isLive(item, legs);
+        var badgeSlot = hero.querySelector("[data-live-badge-slot]");
+        if (badgeSlot) {
+          badgeSlot.innerHTML = live
+            ? '<span class="live-badge"><span class="live-dot" aria-hidden="true"></span>LIVE UPDATES</span>'
+            : "";
+        }
+        var noteSlot = hero.querySelector("[data-live-note-slot]");
+        if (noteSlot) {
+          var note = String((item && item.liveNote) || "").trim();
+          var ts = fmtAedt(item && item.liveUpdatedAt);
+          if (live && (note || ts)) {
+            noteSlot.innerHTML = '<div class="live-note-bar"><span>' +
+              escHtml(note || "Live tracking active") + '</span>' +
+              (ts ? '<span class="live-updated-ts">' + escHtml(ts) + '</span>' : '') + '</div>';
+          } else {
+            noteSlot.innerHTML = "";
+          }
+        }
+        document.querySelectorAll("[data-live-leg-idx]").forEach(function (row) {
+          var idx = Number(row.getAttribute("data-live-leg-idx"));
+          var leg = legs[idx];
+          if (!leg) return;
+          var st = String(leg.liveState || "").trim().toLowerCase();
+          var iconEl = row.querySelector("[data-live-icon]");
+          if (iconEl) {
+            if (st === "hit") {
+              iconEl.className = "read-idx hit";
+              iconEl.setAttribute("aria-label", "Hit");
+              iconEl.innerHTML = "&#10003;";
+            } else if (st === "miss") {
+              iconEl.className = "read-idx miss";
+              iconEl.setAttribute("aria-label", "Miss");
+              iconEl.innerHTML = "&#10005;";
+            } else if (st === "void") {
+              iconEl.className = "read-idx void";
+              iconEl.setAttribute("aria-label", "Void");
+              iconEl.innerHTML = "&#8856;";
+            } else if (st === "live") {
+              iconEl.className = "read-idx live";
+              iconEl.setAttribute("aria-label", "Live");
+              iconEl.innerHTML = '<span class="live-dot" aria-hidden="true"></span>';
+            } else if (live) {
+              iconEl.className = isEditor ? "read-idx void" : "read-idx";
+              iconEl.setAttribute("aria-label", "Pending");
+              iconEl.innerHTML = "&#9675;";
+            }
+          }
+          var labelEl = row.querySelector("[data-live-state-label]");
+          if (labelEl && isEditor) {
+            var lbl = st === "live" ? "Live" : (st === "hit" ? "Hit" : (st === "miss" ? "Miss" : (st === "void" ? "Void" : "Pending")));
+            var col = (st === "live" || st === "hit") ? "#6EE7B7" : (st === "miss" ? "#FECACA" : "#FCD34D");
+            labelEl.textContent = lbl;
+            labelEl.style.color = col;
+          }
+          var statSlot = row.querySelector("[data-live-stat-slot]");
+          if (statSlot) {
+            var stat = String(leg.liveStat || "").trim();
+            statSlot.innerHTML = stat ? '<span class="read-live-stat">' + escHtml(stat) + '</span>' : "";
+          }
+        });
+      }
+
+      fetch("/matches.json?t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data) return;
+          if (kind === "editor") {
+            var eps = Array.isArray(data.editorPicks) ? data.editorPicks : [];
+            var ep = eps.find(function (x) {
+              return epSlug(x) === targetSlug || String(x.slug || "") === targetSlug || String(x.id || "") === targetSlug;
+            });
+            if (ep) applyLive(ep, Array.isArray(ep.legs) ? ep.legs : [], true);
+          } else if (kind === "match") {
+            var ms = Array.isArray(data.matches) ? data.matches : [];
+            var m = ms.find(function (x) {
+              return matchSlugWithDate(x) === targetSlug || String(x.slug || "") === targetSlug;
+            });
+            if (m) applyLive(m, activeReads(m), false);
+          }
+        })
+        .catch(function () {});
+    })();
+  </script>"""
+
+
 def _live_leg_idx_html(leg: dict, fallback_idx: int, is_live: bool = False) -> str:
     st = str(leg.get("liveState") or "").strip().lower()
     if st == "hit":
-        return '<span class="read-idx hit" aria-label="Hit">&#10003;</span>'
+        return '<span class="read-idx hit" data-live-icon="1" aria-label="Hit">&#10003;</span>'
     if st == "miss":
-        return '<span class="read-idx miss" aria-label="Miss">&#10005;</span>'
+        return '<span class="read-idx miss" data-live-icon="1" aria-label="Miss">&#10005;</span>'
     if st == "void":
-        return '<span class="read-idx void" aria-label="Void">&#8856;</span>'
+        return '<span class="read-idx void" data-live-icon="1" aria-label="Void">&#8856;</span>'
     if st == "live":
-        return '<span class="read-idx live" aria-label="Live"><span class="live-dot" aria-hidden="true"></span></span>'
+        return '<span class="read-idx live" data-live-icon="1" aria-label="Live"><span class="live-dot" aria-hidden="true"></span></span>'
     if is_live:
-        return '<span class="read-idx" aria-label="Pending">&#9675;</span>'
-    return f'<span class="read-idx">{fallback_idx}</span>'
+        return '<span class="read-idx" data-live-icon="1" aria-label="Pending">&#9675;</span>'
+    return f'<span class="read-idx" data-live-icon="1">{fallback_idx}</span>'
 
 
 def render_stage_panel(stage: dict, title: str, badge: str, status_banner_html: str = "") -> str:
@@ -1710,14 +1871,14 @@ def render_stage_panel(stage: dict, title: str, badge: str, status_banner_html: 
     stage_reads = stage.get("reads") or []
     any_leg_live = _is_item_live({}, stage_reads)
     reads_html = "".join(
-        f'<div class="read-row">'
+        f'<div class="read-row" data-live-leg-idx="{i}">'
         f'{_live_leg_idx_html(rd, i + 1, any_leg_live)}'
         f'<div style="flex:1">'
         f'<div class="read-head"><div><span class="read-player">{esc(rd.get("player"))}</span>'
         f'<span class="read-team">{esc(rd.get("team"))}</span></div>'
         f'<span class="read-angle">{esc(rd.get("angle"))}</span></div>'
         f'<div class="read-rat">{esc(rd.get("rationale"))}</div>'
-        f'<div style="display:flex;flex-wrap:wrap;align-items:center;">{_form_pill(rd)}{_render_live_stat_pill(rd)}</div>'
+        f'<div style="display:flex;flex-wrap:wrap;align-items:center;">{_form_pill(rd)}<span data-live-stat-slot="1">{_render_live_stat_pill(rd)}</span></div>'
         f'</div></div>'
         for i, rd in enumerate(stage_reads)
     )
@@ -1930,22 +2091,22 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
       <a href="{SITE_URL}/archive/">Full Archive</a>
       {share_btn_html}
     </div>
-    <section class="hero sport-card-accent {get_sport_class(sport)}">
+    <section class="hero sport-card-accent {get_sport_class(sport)}" data-live-kind="match" data-live-slug="{esc(slug)}">
       <div class="hero-top">
         <span class="league-pill sport-pill {get_sport_class(sport)}">{get_sport_icon_svg(sport, 12)}{esc(m.get("leagueLabel") or sport)}</span>
-        {live_badge_html}
+        <span data-live-badge-slot="1">{live_badge_html}</span>
         <span class="badge-stage{pill_extra_cls}">{esc(pill_label)}</span>
       </div>
       <h1>{esc(matchup)}</h1>
       <p class="meta">{esc(tipoff_line)} &middot; {esc(m.get("venue"))}<span class="countdown-pill" data-countdown-iso="{esc(match_iso)}"></span></p><span class="your-time-tag" data-your-time-iso="{esc(match_iso)}" data-venue-time="{esc(venue_local_line)}" data-venue-tz="{esc(infer_venue_tz(m))}"></span>
-      {live_note_html}
+      <div data-live-note-slot="1">{live_note_html}</div>
     </section>
 {"".join(stage_blocks)}
 {related_html}"""
 
         page_dir = matches_dir / slug
         page_dir.mkdir(parents=True, exist_ok=True)
-        (page_dir / "index.html").write_text(render_static_shell(title, desc, canonical, body, extra_script=PREVIEW_TIME_JS + "\n" + STATIC_SHARE_JS), encoding="utf-8")
+        (page_dir / "index.html").write_text(render_static_shell(title, desc, canonical, body, extra_script=PREVIEW_TIME_JS + "\n" + STATIC_SHARE_JS + "\n" + STATIC_LIVE_HYDRATE_JS), encoding="utf-8")
         sitemap_entries.append((canonical, iso_date_only(m.get("startIso"), today_str)))
         match_pages_written += 1
 
@@ -2015,7 +2176,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
 
         page_dir = matches_dir / slug
         page_dir.mkdir(parents=True, exist_ok=True)
-        (page_dir / "index.html").write_text(render_static_shell(title, desc, canonical, body, extra_script=STATIC_SHARE_JS), encoding="utf-8")
+        (page_dir / "index.html").write_text(render_static_shell(title, desc, canonical, body, extra_script=STATIC_SHARE_JS + "\n" + STATIC_LIVE_HYDRATE_JS), encoding="utf-8")
         sitemap_entries.append((canonical, iso_date_only(r.get("startIso"), today_str)))
         match_pages_written += 1
 
@@ -2054,7 +2215,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         )[:158]
 
         badge_cls = "badge-void" if (outcome in ("Pending", "Void") or void_count > 0) else ("badge-hit" if outcome == "Hit" else "badge-miss")
-        def _ep_leg_html(leg: dict) -> str:
+        def _ep_leg_html(leg: dict, leg_idx: int) -> str:
             if is_leg_void(leg):
                 vr = str(leg.get("voidReason") or "Void").strip()
                 return (
@@ -2069,12 +2230,12 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
                 lst = str(leg.get("liveState") or "").strip().lower()
                 st_lbl = "Live" if lst == "live" else ("Hit" if lst == "hit" else ("Miss" if lst == "miss" else ("Void" if lst == "void" else "Pending")))
                 st_col = "#6EE7B7" if lst in ("live", "hit") else ("#FECACA" if lst == "miss" else "#FCD34D")
-                idx_html = _live_leg_idx_html(leg, 0, True) if lst else '<span class="read-idx void" aria-label="Pending">&#9675;</span>'
+                idx_html = _live_leg_idx_html(leg, leg_idx + 1, True) if lst else '<span class="read-idx void" data-live-icon="1" aria-label="Pending">&#9675;</span>'
                 return (
-                    f'<div class="read-row">'
+                    f'<div class="read-row" data-live-leg-idx="{leg_idx}">'
                     f'{idx_html}'
                     f'<div style="flex:1"><div class="read-player">{esc(leg.get("text"))}</div>'
-                    f'<div class="meta" style="color:{st_col};display:flex;align-items:center;flex-wrap:wrap;gap:6px;">{st_lbl}{_render_live_stat_pill(leg)}</div></div>'
+                    f'<div class="meta" style="color:{st_col};display:flex;align-items:center;flex-wrap:wrap;gap:6px;"><span data-live-state-label="1">{st_lbl}</span><span data-live-stat-slot="1">{_render_live_stat_pill(leg)}</span></div></div>'
                     f'</div>'
                 )
             ok = leg.get("hit") is True
@@ -2085,7 +2246,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
                 f'<div class="meta">{"Hit" if ok else "Missed"}</div></div>'
                 f'</div>'
             )
-        legs_html = "".join(_ep_leg_html(leg) for leg in (ep.get("legs") or []))
+        legs_html = "".join(_ep_leg_html(leg, i) for i, leg in enumerate(ep.get("legs") or []))
         share_btn_html = render_share_btn(
             matchup,
             f"{matchup} — Free GameScript Editor's Pick (no paywalls)",
@@ -2097,17 +2258,17 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
       <a href="{SITE_URL}/archive/#editor-picks">Editor&#39;s Picks Archive</a>
       {share_btn_html}
     </div>
-    <section class="hero sport-card-accent {get_sport_class(league)}">
+    <section class="hero sport-card-accent {get_sport_class(league)}" data-live-kind="editor" data-live-slug="{esc(slug)}">
       <div class="hero-top">
         <span class="league-pill sport-pill {get_sport_class(league)}">{get_sport_icon_svg(league, 12)}{esc(league)}</span>
         <span class="badge-editor">Editor&#39;s Pick</span>
-        {_render_live_badge() if _is_item_live(ep, ep.get("legs") or []) else ""}
+        <span data-live-badge-slot="1">{_render_live_badge() if _is_item_live(ep, ep.get("legs") or []) else ""}</span>
         <span class="{badge_cls}">{esc(ep_hero_badge)}</span>
       </div>
       <h1>{esc(matchup)}</h1>
       <p class="meta">{esc(format_syd_date(ep.get("startIso")))} &middot; {esc(ep.get("venue"))}</p>
       <p class="meta" style="margin-top:6px">Personal editor selection. Past results do not indicate future outcomes.</p>
-      {_render_live_note_bar(ep, ep.get("legs") or [])}
+      <div data-live-note-slot="1">{_render_live_note_bar(ep, ep.get("legs") or [])}</div>
     </section>
     <section class="panel">
       <h2>Editor&#39;s Pick Breakdown <span class="panel-badge">{esc(ep_panel_badge)}</span></h2>
