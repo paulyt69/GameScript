@@ -108,14 +108,14 @@
               "angle": "1+ Wicket",
               "rationale": "Premier new-ball and death bowler for Brisbane on his home deck.",
               "liveState": "hit",
-              "liveStat": "1/23 (3)"
+              "liveStat": "2/33"
             },
             {
               "player": "Ben McDermott",
               "team": "HUR",
               "angle": "20+ Runs",
               "rationale": "Reliable top-order anchor with strong historical strike output on fast Australian pitches.",
-              "liveState": "miss",
+              "liveState": "void",
               "liveStat": "17 (17)"
             },
             {
@@ -129,8 +129,8 @@
         }
       },
       "liveUpdates": true,
-      "liveNote": "LIVE - Hurricanes batting first.",
-      "liveUpdatedAt": "2027-01-01T09:51:28.362Z"
+      "liveNote": "LIVE - Hurricanes finish 7/155",
+      "liveUpdatedAt": "2027-01-01T10:03:24.566Z"
     },
     {
       "slug": "nba-spurs-wizards",
