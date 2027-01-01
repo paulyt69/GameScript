@@ -1395,6 +1395,21 @@
       line-height: 1.48;
     }
 
+    .read-form {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.11);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
     /* NRL Projected Scorelines Reveal Card */
     .scorelines-card {
       background: linear-gradient(135deg, rgba(17, 24, 39, 0.95), rgba(15, 23, 42, 0.95));
@@ -3175,10 +3190,16 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
                 All Matches
               </button>
-              <button type="button" class="share-btn" id="copyRouteBtn">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-                Copy Match Link
-              </button>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="share-btn" id="shareRouteBtn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                  <span class="share-label">Share</span>
+                </button>
+                <button type="button" class="share-btn" id="copyRouteBtn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                  Copy Match Link
+                </button>
+              </div>
             </div>
 
             <section class="detail-hero">
@@ -3271,6 +3292,7 @@
                           ${leg.angle ? `<span class="read-angle">${escapeHtml(leg.angle)}</span>` : ""}
                         </div>
                         ${leg.rationale ? `<p class="read-rationale">${escapeHtml(leg.rationale)}</p>` : ""}
+                        ${leg.form && String(leg.form).trim() ? `<div class="read-form">${escapeHtml(String(leg.form).trim())}</div>` : ""}
                       </div>
                     </div>`).join("")}
                   </div>`;
@@ -3291,6 +3313,7 @@
                         <span class="read-angle">${escapeHtml(r.angle)}</span>
                       </div>
                       <p class="read-rationale">${escapeHtml(r.rationale)}</p>
+                      ${r.form && String(r.form).trim() ? `<div class="read-form">${escapeHtml(String(r.form).trim())}</div>` : ""}
                     </div>
                   </div>
                 `
@@ -3420,6 +3443,34 @@
         const backBtn = e.target.closest("#backToFeedBtn");
         if (backBtn) {
           window.location.hash = "#/";
+          return;
+        }
+
+        const shareBtn = e.target.closest("#shareRouteBtn");
+        if (shareBtn) {
+          const r = getCurrentRoute();
+          const m = r.view === "detail" ? MATCHES.find((x) => x.slug === r.slug) : null;
+          const shareUrl = m ? `https://gamescript.com.au/matches/${datedMatchSlug(m)}/` : window.location.href;
+          const matchup = m ? `${m.teamA} vs ${m.teamB}` : document.title;
+          const shareText = m
+            ? `${matchup} — Free GameScript Read (no paywalls)`
+            : "Free GameScript sports previews & player-stat reads (no paywalls)";
+          const labelEl = shareBtn.querySelector(".share-label");
+          const fallbackCopy = () => {
+            copyTextSafe(shareUrl);
+            if (labelEl) {
+              const prev = labelEl.textContent;
+              labelEl.textContent = "Link copied!";
+              setTimeout(() => { labelEl.textContent = prev; }, 2200);
+            }
+          };
+          if (navigator.share) {
+            navigator.share({ title: matchup, text: shareText, url: shareUrl }).catch((err) => {
+              if (!err || err.name !== "AbortError") fallbackCopy();
+            });
+          } else {
+            fallbackCopy();
+          }
           return;
         }
 
