@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GS Admin" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1120'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%2334d399' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%2334d399'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1120'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%2334d399' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%2334d399'/%3E%3C/svg%3E" />
+  <title>GameScript Live Updater</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1a2335;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald: #34d399;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.14);
+      --slate-bg: rgba(148, 163, 184, 0.14);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100%;
+    }
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: max(14px, env(safe-area-inset-top)) 14px max(32px, env(safe-area-inset-bottom));
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.7);
+    }
+    .top-actions { display: flex; gap: 6px; align-items: center; }
+    button, input, textarea {
+      font: inherit;
+      color: inherit;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: rgba(52, 211, 153, 0.5);
+      color: #052e1e;
+    }
+    .btn-danger {
+      background: var(--red-bg);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: #fecaca;
+    }
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--muted);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .list-card {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .list-card.is-live {
+      border-color: rgba(52, 211, 153, 0.55);
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.2);
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+      flex-wrap: wrap;
+    }
+    .pills { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--slate-bg);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .pill-editor {
+      background: rgba(99, 102, 241, 0.16);
+      color: #c7d2fe;
+      border-color: rgba(129, 140, 248, 0.4);
+    }
+    .pill-live {
+      background: var(--emerald-bg);
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      animation: gsPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes gsPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.82); }
+    }
+    .card-title { font-weight: 800; font-size: 0.98rem; margin: 0 0 4px; line-height: 1.25; }
+    .card-meta { font-size: 0.78rem; color: var(--muted); }
+    .card-note {
+      margin-top: 7px;
+      font-size: 0.78rem;
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.09);
+      border: 1px solid rgba(52, 211, 153, 0.22);
+      border-radius: 8px;
+      padding: 6px 9px;
+    }
+    h2 { font-size: 1.05rem; margin: 0 0 6px; }
+    p.sub { font-size: 0.82rem; color: var(--muted); margin: 0 0 12px; line-height: 1.45; }
+    .label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .input {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      color: var(--text);
+      outline: none;
+    }
+    .input:focus { border-color: rgba(52, 211, 153, 0.65); }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: #10b981;
+      cursor: pointer;
+    }
+    .leg-card {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+    .leg-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+    .leg-angle {
+      font-size: 0.75rem;
+      color: var(--emerald);
+      font-weight: 700;
+      margin-left: 6px;
+    }
+    .state-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    .state-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 7px 2px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .state-btn.active[data-state="pending"] { background: var(--slate-bg); color: #e2e8f0; border-color: rgba(148, 163, 184, 0.6); }
+    .state-btn.active[data-state="live"] { background: var(--emerald-bg); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.65); }
+    .state-btn.active[data-state="hit"] { background: rgba(16, 185, 129, 0.28); color: #d1fae5; border-color: #34d399; }
+    .state-btn.active[data-state="miss"] { background: var(--red-bg); color: #fecaca; border-color: rgba(248, 113, 113, 0.65); }
+    .state-btn.active[data-state="void"] { background: var(--amber-bg); color: #fde68a; border-color: rgba(251, 191, 36, 0.65); }
+    .banner {
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      line-height: 1.4;
+    }
+    .banner-ok { background: var(--emerald-bg); border-color: rgba(52, 211, 153, 0.45); color: #a7f3d0; }
+    .banner-err { background: var(--red-bg); border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+    .banner-warn { background: var(--amber-bg); border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
+    .sticky-save {
+      position: sticky;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .sticky-save .btn-primary { flex: 1; padding: 11px 14px; font-size: 0.92rem; }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 14px 2px 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>GameScript Live</span>
+      </div>
+      <div class="top-actions" id="topActions"></div>
+    </header>
+    <main id="app"></main>
+  </div>
+
+  <script>
+    (function () {
+      const REPO = "paulyt69/GameScript";
+      const FILE_PATH = "matches.json";
+      const BRANCH = "main";
+      const TOKEN_KEY = "gs_admin_gh_token";
+      const LEG_STATES = ["pending", "live", "hit", "miss", "void"];
+
+      let ghToken = localStorage.getItem(TOKEN_KEY) || "";
+      let fileSha = "";
+      let payload = null;
+      let view = "list"; // "list" | "edit"
+      let selectedRef = null; // { kind: "match" | "editor", slug: string }
+      let statusBanner = null; // { kind: "ok" | "err" | "warn", text: string, showReload?: boolean }
+      let busy = false;
+
+      const appEl = document.getElementById("app");
+      const topActionsEl = document.getElementById("topActions");
+
+      function esc(v) {
+        return String(v == null ? "" : v)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatAedt(iso) {
+        if (!iso) return "";
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return "";
+        const base = new Intl.DateTimeFormat("en-AU", {
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+          timeZone: "Australia/Sydney"
+        }).format(d).replace(/\s+(am|pm)\b/i, function (_, ap) { return " " + ap.toLowerCase(); });
+        const tzPart = new Intl.DateTimeFormat("en-AU", {
+          timeZoneName: "short",
+          timeZone: "Australia/Sydney"
+        }).formatToParts(d).find(function (p) { return p.type === "timeZoneName"; });
+        return base + " " + (tzPart ? tzPart.value : "AEDT");
+      }
+
+      function decodeBase64Utf8(b64) {
+        const clean = String(b64 || "").replace(/\s+/g, "");
+        const bin = atob(clean);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder("utf-8").decode(bytes);
+      }
+
+      function encodeBase64Utf8(text) {
+        const bytes = new TextEncoder().encode(text);
+        let bin = "";
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(bin);
+      }
+
+      function getActiveStageKey(m) {
+        const stages = m.stages || {};
+        const def = String(m.defaultStage || "").trim().toLowerCase();
+        if (def && stages[def] && Array.isArray(stages[def].reads) && stages[def].reads.length) return def;
+        if (stages.confirmed && Array.isArray(stages.confirmed.reads) && stages.confirmed.reads.length) return "confirmed";
+        if (stages.early && Array.isArray(stages.early.reads) && stages.early.reads.length) return "early";
+        const keys = Object.keys(stages);
+        return keys[0] || "early";
+      }
+
+      function isItemLive(item, legs) {
+        if (item.liveUpdates === true) return true;
+        if (String(item.liveNote || "").trim()) return true;
+        return (legs || []).some(function (l) {
+          const st = String(l.liveState || "pending").toLowerCase();
+          return Boolean(String(l.liveStat || "").trim()) || (st && st !== "pending");
+        });
+      }
+
+      function findSelectedObject() {
+        if (!payload || !selectedRef) return null;
+        if (selectedRef.kind === "match") {
+          const list = Array.isArray(payload.matches) ? payload.matches : [];
+          return list.find(function (m) { return m.slug === selectedRef.slug; }) || null;
+        }
+        const eps = Array.isArray(payload.editorPicks) ? payload.editorPicks : [];
+        return eps.find(function (ep) { return (ep.id || ep.slug) === selectedRef.slug; }) || null;
+      }
+
+      function renderTopActions() {
+        if (!ghToken) {
+          topActionsEl.innerHTML = "";
+          return;
+        }
+        const backBtn = view === "edit" ? `<button type="button" class="btn" id="btnBack">Back</button>` : "";
+        topActionsEl.innerHTML = `
+          ${backBtn}
+          <button type="button" class="btn" id="btnReload" ${busy ? "disabled" : ""}>Reload</button>
+          <button type="button" class="btn btn-ghost" id="btnClearToken">Clear Token</button>
+        `;
+        const b = document.getElementById("btnBack");
+        if (b) b.addEventListener("click", function () { view = "list"; statusBanner = null; render(); });
+        const r = document.getElementById("btnReload");
+        if (r) r.addEventListener("click", loadMatches);
+        document.getElementById("btnClearToken").addEventListener("click", function () {
+          localStorage.removeItem(TOKEN_KEY);
+          ghToken = "";
+          fileSha = "";
+          payload = null;
+          view = "list";
+          selectedRef = null;
+          statusBanner = null;
+          render();
+        });
+      }
+
+      function renderBanner() {
+        if (!statusBanner) return "";
+        const cls = statusBanner.kind === "ok" ? "banner-ok" : (statusBanner.kind === "warn" ? "banner-warn" : "banner-err");
+        const reloadHtml = statusBanner.showReload
+          ? ` <button type="button" class="btn" id="bannerReloadBtn" style="margin-left:6px;padding:4px 9px;font-size:0.74rem;">Reload latest</button>`
+          : "";
+        return `<div class="banner ${cls}">${esc(statusBanner.text)}${reloadHtml}</div>`;
+      }
+
+      function renderTokenScreen() {
+        appEl.innerHTML = `
+          ${renderBanner()}
+          <div class="card">
+            <h2>1-Time GitHub Setup</h2>
+            <p class="sub">
+              Paste a GitHub fine-grained token scoped strictly to <strong>${esc(REPO)}</strong> with
+              <strong>Contents: Read and write</strong>. It stays only in this browser&rsquo;s <code>localStorage</code>
+              and is never committed or sent anywhere else.
+            </p>
+            <label class="label" for="tokenInput">Fine-grained GitHub Token</label>
+            <input id="tokenInput" class="input" type="password" placeholder="github_pat_..." autocomplete="off" />
+            <div style="margin-top:12px;display:flex;gap:8px;">
+              <button type="button" class="btn btn-primary" id="saveTokenBtn" style="flex:1;">Connect &amp; Load Slate</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("saveTokenBtn").addEventListener("click", function () {
+          const val = document.getElementById("tokenInput").value.trim();
+          if (!val) {
+            statusBanner = { kind: "err", text: "Please paste a GitHub token first." };
+            render();
+            return;
+          }
+          ghToken = val;
+          localStorage.setItem(TOKEN_KEY, val);
+          statusBanner = null;
+          loadMatches();
+        });
+      }
+
+      function renderListScreen() {
+        const matches = Array.isArray(payload && payload.matches) ? payload.matches : [];
+        const pendingEps = (Array.isArray(payload && payload.editorPicks) ? payload.editorPicks : [])
+          .filter(function (ep) { return String(ep.outcome || "") === "Pending"; });
+
+        const matchCards = matches.map(function (m) {
+          const stKey = getActiveStageKey(m);
+          const reads = (m.stages && m.stages[stKey] && Array.isArray(m.stages[stKey].reads)) ? m.stages[stKey].reads : [];
+          const live = isItemLive(m, reads);
+          return `
+            <button type="button" class="list-card ${live ? "is-live" : ""}" data-open-kind="match" data-open-slug="${esc(m.slug)}">
+              <div class="card-top">
+                <div class="pills">
+                  <span class="pill">${esc(m.leagueLabel || m.sport || "")}</span>
+                  ${live ? `<span class="pill pill-live"><span class="live-dot"></span>Live Updates</span>` : ""}
+                </div>
+                <span class="card-meta">${reads.length} legs</span>
+              </div>
+              <div class="card-title">${esc(m.teamA)} vs ${esc(m.teamB)}</div>
+              <div class="card-meta">${esc(m.venue || "")}${m.liveUpdatedAt ? " · Updated " + esc(formatAedt(m.liveUpdatedAt)) : ""}</div>
+              ${String(m.liveNote || "").trim() ? `<div class="card-note">${esc(m.liveNote)}</div>` : ""}
+            </button>
+          `;
+        }).join("");
+
+        const epCards = pendingEps.map(function (ep) {
+          const id = ep.id || ep.slug || "";
+          const legs = Array.isArray(ep.legs) ? ep.legs : [];
+          const live = isItemLive(ep, legs);
+          return `
+            <button type="button" class="list-card ${live ? "is-live" : ""}" data-open-kind="editor" data-open-slug="${esc(id)}">
+              <div class="card-top">
+                <div class="pills">
+                  <span class="pill">${esc(ep.league || "")}</span>
+                  <span class="pill pill-editor">Editor&rsquo;s Pick</span>
+                  ${live ? `<span class="pill pill-live"><span class="live-dot"></span>Live Updates</span>` : ""}
+                </div>
+                <span class="card-meta">${legs.length} legs</span>
+              </div>
+              <div class="card-title">${esc(ep.match || id)}</div>
+              <div class="card-meta">${esc(ep.venue || "")}${ep.liveUpdatedAt ? " · Updated " + esc(formatAedt(ep.liveUpdatedAt)) : ""}</div>
+              ${String(ep.liveNote || "").trim() ? `<div class="card-note">${esc(ep.liveNote)}</div>` : ""}
+            </button>
+          `;
+        }).join("");
+
+        appEl.innerHTML = `
+          ${renderBanner()}
+          ${!payload ? `<div class="card"><p class="sub" style="margin:0;">${busy ? "Loading matches.json from GitHub…" : "No data loaded yet."}</p></div>` : `
+            <div class="section-head"><span>Active Matches (${matches.length})</span><button type="button" class="btn" id="btnLiveStatsAll" style="padding:4px 9px;font-size:0.68rem;background:rgba(16,185,129,0.14);border-color:rgba(52,211,153,0.4);color:#a7f3d0;">Auto-Fetch All Live (0 tokens)</button></div>
+            ${matchCards || `<div class="card"><p class="sub" style="margin:0;">No active matches found.</p></div>`}
+            <div class="section-head"><span>Pending Editor&rsquo;s Picks (${pendingEps.length})</span></div>
+            ${epCards || `<div class="card"><p class="sub" style="margin:0;">No pending Editor&rsquo;s Picks.</p></div>`}
+          `}
+        `;
+
+        const br = document.getElementById("bannerReloadBtn");
+        if (br) br.addEventListener("click", loadMatches);
+        const liveAllBtn = document.getElementById("btnLiveStatsAll");
+        if (liveAllBtn) liveAllBtn.addEventListener("click", function () { triggerLiveStatsWorkflow(""); });
+        appEl.querySelectorAll("[data-open-slug]").forEach(function (el) {
+          el.addEventListener("click", function () {
+            selectedRef = { kind: el.getAttribute("data-open-kind"), slug: el.getAttribute("data-open-slug") };
+            view = "edit";
+            statusBanner = null;
+            render();
+            window.scrollTo(0, 0);
+          });
+        });
+      }
+
+      function renderEditScreen() {
+        const obj = findSelectedObject();
+        if (!obj) {
+          view = "list";
+          render();
+          return;
+        }
+        const isEditor = selectedRef.kind === "editor";
+        const stKey = isEditor ? null : getActiveStageKey(obj);
+        const legs = isEditor
+          ? (Array.isArray(obj.legs) ? obj.legs : [])
+          : ((obj.stages && obj.stages[stKey] && Array.isArray(obj.stages[stKey].reads)) ? obj.stages[stKey].reads : []);
+        const title = isEditor ? (obj.match || obj.id || "") : `${obj.teamA} vs ${obj.teamB}`;
+        const badge = isEditor ? (obj.league || "") : (obj.leagueLabel || obj.sport || "");
+
+        const legsHtml = legs.map(function (leg, i) {
+          const st = String(leg.liveState || "pending").toLowerCase();
+          const stat = leg.liveStat || "";
+          const name = isEditor ? (leg.text || leg.player || `Leg ${i + 1}`) : `${leg.player || ""} (${leg.team || ""})`;
+          const angle = !isEditor && leg.angle ? `<span class="leg-angle">${esc(leg.angle)}</span>` : "";
+          const btns = LEG_STATES.map(function (s) {
+            return `<button type="button" class="state-btn ${st === s ? "active" : ""}" data-leg-idx="${i}" data-state="${s}">${s}</button>`;
+          }).join("");
+          return `
+            <div class="leg-card">
+              <div class="leg-title">${i + 1}. ${esc(name)}${angle}</div>
+              <div class="state-row">${btns}</div>
+              <input class="input" type="text" data-leg-stat="${i}" value="${esc(stat)}" placeholder="Live stat (e.g. 24*, 1/12, 3 shots)" />
+            </div>
+          `;
+        }).join("");
+
+        appEl.innerHTML = `
+          ${renderBanner()}
+          <div class="card">
+            <div class="card-top">
+              <div class="pills">
+                <span class="pill">${esc(badge)}</span>
+                ${isEditor ? `<span class="pill pill-editor">Editor&rsquo;s Pick</span>` : ""}
+              </div>
+              ${obj.liveUpdatedAt ? `<span class="card-meta">Updated ${esc(formatAedt(obj.liveUpdatedAt))}</span>` : ""}
+            </div>
+            <h2>${esc(title)}</h2>
+            <label class="toggle-row" for="liveToggle">
+              <span>
+                <strong style="display:block;font-size:0.9rem;">Live updates active</strong>
+                <span style="font-size:0.75rem;color:var(--muted);">Shows pulsing LIVE UPDATES badge on homepage &amp; read page</span>
+              </span>
+              <input id="liveToggle" type="checkbox" ${obj.liveUpdates ? "checked" : ""} />
+            </label>
+            <label class="label" for="liveNoteInput">Live score / status line (optional)</label>
+            <input id="liveNoteInput" class="input" type="text" value="${esc(obj.liveNote || "")}" placeholder="e.g. Heat 2/84 (10 ov) · Drinks" />
+          </div>
+
+          <div class="section-head"><span>Legs (${legs.length})</span><span>Tap state + live stat</span></div>
+          ${legsHtml}
+
+          <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+            <button type="button" class="btn btn-danger" id="btnClearLive">Clear live fields</button>
+          </div>
+
+          ${!isEditor ? `
+            <details class="card" style="margin-top:12px;">
+              <summary style="cursor:pointer;font-weight:800;font-size:0.88rem;color:#e2e8f0;list-style:none;">
+                Post-Toss / Single-Match Update
+                <span style="float:right;font-size:0.72rem;color:var(--muted);font-weight:600;">Auto-searches XI</span>
+              </summary>
+              <div style="margin-top:10px;">
+                <p class="sub" style="margin-bottom:8px;">
+                  Triggers a lean single-match refresh for <strong>${esc(obj.slug)}</strong> via GitHub Actions.
+                  Leave blank to auto-search official lineups/toss, or paste confirmed XI below.
+                </p>
+                <label class="label" for="lineupHintInput">Confirmed XI / batting order (optional — auto-searches if blank)</label>
+                <textarea id="lineupHintInput" class="input" rows="3" placeholder="e.g. Heat batting 1st. XI: Bryant, McSweeney, ..."></textarea>
+                <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <button type="button" class="btn" id="btnDispatchMatch" style="flex:1;min-width:165px;background:rgba(59,130,246,0.18);border-color:rgba(96,165,250,0.5);color:#bfdbfe;">Update This Match (~1-2¢)</button>
+                  <button type="button" class="btn" id="btnLiveStatsMatch" style="flex:1;min-width:165px;background:rgba(16,185,129,0.16);border-color:rgba(52,211,153,0.45);color:#a7f3d0;">Auto-Fetch Live Stats (0 tokens)</button>
+                </div>
+                <div id="dispatchStatus" style="margin-top:8px;"></div>
+              </div>
+            </details>
+          ` : ""}
+
+          <div class="sticky-save">
+            <button type="button" class="btn btn-primary" id="btnSave" ${busy ? "disabled" : ""}>${busy ? "Saving…" : "Save Live Update"}</button>
+          </div>
+        `;
+
+        const br = document.getElementById("bannerReloadBtn");
+        if (br) br.addEventListener("click", loadMatches);
+
+        const toggleEl = document.getElementById("liveToggle");
+        const noteEl = document.getElementById("liveNoteInput");
+
+        toggleEl.addEventListener("change", function () {
+          obj.liveUpdates = Boolean(toggleEl.checked);
+        });
+        noteEl.addEventListener("input", function () {
+          obj.liveNote = noteEl.value;
+          if (noteEl.value.trim()) {
+            obj.liveUpdates = true;
+            toggleEl.checked = true;
+          }
+        });
+
+        appEl.querySelectorAll("[data-leg-idx]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const idx = Number(btn.getAttribute("data-leg-idx"));
+            const state = btn.getAttribute("data-state");
+            legs[idx].liveState = state;
+            if (state !== "pending") {
+              obj.liveUpdates = true;
+              toggleEl.checked = true;
+            }
+            const row = btn.parentElement;
+            row.querySelectorAll(".state-btn").forEach(function (b) { b.classList.remove("active"); });
+            btn.classList.add("active");
+          });
+        });
+
+        appEl.querySelectorAll("[data-leg-stat]").forEach(function (inp) {
+          inp.addEventListener("input", function () {
+            const idx = Number(inp.getAttribute("data-leg-stat"));
+            legs[idx].liveStat = inp.value;
+            if (inp.value.trim()) {
+              obj.liveUpdates = true;
+              toggleEl.checked = true;
+            }
+          });
+        });
+
+        document.getElementById("btnClearLive").addEventListener("click", function () {
+          obj.liveUpdates = false;
+          obj.liveNote = "";
+          delete obj.liveUpdatedAt;
+          legs.forEach(function (l) {
+            delete l.liveStat;
+            delete l.liveState;
+          });
+          statusBanner = { kind: "warn", text: "Live fields cleared locally. Tap Save Live Update to commit." };
+          render();
+        });
+
+        document.getElementById("btnSave").addEventListener("click", function () {
+          saveLiveUpdate(obj, legs, title);
+        });
+
+        const dispatchBtn = document.getElementById("btnDispatchMatch");
+        if (dispatchBtn) {
+          dispatchBtn.addEventListener("click", function () {
+            triggerSingleMatchWorkflow(obj.slug);
+          });
+        }
+
+        const liveMatchBtn = document.getElementById("btnLiveStatsMatch");
+        if (liveMatchBtn) {
+          liveMatchBtn.addEventListener("click", function () {
+            triggerLiveStatsWorkflow(obj.slug);
+          });
+        }
+      }
+
+      async function loadMatches() {
+        if (!ghToken) { render(); return; }
+        busy = true;
+        statusBanner = null;
+        render();
+        try {
+          const url = `https://api.github.com/repos/${REPO}/contents/${FILE_PATH}?ref=${BRANCH}&t=${Date.now()}`;
+          const res = await fetch(url, {
+            cache: "no-store",
+            headers: {
+              "Accept": "application/vnd.github+json",
+              "Authorization": `Bearer ${ghToken}`
+            }
+          });
+          if (!res.ok) {
+            const msg = res.status === 401 || res.status === 403
+              ? "GitHub token rejected or missing Contents read/write access on " + REPO + "."
+              : `GitHub API error (${res.status}) loading matches.json.`;
+            statusBanner = { kind: "err", text: msg };
+            return;
+          }
+          const json = await res.json();
+          fileSha = json.sha || "";
+          const raw = decodeBase64Utf8(json.content || "");
+          payload = JSON.parse(raw);
+          statusBanner = null;
+        } catch (err) {
+          statusBanner = { kind: "err", text: "Failed to load matches.json: " + (err && err.message ? err.message : String(err)) };
+        } finally {
+          busy = false;
+          render();
+        }
+      }
+
+      async function triggerLiveStatsWorkflow(matchSlug) {
+        const statusEl = document.getElementById("dispatchStatus");
+        const setMsg = function (kind, html) {
+          if (statusEl) {
+            const cls = kind === "ok" ? "banner-ok" : (kind === "warn" ? "banner-warn" : (kind === "err" ? "banner-err" : ""));
+            statusEl.innerHTML = `<div class="banner ${cls}" style="margin-bottom:0;">${html}</div>`;
+          } else {
+            const plain = html.replace(/<[^>]+>/g, "");
+            statusBanner = { kind: kind === "ok" ? "ok" : (kind === "warn" ? "warn" : "err"), text: plain };
+            render();
+          }
+        };
+        setMsg("", "Triggering 0-token live stats fetch…");
+        try {
+          const url = `https://api.github.com/repos/${REPO}/actions/workflows/update-matches.yml/dispatches`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: {
+              "Accept": "application/vnd.github+json",
+              "Authorization": `Bearer ${ghToken}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              ref: BRANCH,
+              inputs: {
+                live_stats_only: true,
+                match_slug: matchSlug || "",
+                settle_only: false
+              }
+            })
+          });
+          if (res.status === 204) {
+            setMsg("ok", "Live stats fetch triggered (0 tokens)! Starting in ~5–10s.");
+          } else if (res.status === 403) {
+            setMsg("warn", 'Permission denied (403). Add <strong>Actions: Read and write</strong> on your token at <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener" style="color:#fde68a;text-decoration:underline;">GitHub Token Settings</a>.');
+          } else {
+            setMsg("err", `Dispatch failed (HTTP ${res.status}). Check your token and repo settings.`);
+          }
+        } catch (err) {
+          setMsg("err", "Network error: " + esc(err && err.message ? err.message : String(err)));
+        }
+      }
+
+      async function triggerSingleMatchWorkflow(matchSlug) {
+        const statusEl = document.getElementById("dispatchStatus");
+        const hintEl = document.getElementById("lineupHintInput");
+        const btn = document.getElementById("btnDispatchMatch");
+        if (!statusEl || !btn) return;
+        const hint = hintEl ? hintEl.value.trim() : "";
+        btn.disabled = true;
+        statusEl.innerHTML = `<div class="banner" style="margin-bottom:0;">Triggering single-match update…</div>`;
+        try {
+          const url = `https://api.github.com/repos/${REPO}/actions/workflows/update-matches.yml/dispatches`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: {
+              "Accept": "application/vnd.github+json",
+              "Authorization": `Bearer ${ghToken}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              ref: BRANCH,
+              inputs: {
+                match_slug: matchSlug,
+                lineup_hint: hint,
+                settle_only: false
+              }
+            })
+          });
+          if (res.status === 204) {
+            statusEl.innerHTML = `<div class="banner banner-ok" style="margin-bottom:0;">Triggered! Starting in ~5–10s.</div>`;
+          } else if (res.status === 403) {
+            statusEl.innerHTML = `<div class="banner banner-warn" style="margin-bottom:0;">Permission denied (403). Add <strong>Actions: Read and write</strong> to your fine-grained token at <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener" style="color:#fde68a;text-decoration:underline;">GitHub Token Settings</a>.</div>`;
+          } else {
+            statusEl.innerHTML = `<div class="banner banner-err" style="margin-bottom:0;">Dispatch failed (HTTP ${res.status}). Check your token and repo settings.</div>`;
+          }
+        } catch (err) {
+          statusEl.innerHTML = `<div class="banner banner-err" style="margin-bottom:0;">Network error: ${esc(err && err.message ? err.message : String(err))}</div>`;
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      async function saveLiveUpdate(obj, legs, title) {
+        if (busy) return;
+        busy = true;
+        statusBanner = null;
+        render();
+        try {
+          const hasAnyLive = Boolean(obj.liveUpdates) ||
+            Boolean(String(obj.liveNote || "").trim()) ||
+            legs.some(function (l) {
+              const st = String(l.liveState || "pending").toLowerCase();
+              return Boolean(String(l.liveStat || "").trim()) || (st && st !== "pending");
+            });
+
+          if (hasAnyLive) {
+            obj.liveUpdates = obj.liveUpdates !== false;
+            obj.liveNote = String(obj.liveNote || "").trim();
+            obj.liveUpdatedAt = new Date().toISOString();
+            legs.forEach(function (l) {
+              if (l.liveStat != null) l.liveStat = String(l.liveStat).trim();
+              if (!l.liveState) l.liveState = "pending";
+            });
+          } else {
+            obj.liveUpdates = false;
+            obj.liveNote = "";
+            delete obj.liveUpdatedAt;
+          }
+
+          const updatedText = JSON.stringify(payload, null, 2) + "\n";
+          const url = `https://api.github.com/repos/${REPO}/contents/${FILE_PATH}`;
+          const res = await fetch(url, {
+            method: "PUT",
+            headers: {
+              "Accept": "application/vnd.github+json",
+              "Authorization": `Bearer ${ghToken}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              message: `live: update ${title}`,
+              content: encodeBase64Utf8(updatedText),
+              sha: fileSha,
+              branch: BRANCH
+            })
+          });
+
+          if (res.status === 409) {
+            statusBanner = {
+              kind: "warn",
+              text: "Conflict (409): matches.json was updated elsewhere. Reload latest and re-apply your edit.",
+              showReload: true
+            };
+            return;
+          }
+          if (!res.ok) {
+            statusBanner = { kind: "err", text: `Save failed (HTTP ${res.status}). Check token write permission.` };
+            return;
+          }
+          const out = await res.json();
+          if (out && out.content && out.content.sha) {
+            fileSha = out.content.sha;
+          }
+          statusBanner = {
+            kind: "ok",
+            text: `Saved live update for ${title} at ${formatAedt(new Date().toISOString())}. Cloudflare deploys shortly.`
+          };
+        } catch (err) {
+          statusBanner = { kind: "err", text: "Save error: " + (err && err.message ? err.message : String(err)) };
+        } finally {
+          busy = false;
+          render();
+          window.scrollTo(0, 0);
+        }
+      }
+
+      function render() {
+        renderTopActions();
+        if (!ghToken) {
+          renderTokenScreen();
+          return;
+        }
+        if (view === "edit") {
+          renderEditScreen();
+        } else {
+          renderListScreen();
+        }
+      }
+
+      render();
+      if (ghToken) loadMatches();
+    })();
+  </script>
+</body>
+</html>
