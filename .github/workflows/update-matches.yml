@@ -36,11 +36,11 @@ jobs:
           python-version: "3.12"
 
       - name: Run zero-token ESPN settle-only pass
-        if: github.event.schedule == '0 5 * * *' || github.event.inputs.settle_only == 'true'
+        if: ${{ github.event.schedule == '0 5 * * *' || inputs.settle_only == true || github.event.inputs.settle_only == 'true' }}
         run: python script/update_matches.py --settle-only
 
       - name: Run matches.json auto-updater
-        if: github.event.schedule != '0 5 * * *' && github.event.inputs.settle_only != 'true'
+        if: ${{ github.event.schedule != '0 5 * * *' && inputs.settle_only != true && github.event.inputs.settle_only != 'true' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: gemini-helium
