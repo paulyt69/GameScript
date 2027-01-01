@@ -132,6 +132,12 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
 .read-team { font-size: 0.76rem; color: var(--muted); margin-left: 6px; }
 .read-angle { font-size: 0.72rem; font-weight: 800; color: var(--emerald-bright); background: var(--emerald-soft); border: 1px solid var(--emerald-border); padding: 2px 8px; border-radius: 999px; }
 .read-rat { font-size: 0.82rem; color: var(--text-secondary); margin-top: 3px; }
+.read-form {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin-top: 6px; padding: 2px 9px; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.01em;
+  color: #a7f3d0; background: rgba(16, 185, 129, 0.11); border: 1px solid rgba(52, 211, 153, 0.3);
+}
 .related-list { display: flex; flex-direction: column; gap: 8px; }
 .related-link {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -178,6 +184,20 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
   font-size: 0.72rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase;
   padding: 4px 10px; border-radius: 999px;
   color: #fde68a; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.38);
+}
+.share-pill-btn {
+  appearance: none; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+  margin-left: auto; padding: 5px 11px; border-radius: 999px;
+  font-family: inherit; font-size: 0.72rem; font-weight: 700;
+  color: var(--text-secondary); background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border);
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.share-pill-btn:hover { color: var(--emerald-bright); border-color: var(--emerald-border); background: var(--emerald-soft); }
+.editor-pick-pill {
+  display: inline-flex; align-items: center;
+  font-size: 0.64rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+  color: #e2e8f0; background: rgba(148, 163, 184, 0.16); border: 1px solid rgba(148, 163, 184, 0.42);
 }
 .archive-card {
   background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm);
@@ -290,11 +310,12 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
       <a href="https://gamescript.com.au/">&larr; Live Slate</a>
       <span>&middot;</span>
       <a href="https://gamescript.com.au/archive/">Full Archive</a>
+      <button type="button" class="share-pill-btn" data-share-btn data-share-title="Brisbane Heat vs Hobart Hurricanes" data-share-text="Brisbane Heat vs Hobart Hurricanes — Free GameScript Read (no paywalls)" data-share-url="https://gamescript.com.au/matches/bbl-heat-hurricanes-2027-01-01/"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg><span class="share-label">Share</span></button>
     </div>
     <section class="hero sport-card-accent sport-cricket">
       <div class="hero-top">
         <span class="league-pill sport-pill sport-cricket"><span class="sport-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M7.2 7.2c2.2 2.4 3.4 4.1 5.6 6.5"></path><path d="M11.2 11.2c2.2 2.4 3.4 4.1 5.6 6.5" stroke-dasharray="1.8 2"></path><path d="M6.8 9.2l2.1-2.1"></path><path d="M15.1 17.1l2.1-2.1"></path></svg></span>BBL|16</span>
-        <span class="badge-stage">Updated 2027-01-01 09:35 AEDT</span>
+        <span class="badge-stage badge-live">In Progress</span>
       </div>
       <h1>Brisbane Heat vs Hobart Hurricanes</h1>
       <p class="meta">Fri 1 Jan 2027, 6:15 pm AEST &middot; The Gabba, Brisbane<span class="countdown-pill" data-countdown-iso="2027-01-01T19:15:00+11:00"></span></p><span class="your-time-tag" data-your-time-iso="2027-01-01T19:15:00+11:00" data-venue-time="Fri 1 Jan 2027, 6:15 pm AEST" data-venue-tz="Australia/Brisbane"></span>
@@ -304,12 +325,12 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
       <p class="meta" style="margin-bottom:10px">2027-01-01 09:35 AEDT</p>
       <p class="script-text">True Gabba bounce rewards clean-hitting top-order batters while offering steady seam movement for tall quicks bowling at the top and death.</p>
       <div class="cond-grid" style="margin-bottom:12px"><div class="cond-chip"><div class="cond-label">First Ball</div><div class="cond-value">7:15 PM AEDT</div></div><div class="cond-chip"><div class="cond-label">Bat Flip</div><div class="cond-value">6:45 PM AEDT (est.)</div></div><div class="cond-chip"><div class="cond-label">Venue</div><div class="cond-value">The Gabba, Brisbane</div></div></div>
-      
+      <p class="meta" style="margin-bottom:10px">Match underway &middot; Pre-game read locked for tracking.</p>
       <div><div class="read-row"><span class="read-idx">1</span><div style="flex:1"><div class="read-head"><div><span class="read-player">Max Bryant</span><span class="read-team">HEA</span></div><span class="read-angle">20+ Runs</span></div><div class="read-rat">Thrives on the true Gabba pace and bounce inside the opening six overs.</div></div></div><div class="read-row"><span class="read-idx">2</span><div style="flex:1"><div class="read-head"><div><span class="read-player">Xavier Bartlett</span><span class="read-team">HEA</span></div><span class="read-angle">1+ Wicket</span></div><div class="read-rat">Premier new-ball and death bowler for Brisbane on his home deck.</div></div></div><div class="read-row"><span class="read-idx">3</span><div style="flex:1"><div class="read-head"><div><span class="read-player">Ben McDermott</span><span class="read-team">HUR</span></div><span class="read-angle">20+ Runs</span></div><div class="read-rat">Reliable top-order anchor with strong historical strike output on fast Australian pitches.</div></div></div><div class="read-row"><span class="read-idx">4</span><div style="flex:1"><div class="read-head"><div><span class="read-player">Billy Stanlake</span><span class="read-team">HUR</span></div><span class="read-angle">1+ Wicket</span></div><div class="read-rat">Extra bounce at the Gabba suits his high-release seam bowling profile.</div></div></div></div>
     </section>
     <section class="panel" aria-label="Related past reads">
       <h2>Related Past Reads <span class="panel-badge">4</span></h2>
-      <div class="related-list"><a class="related-link" href="https://gamescript.com.au/matches/bbl-hurricanes-stars-2026-12-29/"><span><span class="league-pill sport-pill sport-cricket" style="margin-right:7px"><span class="sport-icon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M7.2 7.2c2.2 2.4 3.4 4.1 5.6 6.5"></path><path d="M11.2 11.2c2.2 2.4 3.4 4.1 5.6 6.5" stroke-dasharray="1.8 2"></path><path d="M6.8 9.2l2.1-2.1"></path><path d="M15.1 17.1l2.1-2.1"></path></svg></span>BBL</span><strong>Hobart Hurricanes vs Melbourne Stars</strong> <span class="meta">&middot; Tue 29 Dec 2026, 7:15 pm AEDT</span></span><span class="badge-miss">1 of 4 Hit (1/4)</span></a><a class="related-link" href="https://gamescript.com.au/matches/live-bbl-1-2026-12-28/"><span><span class="league-pill sport-pill sport-cricket" style="margin-right:7px"><span class="sport-icon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M7.2 7.2c2.2 2.4 3.4 4.1 5.6 6.5"></path><path d="M11.2 11.2c2.2 2.4 3.4 4.1 5.6 6.5" stroke-dasharray="1.8 2"></path><path d="M6.8 9.2l2.1-2.1"></path><path d="M15.1 17.1l2.1-2.1"></path></svg></span>BBL</span><strong>Brisbane Heat vs Adelaide Strikers</strong> <span class="meta">&middot; Mon 28 Dec 2026, 7:15 pm AEDT</span></span><span class="badge-miss">1 Leg Short (3/4)</span></a><a class="related-link" href="https://gamescript.com.au/matches/test-bbl-3-2026-12-26/"><span><span class="league-pill sport-pill sport-cricket" style="margin-right:7px"><span class="sport-icon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M7.2 7.2c2.2 2.4 3.4 4.1 5.6 6.5"></path><path d="M11.2 11.2c2.2 2.4 3.4 4.1 5.6 6.5" stroke-dasharray="1.8 2"></path><path d="M6.8 9.2l2.1-2.1"></path><path d="M15.1 17.1l2.1-2.1"></path></svg></span>BBL</span><strong>Sydney Sixers vs Brisbane Heat</strong> <span class="meta">&middot; Sat 26 Dec 2026, 6:05 pm AEDT</span></span><span class="badge-hit">Hit (4/4)</span></a><a class="related-link" href="https://gamescript.com.au/matches/test-wbbl-1-2026-12-01/"><span><span class="league-pill sport-pill sport-cricket" style="margin-right:7px"><span class="sport-icon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M7.2 7.2c2.2 2.4 3.4 4.1 5.6 6.5"></path><path d="M11.2 11.2c2.2 2.4 3.4 4.1 5.6 6.5" stroke-dasharray="1.8 2"></path><path d="M6.8 9.2l2.1-2.1"></path><path d="M15.1 17.1l2.1-2.1"></path></svg></span>WBBL</span><strong>Melbourne Renegades (W) vs Brisbane Heat (W)</strong> <span class="meta">&middot; Tue 1 Dec 2026, 7:10 pm AEDT</span></span><span class="badge-hit">Hit (4/4)</span></a></div>
+      <div class="related-list"><a class="related-link" href="https://gamescript.com.au/matches/bbl-hurricanes-stars-2026-12-29/"><span><span class="league-pill sport-pill sport-cricket" style="margin-right:7px"><span class="sport-icon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M7.2 7.2c2.2 2.4 3.4 4.1 5.6 6.5"></path><path d="M11.2 11.2c2.2 2.4 3.4 4.1 5.6 6.5" stroke-dasharray="1.8 2"></path><path d="M6.8 9.2l2.1-2.1"></path><path d="M15.1 17.1l2.1-2.1"></path></svg></span>BBL</span><strong>Hobart Hurricanes vs Melbourne Stars</strong> <span class="meta">&middot; Tue 29 Dec 2026 &middot; Match 16</span></span><span class="badge-miss">1 of 4 Hit (1/4)</span></a><a class="related-link" href="https://gamescript.com.au/matches/live-bbl-1-2026-12-28/"><span><span class="league-pill sport-pill sport-cricket" style="margin-right:7px"><span class="sport-icon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M7.2 7.2c2.2 2.4 3.4 4.1 5.6 6.5"></path><path d="M11.2 11.2c2.2 2.4 3.4 4.1 5.6 6.5" stroke-dasharray="1.8 2"></path><path d="M6.8 9.2l2.1-2.1"></path><path d="M15.1 17.1l2.1-2.1"></path></svg></span>BBL</span><strong>Brisbane Heat vs Adelaide Strikers</strong> <span class="meta">&middot; Mon 28 Dec 2026 &middot; Match 15</span></span><span class="badge-miss">1 Leg Short (3/4)</span></a><a class="related-link" href="https://gamescript.com.au/matches/test-bbl-3-2026-12-26/"><span><span class="league-pill sport-pill sport-cricket" style="margin-right:7px"><span class="sport-icon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M7.2 7.2c2.2 2.4 3.4 4.1 5.6 6.5"></path><path d="M11.2 11.2c2.2 2.4 3.4 4.1 5.6 6.5" stroke-dasharray="1.8 2"></path><path d="M6.8 9.2l2.1-2.1"></path><path d="M15.1 17.1l2.1-2.1"></path></svg></span>BBL</span><strong>Sydney Sixers vs Brisbane Heat</strong> <span class="meta">&middot; Sat 26 Dec 2026 &middot; Match 12</span></span><span class="badge-hit">Hit (4/4)</span></a><a class="related-link" href="https://gamescript.com.au/matches/test-wbbl-1-2026-12-01/"><span><span class="league-pill sport-pill sport-cricket" style="margin-right:7px"><span class="sport-icon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M7.2 7.2c2.2 2.4 3.4 4.1 5.6 6.5"></path><path d="M11.2 11.2c2.2 2.4 3.4 4.1 5.6 6.5" stroke-dasharray="1.8 2"></path><path d="M6.8 9.2l2.1-2.1"></path><path d="M15.1 17.1l2.1-2.1"></path></svg></span>WBBL</span><strong>Melbourne Renegades (W) vs Brisbane Heat (W)</strong> <span class="meta">&middot; Tue 1 Dec 2026 &middot; The Knockout</span></span><span class="badge-hit">Hit (4/4)</span></a></div>
     </section>
   </main>
   <footer class="site-footer" id="support">
@@ -417,6 +438,46 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
       }
       updateTimes();
       setInterval(updateTimes, 60000);
+    })();
+  </script>
+  <script>
+    (function () {
+      document.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-share-btn]");
+        if (!btn) return;
+        var title = btn.getAttribute("data-share-title") || document.title;
+        var text = btn.getAttribute("data-share-text") || title;
+        var url = btn.getAttribute("data-share-url") || window.location.href;
+        var lbl = btn.querySelector(".share-label");
+        function fallbackCopy() {
+          function done() {
+            if (!lbl) return;
+            var prev = lbl.textContent;
+            lbl.textContent = "Link copied!";
+            setTimeout(function () { lbl.textContent = prev; }, 2200);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(done).catch(done);
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = url;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); } catch (_) {}
+            document.body.removeChild(ta);
+            done();
+          }
+        }
+        if (navigator.share) {
+          navigator.share({ title: title, text: text, url: url }).catch(function (err) {
+            if (!err || err.name !== "AbortError") fallbackCopy();
+          });
+        } else {
+          fallbackCopy();
+        }
+      });
     })();
   </script>
 </body>
