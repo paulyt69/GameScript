@@ -41,31 +41,40 @@
               "player": "Max Bryant",
               "team": "HEA",
               "angle": "20+ Runs",
-              "rationale": "Thrives on the true Gabba pace and bounce inside the opening six overs."
+              "rationale": "Thrives on the true Gabba pace and bounce inside the opening six overs.",
+              "liveStat": "0 runs",
+              "liveState": "live"
             },
             {
               "player": "Xavier Bartlett",
               "team": "HEA",
               "angle": "1+ Wicket",
-              "rationale": "Premier new-ball and death bowler for Brisbane on his home deck."
+              "rationale": "Premier new-ball and death bowler for Brisbane on his home deck.",
+              "liveStat": "2 wkt",
+              "liveState": "hit"
             },
             {
               "player": "Ben McDermott",
               "team": "HUR",
               "angle": "20+ Runs",
-              "rationale": "Reliable top-order anchor with strong historical strike output on fast Australian pitches."
+              "rationale": "Reliable top-order anchor with strong historical strike output on fast Australian pitches.",
+              "liveStat": "17 runs",
+              "liveState": "live"
             },
             {
               "player": "Billy Stanlake",
               "team": "HUR",
               "angle": "1+ Wicket",
-              "rationale": "Extra bounce at the Gabba suits his high-release seam bowling profile."
+              "rationale": "Extra bounce at the Gabba suits his high-release seam bowling profile.",
+              "liveStat": "0 wkt",
+              "liveState": "live"
             }
           ]
         }
       },
-      "liveUpdates": false,
-      "liveNote": ""
+      "liveUpdates": true,
+      "liveNote": "BH 159/2 (17.4/20 ov, target 156) · HH 155/7 · Final",
+      "liveUpdatedAt": "2027-01-01T23:28:07.471815+11:00"
     },
     {
       "slug": "nba-spurs-wizards",
@@ -2020,19 +2029,27 @@
       "legs": [
         {
           "text": "Shai Hope (Hurricanes) — 15+ Runs",
-          "hit": false
+          "hit": false,
+          "liveStat": "2 runs",
+          "liveState": "live"
         },
         {
           "text": "Nathan McSweeney (Heat) — 15+ Runs",
-          "hit": false
+          "hit": false,
+          "liveStat": "0 runs",
+          "liveState": "live"
         },
         {
           "text": "Spencer Johnson (Heat) — 1+ Wicket",
-          "hit": false
+          "hit": false,
+          "liveStat": "0 wkt",
+          "liveState": "live"
         },
         {
           "text": "Nathan Ellis (Hurricanes) — 1+ Wicket",
-          "hit": false
+          "hit": false,
+          "liveStat": "0 wkt",
+          "liveState": "live"
         },
         {
           "text": "Will Prestwidge (Hurricanes) — 1+ Four",
@@ -2043,8 +2060,9 @@
           "hit": false
         }
       ],
-      "liveUpdates": false,
-      "liveNote": ""
+      "liveUpdates": true,
+      "liveNote": "BH 159/2 (17.4/20 ov, target 156) · HH 155/7 · Final",
+      "liveUpdatedAt": "2027-01-01T23:28:07.471815+11:00"
     },
     {
       "id": "ed-bbl-renegades-thunder-2026-12-27",
