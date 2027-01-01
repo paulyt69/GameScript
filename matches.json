@@ -2020,42 +2020,31 @@
       "legs": [
         {
           "text": "Shai Hope (Hurricanes) — 15+ Runs",
-          "hit": false,
-          "liveState": "miss",
-          "liveStat": "2 runs"
+          "hit": false
         },
         {
           "text": "Nathan McSweeney (Heat) — 15+ Runs",
-          "hit": false,
-          "liveState": "live",
-          "liveStat": "0 runs"
+          "hit": false
         },
         {
           "text": "Spencer Johnson (Heat) — 1+ Wicket",
-          "hit": false,
-          "liveState": "hit",
-          "liveStat": "0 wkt"
+          "hit": false
         },
         {
           "text": "Nathan Ellis (Hurricanes) — 1+ Wicket",
-          "hit": false,
-          "liveState": "live",
-          "liveStat": "0 wkt"
+          "hit": false
         },
         {
           "text": "Will Prestwidge (Hurricanes) — 1+ Four",
-          "hit": false,
-          "liveState": "hit"
+          "hit": false
         },
         {
           "text": "Tim Robinson (Heat) — 1+ Four",
-          "hit": false,
-          "liveState": "pending"
+          "hit": false
         }
       ],
       "liveUpdates": false,
-      "liveNote": "BH 159/2 (17.4/20 ov, target 156) · HH 155/7 · Final",
-      "liveUpdatedAt": "2027-01-01T12:24:40.866Z"
+      "liveNote": ""
     },
     {
       "id": "ed-bbl-renegades-thunder-2026-12-27",
