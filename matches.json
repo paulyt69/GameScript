@@ -2,74 +2,6 @@
   "slateDate": "Fri 1 Jan 2027",
   "matches": [
     {
-      "slug": "bbl-renegades-sixers",
-      "sport": "BBL",
-      "leagueLabel": "BBL|16",
-      "readType": "same-game",
-      "teamA": "Melbourne Renegades",
-      "teamB": "Sydney Sixers",
-      "shortA": "REN",
-      "shortB": "SIX",
-      "startIso": "2027-01-01T16:00:00+11:00",
-      "venue": "MCG, Melbourne",
-      "defaultStage": "early",
-      "statusGroup": "early",
-      "isSample": false,
-      "anglePreview": "MCG Top-Order & Seam Core",
-      "stages": {
-        "early": {
-          "badgeText": "Early Read",
-          "updated": "2027-01-01 09:35 AEDT",
-          "diffNote": null,
-          "script": "Big square boundaries at the MCG reward aggressive top-order stroke-makers and frontline seam bowlers hitting the surface hard through the middle and death overs.",
-          "conditions": [
-            {
-              "label": "First Ball",
-              "value": "4:00 PM AEDT"
-            },
-            {
-              "label": "Bat Flip",
-              "value": "3:30 PM AEDT (est.)"
-            },
-            {
-              "label": "Venue",
-              "value": "MCG, Melbourne"
-            },
-            {
-              "label": "Squad Notes",
-              "value": "Lynn out (REN), Chohan out (SIX)"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Jake Fraser-McGurk",
-              "team": "REN",
-              "angle": "20+ Runs",
-              "rationale": "Aggressive opener with full Powerplay licence on a true Melbourne afternoon deck."
-            },
-            {
-              "player": "Mustafizur Rahman",
-              "team": "REN",
-              "angle": "1+ Wicket",
-              "rationale": "Frontline death-over option whose cutters suit the longer MCG square boundaries."
-            },
-            {
-              "player": "Josh Philippe",
-              "team": "SIX",
-              "angle": "20+ Runs",
-              "rationale": "Key top-order anchor for the Sixers with strong boundary-finding rhythm against pace."
-            },
-            {
-              "player": "Ben Dwarshuis",
-              "team": "SIX",
-              "angle": "1+ Wicket",
-              "rationale": "Reliable left-arm seamer bowling key Powerplay and late-innings overs."
-            }
-          ]
-        }
-      }
-    },
-    {
       "slug": "aleague-wanderers-macarthur",
       "sport": "A-League",
       "leagueLabel": "A-League Men",
@@ -190,9 +122,459 @@
           ]
         }
       }
+    },
+    {
+      "slug": "nba-spurs-wizards",
+      "sport": "NBA",
+      "leagueLabel": "NBA",
+      "readType": "same-game",
+      "teamA": "San Antonio Spurs",
+      "teamB": "Washington Wizards",
+      "shortA": "SAS",
+      "shortB": "WAS",
+      "startIso": "2027-01-02T09:00:00+11:00",
+      "venue": "Capital One Arena, Washington DC",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Victor Wembanyama interior dominance script against a porous Washington frontcourt.",
+      "stages": {
+        "early": {
+          "badgeText": "Early Preview",
+          "updated": "Updated Fri 1 Jan, 8:16 pm AEDT",
+          "diffNote": null,
+          "script": "San Antonio draw a favourable road matchup against Washington's high-tempo, low-resistance interior defense. Victor Wembanyama anchors both scoring and glass control while the Spurs push pace early.",
+          "conditions": [
+            {
+              "label": "Tip-off",
+              "value": "9:00 am AEDT (5:00 pm ET)"
+            },
+            {
+              "label": "Lineup status",
+              "value": "Final starters ~30 min pre-tip"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Victor Wembanyama",
+              "team": "San Antonio Spurs",
+              "angle": "20+ Points",
+              "rationale": "Clear mismatch in size and rim-attack efficiency against Washington's frontcourt."
+            },
+            {
+              "player": "Victor Wembanyama",
+              "team": "San Antonio Spurs",
+              "angle": "10+ Rebounds",
+              "rationale": "Strong defensive rebounding ceiling with Washington's high field-goal attempt volume."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "nba-clippers-raptors",
+      "sport": "NBA",
+      "leagueLabel": "NBA",
+      "readType": "same-game",
+      "teamA": "LA Clippers",
+      "teamB": "Toronto Raptors",
+      "shortA": "LAC",
+      "shortB": "TOR",
+      "startIso": "2027-01-02T11:30:00+11:00",
+      "venue": "Scotiabank Arena, Toronto",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Two-way wing matchup focused on Scottie Barnes' all-around production and James Harden's playmaking.",
+      "stages": {
+        "early": {
+          "badgeText": "Early Preview",
+          "updated": "Updated Fri 1 Jan, 8:16 pm AEDT",
+          "diffNote": null,
+          "script": "Toronto's length tests the Clippers' perimeter spacing at home, setting up a balanced contest driven by primary ball-handlers. Both teams lean on their lead creators to keep the offense organized.",
+          "conditions": [
+            {
+              "label": "Tip-off",
+              "value": "11:30 am AEDT (7:30 pm ET)"
+            },
+            {
+              "label": "Lineup status",
+              "value": "Final starters ~30 min pre-tip"
+            }
+          ],
+          "reads": [
+            {
+              "player": "James Harden",
+              "team": "LA Clippers",
+              "angle": "6+ Assists",
+              "rationale": "Primary facilitator for LA's half-court sets and pick-and-roll reads."
+            },
+            {
+              "player": "Scottie Barnes",
+              "team": "Toronto Raptors",
+              "angle": "15+ Points",
+              "rationale": "High-volume wing scorer attacking mismatches off the dribble at home."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "nba-magic-pistons",
+      "sport": "NBA",
+      "leagueLabel": "NBA",
+      "readType": "same-game",
+      "teamA": "Orlando Magic",
+      "teamB": "Detroit Pistons",
+      "shortA": "ORL",
+      "shortB": "DET",
+      "startIso": "2027-01-02T11:30:00+11:00",
+      "venue": "Little Caesars Arena, Detroit",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Physical half-court script led by high-usage forward Paolo Banchero and guard Cade Cunningham.",
+      "stages": {
+        "early": {
+          "badgeText": "Early Preview",
+          "updated": "Updated Fri 1 Jan, 8:16 pm AEDT",
+          "diffNote": null,
+          "script": "Orlando and Detroit bring disciplined half-court profiles into a tight Eastern Conference clash. Expect primary initiators on both sides to carry heavy on-ball usage throughout the fourth quarter.",
+          "conditions": [
+            {
+              "label": "Tip-off",
+              "value": "11:30 am AEDT (7:30 pm ET)"
+            },
+            {
+              "label": "Lineup status",
+              "value": "Final starters ~30 min pre-tip"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Paolo Banchero",
+              "team": "Orlando Magic",
+              "angle": "20+ Points",
+              "rationale": "Drives Orlando's half-court creation with consistent trips to the free-throw line."
+            },
+            {
+              "player": "Cade Cunningham",
+              "team": "Detroit Pistons",
+              "angle": "6+ Assists",
+              "rationale": "Commands Detroit's pick-and-roll offense and creates open looks against help defense."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "nba-76ers-bucks",
+      "sport": "NBA",
+      "leagueLabel": "NBA",
+      "readType": "same-game",
+      "teamA": "Philadelphia 76ers",
+      "teamB": "Milwaukee Bucks",
+      "shortA": "PHI",
+      "shortB": "MIL",
+      "startIso": "2027-01-02T12:00:00+11:00",
+      "venue": "Fiserv Forum, Milwaukee",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Marquee Eastern Conference clash driven by Giannis Antetokounmpo's downhill pressure and Tyrese Maxey's speed.",
+      "stages": {
+        "early": {
+          "badgeText": "Early Preview",
+          "updated": "Updated Fri 1 Jan, 8:16 pm AEDT",
+          "diffNote": null,
+          "script": "Philadelphia visit Milwaukee in one of the slate's premier matchups. Expect high usage for both primary stars in a competitive game environment with minimal blowout risk.",
+          "conditions": [
+            {
+              "label": "Tip-off",
+              "value": "12:00 pm AEDT (8:00 pm ET)"
+            },
+            {
+              "label": "Lineup status",
+              "value": "Final starters ~30 min pre-tip"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Giannis Antetokounmpo",
+              "team": "Milwaukee Bucks",
+              "angle": "25+ Points",
+              "rationale": "Relentless rim pressure and transition volume anchor Milwaukee's home offense."
+            },
+            {
+              "player": "Tyrese Maxey",
+              "team": "Philadelphia 76ers",
+              "angle": "20+ Points",
+              "rationale": "Aggressive downhill guard who thrives on speed against Milwaukee's drop coverage."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "nba-mavericks-rockets",
+      "sport": "NBA",
+      "leagueLabel": "NBA",
+      "readType": "same-game",
+      "teamA": "Dallas Mavericks",
+      "teamB": "Houston Rockets",
+      "shortA": "DAL",
+      "shortB": "HOU",
+      "startIso": "2027-01-02T12:30:00+11:00",
+      "venue": "Toyota Center, Houston",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Texas rivalry matchup riding Alperen Sengun's interior touches and Dallas perimeter scoring.",
+      "stages": {
+        "early": {
+          "badgeText": "Early Preview",
+          "updated": "Updated Fri 1 Jan, 8:16 pm AEDT",
+          "diffNote": null,
+          "script": "Houston host Dallas on Friday night at Toyota Center in a key Western Conference divisional clash. Expect physical defense, competitive minutes for starters, and steady interior usage for Alperen Sengun.",
+          "conditions": [
+            {
+              "label": "Tip-off",
+              "value": "12:30 pm AEDT (8:30 pm ET)"
+            },
+            {
+              "label": "Lineup status",
+              "value": "Final starters ~30 min pre-tip"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Alperen Sengun",
+              "team": "Houston Rockets",
+              "angle": "15+ Points",
+              "rationale": "Hub of Houston's half-court offense with reliable post and short-roll scoring."
+            },
+            {
+              "player": "Alperen Sengun",
+              "team": "Houston Rockets",
+              "angle": "8+ Rebounds",
+              "rationale": "Steady presence on the defensive glass in a physical divisional matchup."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "aleague-phoenix-jets",
+      "sport": "A-League",
+      "leagueLabel": "A-League",
+      "readType": "same-game",
+      "teamA": "Wellington Phoenix",
+      "teamB": "Newcastle Jets",
+      "shortA": "WEL",
+      "shortB": "NEW",
+      "startIso": "2027-01-02T15:00:00+11:00",
+      "venue": "Hnry Stadium, Wellington",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Home control script leaning on Wellington shot volume and Newcastle transition attempts.",
+      "stages": {
+        "early": {
+          "badgeText": "Early Preview",
+          "updated": "Updated Fri 1 Jan, 8:16 pm AEDT",
+          "diffNote": null,
+          "script": "Wellington carry strong early-season structure at home against a travelling Newcastle side making the trans-Tasman flight. Expect the Phoenix to dictate territory and generate repeat looks in the final third.",
+          "conditions": [
+            {
+              "label": "Kick-off",
+              "value": "3:00 pm AEDT (5:00 pm local)"
+            },
+            {
+              "label": "Travel",
+              "value": "Trans-Tasman flight for Newcastle Jets"
+            },
+            {
+              "label": "Lineups",
+              "value": "Confirmed ~60 min pre-kickoff"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Kosta Barbarouses",
+              "team": "Wellington Phoenix",
+              "angle": "1+ Shot on Target",
+              "rationale": "Primary central outlet for Wellington's transition and box entries at home."
+            },
+            {
+              "player": "Alex Rufer",
+              "team": "Wellington Phoenix",
+              "angle": "1+ Foul Committed",
+              "rationale": "Holds midfield screening duties and routinely breaks up counter-attacks."
+            },
+            {
+              "player": "Lachlan Rose",
+              "team": "Newcastle Jets",
+              "angle": "1+ Shot",
+              "rationale": "Leads Newcastle's forward runs when the Jets look to counter out wide."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "bbl-thunder-scorchers",
+      "sport": "BBL",
+      "leagueLabel": "BBL",
+      "readType": "same-game",
+      "teamA": "Sydney Thunder",
+      "teamB": "Perth Scorchers",
+      "shortA": "THU",
+      "shortB": "SCO",
+      "startIso": "2027-01-02T19:15:00+11:00",
+      "venue": "ENGIE Stadium, Sydney",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "4-leg player core built around top-order starts and frontline pace at ENGIE Stadium.",
+      "stages": {
+        "early": {
+          "badgeText": "Early Preview",
+          "updated": "Updated Fri 1 Jan, 8:16 pm AEDT",
+          "diffNote": null,
+          "script": "ENGIE Stadium rewards disciplined new-ball seamers early before settling for aggressive top-order batters. With Jhye Richardson rested and Joel Paris returning for Perth, expect frontline quicks to drive wicket pressure across both innings.",
+          "conditions": [
+            {
+              "label": "Bat flip",
+              "value": "6:30 pm AEDT (30 min pre-start)"
+            },
+            {
+              "label": "Squad news",
+              "value": "Paris in for Richardson (rested); Bazley returns"
+            },
+            {
+              "label": "Surface",
+              "value": "ENGIE Stadium — even bounce, early seam"
+            }
+          ],
+          "reads": [
+            {
+              "player": "David Warner",
+              "team": "Sydney Thunder",
+              "angle": "20+ Runs",
+              "rationale": "Opens the batting and anchors Thunder powerplay scoring on a familiar home deck."
+            },
+            {
+              "player": "Lockie Ferguson",
+              "team": "Sydney Thunder",
+              "angle": "1+ Wicket",
+              "rationale": "High-pace threat through the powerplay and death overs against Perth's top order."
+            },
+            {
+              "player": "Zak Crawley",
+              "team": "Perth Scorchers",
+              "angle": "20+ Runs",
+              "rationale": "Clean ball-striker at the top who thrives on true bounce once through the opening overs."
+            },
+            {
+              "player": "Lance Morris",
+              "team": "Perth Scorchers",
+              "angle": "1+ Wicket",
+              "rationale": "Extra pace takes on added importance with Jhye Richardson managed out of the attack."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "aleague-sydney-roar",
+      "sport": "A-League",
+      "leagueLabel": "A-League",
+      "readType": "same-game",
+      "teamA": "Sydney FC",
+      "teamB": "Brisbane Roar",
+      "shortA": "SYD",
+      "shortB": "BRI",
+      "startIso": "2027-01-02T19:40:00+11:00",
+      "venue": "Allianz Stadium, Sydney",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Front-foot Sydney FC home script targeting repeat shooting volume at Allianz Stadium.",
+      "stages": {
+        "early": {
+          "badgeText": "Early Preview",
+          "updated": "Updated Fri 1 Jan, 8:16 pm AEDT",
+          "diffNote": null,
+          "script": "Sydney FC sit inside the top three and bring reliable home attacking pressure against a disciplined Brisbane Roar side. Look for Sydney's wide forwards to test the keeper early while Roar stay compact and counter.",
+          "conditions": [
+            {
+              "label": "Kick-off",
+              "value": "7:40 pm AEDT"
+            },
+            {
+              "label": "Venue",
+              "value": "Allianz Stadium, Sydney"
+            },
+            {
+              "label": "Lineups",
+              "value": "Confirmed ~60 min pre-kickoff"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Joe Lolley",
+              "team": "Sydney FC",
+              "angle": "1+ Shot on Target",
+              "rationale": "Consistent high-volume shooter cutting inside onto his left foot at Allianz Stadium."
+            },
+            {
+              "player": "Patryk Klimala",
+              "team": "Sydney FC",
+              "angle": "2+ Shots",
+              "rationale": "Focal point in the penalty area with steady service from Sydney's wingers."
+            },
+            {
+              "player": "Thomas Waddingham",
+              "team": "Brisbane Roar",
+              "angle": "1+ Shot",
+              "rationale": "Brisbane's sharpest outlet in behind when space opens in the second half."
+            }
+          ]
+        }
+      }
     }
   ],
   "results": [
+    {
+      "id": "bbl-renegades-sixers",
+      "startIso": "2027-01-01T16:00:00+11:00",
+      "league": "BBL",
+      "readType": "same-game",
+      "match": "Melbourne Renegades vs Sydney Sixers",
+      "venue": "Melbourne Cricket Ground, Melbourne",
+      "hits": 3,
+      "legCount": 4,
+      "outcome": "1 Leg Short",
+      "note": "Sixers won by 1 run (164/5 vs 163/9). Three legs cleared cleanly; Ben Dwarshuis went wicketless across 2 overs.",
+      "legs": [
+        {
+          "text": "Jake Fraser-McGurk — 20+ Runs (33 off 16)",
+          "hit": true
+        },
+        {
+          "text": "Mustafizur Rahman — 1+ Wicket (1/36)",
+          "hit": true
+        },
+        {
+          "text": "Josh Philippe — 20+ Runs (22 off 18)",
+          "hit": true
+        },
+        {
+          "text": "Ben Dwarshuis — 1+ Wicket (0/16)",
+          "hit": false
+        }
+      ]
+    },
     {
       "id": "aleague-auckland-adelaide",
       "startIso": "2027-01-01T15:00:00+11:00",
