@@ -2,60 +2,6 @@
   "slateDate": "Fri 1 Jan 2027",
   "matches": [
     {
-      "slug": "nba-nuggets-timberwolves",
-      "sport": "NBA",
-      "leagueLabel": "NBA",
-      "readType": "same-game",
-      "teamA": "Denver Nuggets",
-      "teamB": "Minnesota Timberwolves",
-      "shortA": "DEN",
-      "shortB": "MIN",
-      "startIso": "2027-01-01T08:00:00+11:00",
-      "venue": "Target Center",
-      "defaultStage": "early",
-      "statusGroup": "early",
-      "isSample": false,
-      "anglePreview": "Physical half-court clash with Jokic facilitating and both bigs owning the glass.",
-      "stages": {
-        "early": {
-          "badgeText": "Early Read",
-          "updated": "Thu 31 Dec · 9:26 pm AEDT",
-          "diffNote": null,
-          "script": "Minnesota's length typically forces Denver into half-court sets where Jokic creates out of the high post while Gobert patrols the paint for rebounds.",
-          "conditions": [
-            {
-              "label": "Tip-off",
-              "value": "8:00 am AEDT"
-            },
-            {
-              "label": "Lineups",
-              "value": "Early (unconfirmed)"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Nikola Jokic",
-              "team": "DEN",
-              "angle": "8+ Assists",
-              "rationale": "Playmaking volume spikes against double-teams and drop coverage."
-            },
-            {
-              "player": "Nikola Jokic",
-              "team": "DEN",
-              "angle": "10+ Rebounds",
-              "rationale": "Heavy defensive rebounding share in a slower half-court matchup."
-            },
-            {
-              "player": "Rudy Gobert",
-              "team": "MIN",
-              "angle": "10+ Rebounds",
-              "rationale": "Remains anchored near the rim for extended stretches in this matchup."
-            }
-          ]
-        }
-      }
-    },
-    {
       "slug": "nba-lakers-pelicans",
       "sport": "NBA",
       "leagueLabel": "NBA",
@@ -531,6 +477,31 @@
     }
   ],
   "results": [
+    {
+      "id": "nba-nuggets-timberwolves",
+      "startIso": "2027-01-01T08:00:00+11:00",
+      "league": "NBA",
+      "match": "Denver Nuggets vs Minnesota Timberwolves",
+      "venue": "Target Center",
+      "hits": 2,
+      "legCount": 3,
+      "outcome": "1 Leg Short",
+      "note": "MIN 114 - DEN 123 — 2/3 legs hit (1 Leg Short).",
+      "legs": [
+        {
+          "text": "Nikola Jokic (8+ Assists) — 3 ast",
+          "hit": false
+        },
+        {
+          "text": "Nikola Jokic (10+ Rebounds) — 10 reb",
+          "hit": true
+        },
+        {
+          "text": "Rudy Gobert (10+ Rebounds) — 16 reb",
+          "hit": true
+        }
+      ]
+    },
     {
       "id": "nba-spurs-hornets",
       "startIso": "2027-01-01T05:00:00+11:00",
