@@ -115,7 +115,7 @@
               "team": "HUR",
               "angle": "20+ Runs",
               "rationale": "Reliable top-order anchor with strong historical strike output on fast Australian pitches.",
-              "liveState": "void",
+              "liveState": "miss",
               "liveStat": "17 (17)"
             },
             {
@@ -130,7 +130,7 @@
       },
       "liveUpdates": true,
       "liveNote": "LIVE - Hurricanes finish 7/155",
-      "liveUpdatedAt": "2027-01-01T10:03:24.566Z"
+      "liveUpdatedAt": "2027-01-01T10:03:31.463Z"
     },
     {
       "slug": "nba-spurs-wizards",
