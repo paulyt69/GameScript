@@ -1410,6 +1410,95 @@
       border: 1px solid rgba(52, 211, 153, 0.3);
     }
 
+    @keyframes gsLivePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .live-updates-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+    }
+
+    .live-pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
+      animation: gsLivePulse 1.3s ease-in-out infinite;
+    }
+
+    .live-note-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: #d1fae5;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    .live-updated-ts {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+
+    .read-live-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      margin-left: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+
+    .read-index.live-state-hit {
+      color: #052e1e;
+      background: #34d399;
+      border-color: #34d399;
+    }
+    .read-index.live-state-miss {
+      color: #fee2e2;
+      background: rgba(239, 68, 68, 0.25);
+      border-color: rgba(248, 113, 113, 0.65);
+    }
+    .read-index.live-state-void {
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+    .read-index.live-state-live {
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.6);
+    }
+
     /* NRL Projected Scorelines Reveal Card */
     .scorelines-card {
       background: linear-gradient(135deg, rgba(17, 24, 39, 0.95), rgba(15, 23, 42, 0.95));
@@ -2229,6 +2318,65 @@
         return raw;
       }
 
+
+      function isItemLiveActive(item, legs) {
+        if (!item) return false;
+        if (item.liveUpdates === true) return true;
+        if (item.liveNote && String(item.liveNote).trim()) return true;
+        return (legs || []).some((l) => {
+          const st = String((l && l.liveState) || "pending").toLowerCase();
+          return Boolean(l && l.liveStat && String(l.liveStat).trim()) || (st && st !== "pending");
+        });
+      }
+
+      function formatLiveUpdatedAedt(iso) {
+        if (!iso) return "";
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return "";
+        try {
+          const base = new Intl.DateTimeFormat("en-AU", {
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true,
+            timeZone: "Australia/Sydney"
+          }).format(d).replace(/\s+(am|pm)\b/i, (_, ap) => " " + ap.toLowerCase());
+          const tz = new Intl.DateTimeFormat("en-AU", {
+            timeZoneName: "short",
+            timeZone: "Australia/Sydney"
+          }).formatToParts(d).find((p) => p.type === "timeZoneName");
+          return `Updated ${base} ${tz ? tz.value : "AEDT"}`;
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function renderLiveUpdatesBadge() {
+        return `<span class="live-updates-badge"><span class="live-pulse-dot" aria-hidden="true"></span>LIVE UPDATES</span>`;
+      }
+
+      function renderLiveNoteBar(item, legs) {
+        if (!isItemLiveActive(item, legs)) return "";
+        const note = item && item.liveNote ? String(item.liveNote).trim() : "";
+        const ts = formatLiveUpdatedAedt(item && item.liveUpdatedAt);
+        if (!note && !ts) return "";
+        return `<div class="live-note-bar">${note ? `<span>${escapeHtml(note)}</span>` : `<span>Live tracking active</span>`}${ts ? `<span class="live-updated-ts">${escapeHtml(ts)}</span>` : ""}</div>`;
+      }
+
+      function renderLiveLegIndex(leg, fallbackIdx, isParentLive) {
+        const st = String((leg && leg.liveState) || "").toLowerCase();
+        if (st === "hit") return `<span class="read-index live-state-hit" aria-label="Hit">&#10003;</span>`;
+        if (st === "miss") return `<span class="read-index live-state-miss" aria-label="Miss">&#10005;</span>`;
+        if (st === "void") return `<span class="read-index live-state-void" aria-label="Void">&#8856;</span>`;
+        if (st === "live") return `<span class="read-index live-state-live" aria-label="Live"><span class="live-pulse-dot" aria-hidden="true"></span></span>`;
+        if (isParentLive) return `<span class="read-index" aria-label="Pending">&#9675;</span>`;
+        return `<span class="read-index">${fallbackIdx}</span>`;
+      }
+
+      function renderLiveStatPill(leg) {
+        const val = leg && leg.liveStat ? String(leg.liveStat).trim() : "";
+        return val ? `<span class="read-live-stat">${escapeHtml(val)}</span>` : "";
+      }
+
       function editorPickSlug(item) {
         const base = datedMatchSlug(item).replace(/^ed-/, "");
         return base.startsWith("editor-") ? base : `editor-${base}`;
@@ -2747,6 +2895,7 @@
               <div class="league-row">
                 <span class="league-pill sport-tinted ${getSportClass(league)}">${getSportIconSvg(league, 12)}${escapeHtml(leagueBadgeText)}</span>
                 <span class="editor-pick-pill">Editor&rsquo;s Pick</span>
+                ${isItemLiveActive(ep, ep.legs) ? renderLiveUpdatesBadge() : ""}
               </div>
               <span class="void-badge">PENDING</span>
             </div>
@@ -2765,6 +2914,7 @@
               </div>
             </div>
 
+            ${renderLiveNoteBar(ep, ep.legs)}
             ${ep.note ? `<div class="angle-preview">${escapeHtml(ep.note)}</div>` : ""}
 
             <div class="card-footer">
@@ -2791,6 +2941,7 @@
               <div class="league-row">
                 <span class="league-pill sport-tinted ${getSportClass(m.sport)}">${getSportIconSvg(m.sport, 12)}${escapeHtml(m.leagueLabel)}</span>
                 ${m.isSample ? `<span class="sample-tag">${m.isOffseason ? "Template" : "Sample"}</span>` : ""}
+                ${isItemLiveActive(m, stageData.reads) ? renderLiveUpdatesBadge() : ""}
               </div>
               <span class="stage-badge ${badgeCls}">${escapeHtml(pillLabel)}</span>
             </div>
@@ -2809,6 +2960,7 @@
               </div>
             </div>
 
+            ${renderLiveNoteBar(m, stageData.reads)}
             <div class="angle-preview">
               <strong>Key Angle:</strong>${escapeHtml(m.anglePreview)}
             </div>
@@ -3207,6 +3359,7 @@
                 <div class="league-row">
                   <span class="league-pill sport-tinted ${getSportClass(match.sport)}">${getSportIconSvg(match.sport, 12)}${escapeHtml(match.leagueLabel)}</span>
                   ${match.isSample ? `<span class="sample-tag">${match.isOffseason ? "Off-Season" : "Preview"}</span>` : ""}
+                  ${isItemLiveActive(match, stage.reads) ? renderLiveUpdatesBadge() : ""}
                 </div>
                 <span class="stage-badge ${badgeCls}">${escapeHtml(pillLabel)}</span>
               </div>
@@ -3222,6 +3375,7 @@
                   ${escapeHtml(match.venue)}
                 </span>
               </div>
+              ${renderLiveNoteBar(match, stage.reads)}
               <div class="route-preview">https://gamescript.com.au/matches/${escapeHtml(datedMatchSlug(match))}/</div>
             </section>
 
@@ -3282,7 +3436,7 @@
                   return `<div class="reads-list" style="margin-top: 10px;">
                     ${ep.summary ? `<div class="stage-status-note" style="margin-top:0;margin-bottom:8px;">${escapeHtml(ep.summary)}</div>` : ""}
                     ${ep.legs.map((leg, idx) => `<div class="read-row">
-                      <span class="read-index">${idx + 1}</span>
+                      ${renderLiveLegIndex(leg, idx + 1, isItemLiveActive(ep, ep.legs))}
                       <div class="read-body">
                         <div class="read-head">
                           <div>
@@ -3292,7 +3446,7 @@
                           ${leg.angle ? `<span class="read-angle">${escapeHtml(leg.angle)}</span>` : ""}
                         </div>
                         ${leg.rationale ? `<p class="read-rationale">${escapeHtml(leg.rationale)}</p>` : ""}
-                        ${leg.form && String(leg.form).trim() ? `<div class="read-form">${escapeHtml(String(leg.form).trim())}</div>` : ""}
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;">${leg.form && String(leg.form).trim() ? `<div class="read-form">${escapeHtml(String(leg.form).trim())}</div>` : ""}${renderLiveStatPill(leg)}</div>
                       </div>
                     </div>`).join("")}
                   </div>`;
@@ -3303,7 +3457,7 @@
                   .map(
                     (r, i) => `
                   <div class="read-row">
-                    <span class="read-index">${i + 1}</span>
+                    ${renderLiveLegIndex(r, i + 1, isItemLiveActive(match, stage.reads))}
                     <div class="read-body">
                       <div class="read-head">
                         <div>
@@ -3313,7 +3467,7 @@
                         <span class="read-angle">${escapeHtml(r.angle)}</span>
                       </div>
                       <p class="read-rationale">${escapeHtml(r.rationale)}</p>
-                      ${r.form && String(r.form).trim() ? `<div class="read-form">${escapeHtml(String(r.form).trim())}</div>` : ""}
+                      <div style="display:flex;flex-wrap:wrap;align-items:center;">${r.form && String(r.form).trim() ? `<div class="read-form">${escapeHtml(String(r.form).trim())}</div>` : ""}${renderLiveStatPill(r)}</div>
                     </div>
                   </div>
                 `
