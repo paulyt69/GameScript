@@ -99,29 +99,38 @@
               "player": "Max Bryant",
               "team": "HEA",
               "angle": "20+ Runs",
-              "rationale": "Thrives on the true Gabba pace and bounce inside the opening six overs."
+              "rationale": "Thrives on the true Gabba pace and bounce inside the opening six overs.",
+              "liveState": "pending"
             },
             {
               "player": "Xavier Bartlett",
               "team": "HEA",
               "angle": "1+ Wicket",
-              "rationale": "Premier new-ball and death bowler for Brisbane on his home deck."
+              "rationale": "Premier new-ball and death bowler for Brisbane on his home deck.",
+              "liveState": "hit",
+              "liveStat": "1/23 (3)"
             },
             {
               "player": "Ben McDermott",
               "team": "HUR",
               "angle": "20+ Runs",
-              "rationale": "Reliable top-order anchor with strong historical strike output on fast Australian pitches."
+              "rationale": "Reliable top-order anchor with strong historical strike output on fast Australian pitches.",
+              "liveState": "miss",
+              "liveStat": "17 (17)"
             },
             {
               "player": "Billy Stanlake",
               "team": "HUR",
               "angle": "1+ Wicket",
-              "rationale": "Extra bounce at the Gabba suits his high-release seam bowling profile."
+              "rationale": "Extra bounce at the Gabba suits his high-release seam bowling profile.",
+              "liveState": "pending"
             }
           ]
         }
-      }
+      },
+      "liveUpdates": true,
+      "liveNote": "5/124 (16)",
+      "liveUpdatedAt": "2027-01-01T09:44:53.333Z"
     },
     {
       "slug": "nba-spurs-wizards",
