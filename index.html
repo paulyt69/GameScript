@@ -821,6 +821,22 @@
       color: var(--text);
     }
 
+    .editor-pick-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      color: #e2e8f0;
+      background: rgba(148, 163, 184, 0.16);
+      border: 1px solid rgba(148, 163, 184, 0.42);
+    }
+
     .result-meta {
       font-size: 0.74rem;
       color: var(--muted);
@@ -908,6 +924,20 @@
 
     .result-leg-row.missed {
       color: var(--muted);
+    }
+
+    .result-leg-row.pending {
+      color: #e2e8f0;
+    }
+
+    .pending-icon {
+      color: #FCD34D;
+      font-weight: 800;
+      font-size: 0.92rem;
+      line-height: 1;
+      flex-shrink: 0;
+      width: 14px;
+      text-align: center;
     }
 
     .result-leg-row.void {
@@ -2372,12 +2402,18 @@
 
       function formatResultMeta(r) {
         const t = getResultTally(r);
+        const totalLegs = t.rawCount || t.legCount;
         const parts = [formatArchiveDate(r.startIso)];
         const rnd = extractRoundLabel(r);
         if (rnd) parts.push(rnd);
-        parts.push(`${t.hits}/${t.legCount} legs`);
-        if (t.voidCount > 0) parts.push(`${t.voidCount} Void`);
-        parts.push(formatReadLabel(r.league, t.rawCount || t.legCount, r));
+        if (r.outcome === "Pending") {
+          parts.push(`${totalLegs} ${totalLegs === 1 ? "leg" : "legs"}`);
+          parts.push("Pending");
+        } else {
+          parts.push(`${t.hits}/${t.legCount} legs`);
+          if (t.voidCount > 0) parts.push(`${t.voidCount} Void`);
+        }
+        parts.push(r._isEditor ? `${totalLegs}-Leg Editor's Pick` : formatReadLabel(r.league, totalLegs, r));
         return parts.join(" · ");
       }
 
@@ -2728,7 +2764,16 @@
         const hasEditors = EDITOR_PICKS.length > 0;
         if (!hasEditors) resultsTab = "model";
         const isEditorTab = hasEditors && resultsTab === "editor";
-        const sourceList = isEditorTab ? EDITOR_PICKS : PRE_LAUNCH_RESULTS;
+        const _sortTs = (x) => {
+          const t = new Date(x.startIso || 0).getTime();
+          return isNaN(t) ? 0 : t;
+        };
+        const sourceList = isEditorTab
+          ? EDITOR_PICKS.map((r) => ({ ...r, _isEditor: true }))
+          : [
+              ...PRE_LAUNCH_RESULTS.map((r) => ({ ...r, _isEditor: false })),
+              ...EDITOR_PICKS.map((r) => ({ ...r, _isEditor: true }))
+            ].sort((a, b) => _sortTs(b) - _sortTs(a));
         const visibleResults = sourceList.filter((r) => matchesActiveFilter(r.league));
         if (!visibleResults.length) {
           // If the active tab has no items for this sport filter, check if the other tab does
@@ -2737,11 +2782,14 @@
           if (!otherVisible.length) return "";
         }
 
-        const settledResults = visibleResults.filter((r) => r.outcome !== "Pending");
+        const tallySource = isEditorTab
+          ? visibleResults
+          : visibleResults.filter((r) => !r._isEditor);
+        const settledResults = tallySource.filter((r) => r.outcome !== "Pending");
         const fullHits = settledResults.filter((r) => r.outcome === "Hit").length;
         const legsHit = settledResults.reduce((sum, r) => sum + getResultTally(r).hits, 0);
         const legsTotal = settledResults.reduce((sum, r) => sum + getResultTally(r).legCount, 0);
-        const pendingCount = visibleResults.length - settledResults.length;
+        const pendingCount = tallySource.length - settledResults.length;
         const pendingSuffix = pendingCount > 0 ? ` · ${pendingCount} Pending` : "";
         const summaryBadge = settledResults.length
           ? `${fullHits}/${settledResults.length} Full Hits · ${legsHit}/${legsTotal} Legs Hit${pendingSuffix}`
@@ -2756,12 +2804,14 @@
           const tally = getResultTally(r);
           const badgeCls = (r.outcome === "Pending" || isVoidCard || tally.voidCount > 0) ? "void-badge" : (isHit ? "hit-badge" : "miss-badge");
           const badgeTxt = formatResultBadgeText(r.outcome, tally.voidCount);
+          const epPill = r._isEditor ? `<span class="editor-pick-pill">Editor&rsquo;s Pick</span>` : "";
           return `
             <div class="result-card ${isOpen ? "open" : ""}" data-result-card="${escapeHtml(r.id)}">
               <button type="button" class="result-toggle" data-toggle-result="${escapeHtml(r.id)}" aria-expanded="${isOpen ? "true" : "false"}">
                 <div class="result-main">
                   <div class="result-match-line">
                     <span class="league-pill sport-tinted ${getSportClass(r.league)}">${getSportIconSvg(r.league, 11)}${escapeHtml(r.league)}</span>
+                    ${epPill}
                     <span>${escapeHtml(r.match)}</span>
                   </div>
                   <div class="result-meta">${escapeHtml(formatResultMeta(r))}</div>
@@ -2784,6 +2834,13 @@
                     <span>${escapeHtml(leg.text)}<span class="void-pill">VOID &middot; ${escapeHtml(leg.voidReason || "Void")}</span></span>
                   </div>
                 `
+                      : r.outcome === "Pending"
+                        ? `
+                  <div class="result-leg-row pending">
+                    <span class="pending-icon" aria-label="Pending">&#9675;</span>
+                    <span>${escapeHtml(leg.text)}</span>
+                  </div>
+                `
                       : `
                   <div class="result-leg-row ${leg.hit ? "" : "missed"}">
                     ${leg.hit
@@ -2798,7 +2855,7 @@
                 `
                   )
                   .join("")}
-                <a class="result-page-link" href="./matches/${escapeHtml(isEditorTab ? editorPickSlug(r) : datedMatchSlug(r))}/">Open full result page &rarr;</a>
+                <a class="result-page-link" href="./matches/${escapeHtml(r._isEditor ? editorPickSlug(r) : datedMatchSlug(r))}/">Open full result page &rarr;</a>
               </div>
             </div>
           `;
