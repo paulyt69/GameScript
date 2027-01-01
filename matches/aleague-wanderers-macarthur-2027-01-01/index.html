@@ -405,7 +405,7 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
             var localBase = new Intl.DateTimeFormat("en-AU", {
               weekday: "short", day: "numeric", month: "short", year: "numeric",
               hour: "numeric", minute: "2-digit", hour12: true
-            }).format(d).replace(/,\s+/g, " ").replace(/\s+(am|pm)/i, function (_, ap) { return " " + ap.toLowerCase(); });
+            }).format(d).replace(/,\s+/g, " ").replace(/\s+(am|pm)\b/i, function (_, ap) { return " " + ap.toLowerCase(); });
             var localAbbr = friendlyAbbr(d, viewerTz);
             var local = localAbbr ? (localBase + " " + localAbbr) : localBase;
             el.textContent = "Your time: " + local;

@@ -2,232 +2,6 @@
   "slateDate": "Fri 1 Jan 2027",
   "matches": [
     {
-      "slug": "nba-lakers-pelicans",
-      "sport": "NBA",
-      "leagueLabel": "NBA",
-      "readType": "same-game",
-      "teamA": "Los Angeles Lakers",
-      "teamB": "New Orleans Pelicans",
-      "shortA": "LAL",
-      "shortB": "NOP",
-      "startIso": "2027-01-01T12:00:00+11:00",
-      "venue": "Smoothie King Center, New Orleans",
-      "defaultStage": "early",
-      "statusGroup": "early",
-      "isSample": false,
-      "anglePreview": "Lakers Half-Court Playmaking",
-      "stages": {
-        "early": {
-          "badgeText": "Early Read",
-          "updated": "2027-01-01 09:35 AEDT",
-          "diffNote": null,
-          "script": "Los Angeles controls tempo against a struggling New Orleans defense, creating clean half-court scoring and kick-out looks for their primary ball-handlers.",
-          "conditions": [
-            {
-              "label": "Tip-off",
-              "value": "12:00 PM AEDT"
-            },
-            {
-              "label": "Venue",
-              "value": "Smoothie King Center"
-            },
-            {
-              "label": "Status",
-              "value": "Pre-tip check pending"
-            }
-          ],
-          "reads": [
-            {
-              "player": "LeBron James",
-              "team": "LAL",
-              "angle": "6+ Assists",
-              "rationale": "Primary initiator operating in open space against a leaky New Orleans perimeter defense."
-            },
-            {
-              "player": "Austin Reaves",
-              "team": "LAL",
-              "angle": "15+ Points",
-              "rationale": "Secondary creator positioned for steady shot volume and spot-up looks off James drives."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "slug": "nba-heat-thunder",
-      "sport": "NBA",
-      "leagueLabel": "NBA",
-      "readType": "same-game",
-      "teamA": "Miami Heat",
-      "teamB": "Oklahoma City Thunder",
-      "shortA": "MIA",
-      "shortB": "OKC",
-      "startIso": "2027-01-01T12:00:00+11:00",
-      "venue": "Paycom Center, Oklahoma City",
-      "defaultStage": "early",
-      "statusGroup": "early",
-      "isSample": false,
-      "anglePreview": "High-Usage Guard Clash",
-      "stages": {
-        "early": {
-          "badgeText": "Early Read",
-          "updated": "2027-01-01 09:35 AEDT",
-          "diffNote": null,
-          "script": "Oklahoma City pushes pace at home while Miami leans on its core interior rebounding and perimeter scoring to keep this competitive.",
-          "conditions": [
-            {
-              "label": "Tip-off",
-              "value": "12:00 PM AEDT"
-            },
-            {
-              "label": "Venue",
-              "value": "Paycom Center"
-            },
-            {
-              "label": "Status",
-              "value": "Pre-tip check pending"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Shai Gilgeous-Alexander",
-              "team": "OKC",
-              "angle": "25+ Points",
-              "rationale": "Clear offensive focal point attacking downhill against Miami's half-court shell."
-            },
-            {
-              "player": "Bam Adebayo",
-              "team": "MIA",
-              "angle": "8+ Rebounds",
-              "rationale": "Anchors the glass for Miami against a fast-shooting Thunder perimeter attack."
-            },
-            {
-              "player": "Tyler Herro",
-              "team": "MIA",
-              "angle": "15+ Points",
-              "rationale": "High-volume perimeter scorer needed to generate offence on the road."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "slug": "nfl-ravens-bengals",
-      "sport": "NFL",
-      "leagueLabel": "NFL",
-      "readType": "same-game",
-      "teamA": "Baltimore Ravens",
-      "teamB": "Cincinnati Bengals",
-      "shortA": "BAL",
-      "shortB": "CIN",
-      "startIso": "2027-01-01T12:15:00+11:00",
-      "venue": "Paycor Stadium, Cincinnati",
-      "defaultStage": "early",
-      "statusGroup": "early",
-      "isSample": false,
-      "anglePreview": "AFC North Aerial Script",
-      "stages": {
-        "early": {
-          "badgeText": "Early Read",
-          "updated": "2027-01-01 09:35 AEDT",
-          "diffNote": null,
-          "script": "Divisional shootouts between these quarterbacks tend to tilt toward high passing volume for Cincinnati and extended scrambling lanes for Baltimore.",
-          "conditions": [
-            {
-              "label": "Kick-off",
-              "value": "12:15 PM AEDT"
-            },
-            {
-              "label": "Matchup",
-              "value": "AFC North"
-            },
-            {
-              "label": "Status",
-              "value": "Inactives 90m prior"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Joe Burrow",
-              "team": "CIN",
-              "angle": "225+ Passing Yards",
-              "rationale": "Cincinnati leans heavily on quick-game volume against Baltimore's front seven."
-            },
-            {
-              "player": "Ja'Marr Chase",
-              "team": "CIN",
-              "angle": "6+ Receptions",
-              "rationale": "Top target-share option positioned for steady underneath and intermediate looks."
-            },
-            {
-              "player": "Lamar Jackson",
-              "team": "BAL",
-              "angle": "30+ Rushing Yards",
-              "rationale": "Designed keeps and scramble lanes remain a consistent floor in divisional play."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "slug": "aleague-auckland-adelaide",
-      "sport": "A-League",
-      "leagueLabel": "A-League Men",
-      "readType": "same-game",
-      "teamA": "Auckland FC",
-      "teamB": "Adelaide United",
-      "shortA": "AKL",
-      "shortB": "ADL",
-      "startIso": "2027-01-01T15:00:00+11:00",
-      "venue": "Go Media Stadium, Auckland",
-      "defaultStage": "early",
-      "statusGroup": "early",
-      "isSample": false,
-      "anglePreview": "Home Front-Foot Pressure",
-      "stages": {
-        "early": {
-          "badgeText": "Early Read",
-          "updated": "2027-01-01 09:35 AEDT",
-          "diffNote": null,
-          "script": "Auckland looks to assert front-foot control at home against an Adelaide side conceding regularly on the road.",
-          "conditions": [
-            {
-              "label": "Kick-off",
-              "value": "3:00 PM AEDT"
-            },
-            {
-              "label": "Round",
-              "value": "A-League Men R11"
-            },
-            {
-              "label": "Lineups",
-              "value": "Pending ~60m prior"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Guillermo May",
-              "team": "AKL",
-              "angle": "1+ Shot on Target",
-              "rationale": "Central focal point in Auckland's attack with steady penalty-box volume."
-            },
-            {
-              "player": "Logan Rogerson",
-              "team": "AKL",
-              "angle": "1+ Shot",
-              "rationale": "Direct wide runner generating regular attempts off transition breaks."
-            },
-            {
-              "player": "Luka Jovanovic",
-              "team": "ADL",
-              "angle": "1+ Shot",
-              "rationale": "Adelaide's primary counter-attacking outlet looking to test the keeper early."
-            }
-          ]
-        }
-      }
-    },
-    {
       "slug": "bbl-renegades-sixers",
       "sport": "BBL",
       "leagueLabel": "BBL|16",
@@ -420,6 +194,35 @@
   ],
   "results": [
     {
+      "id": "aleague-auckland-adelaide",
+      "startIso": "2027-01-01T15:00:00+11:00",
+      "league": "A-League",
+      "match": "Auckland FC vs Adelaide United",
+      "venue": "Go Media Stadium, Auckland",
+      "hits": 0,
+      "legCount": 1,
+      "outcome": "1 Leg Short",
+      "note": "AUC 1 - ADL 2 — 0/1 legs hit (2 Void) (1 Leg Short).",
+      "legs": [
+        {
+          "text": "Guillermo May (1+ Shot on Target) — Did not play",
+          "hit": false,
+          "void": true,
+          "voidReason": "Did not play"
+        },
+        {
+          "text": "Logan Rogerson (1+ Shot) — 0 shots",
+          "hit": false
+        },
+        {
+          "text": "Luka Jovanovic (1+ Shot) — Did not play",
+          "hit": false,
+          "void": true,
+          "voidReason": "Did not play"
+        }
+      ]
+    },
+    {
       "id": "nba-knicks-suns",
       "startIso": "2027-01-01T13:00:00+11:00",
       "league": "NBA",
@@ -441,6 +244,83 @@
         {
           "text": "Karl-Anthony Towns (8+ Rebounds) — 20 reb",
           "hit": true
+        }
+      ]
+    },
+    {
+      "id": "nfl-ravens-bengals",
+      "startIso": "2027-01-01T12:15:00+11:00",
+      "league": "NFL",
+      "match": "Baltimore Ravens vs Cincinnati Bengals",
+      "venue": "Paycor Stadium, Cincinnati",
+      "hits": 2,
+      "legCount": 2,
+      "outcome": "Hit",
+      "note": "CIN 37 - BAL 30 — All 2 active legs hit cleanly (1 Void).",
+      "legs": [
+        {
+          "text": "Joe Burrow (225+ Passing Yards) — 410 pass yds",
+          "hit": true
+        },
+        {
+          "text": "Ja'Marr Chase (6+ Receptions) — 12 rec",
+          "hit": true
+        },
+        {
+          "text": "Lamar Jackson (30+ Rushing Yards) — Did not play",
+          "hit": false,
+          "void": true,
+          "voidReason": "Did not play"
+        }
+      ]
+    },
+    {
+      "id": "nba-lakers-pelicans",
+      "startIso": "2027-01-01T12:00:00+11:00",
+      "league": "NBA",
+      "match": "Los Angeles Lakers vs New Orleans Pelicans",
+      "venue": "Smoothie King Center, New Orleans",
+      "hits": 1,
+      "legCount": 1,
+      "outcome": "Hit",
+      "note": "NO 111 - LAL 116 — All 1 active legs hit cleanly (1 Void).",
+      "legs": [
+        {
+          "text": "LeBron James (6+ Assists) — Did not play",
+          "hit": false,
+          "void": true,
+          "voidReason": "Did not play"
+        },
+        {
+          "text": "Austin Reaves (15+ Points) — 33 pts",
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "nba-heat-thunder",
+      "startIso": "2027-01-01T12:00:00+11:00",
+      "league": "NBA",
+      "match": "Miami Heat vs Oklahoma City Thunder",
+      "venue": "Paycom Center, Oklahoma City",
+      "hits": 1,
+      "legCount": 2,
+      "outcome": "1 Leg Short",
+      "note": "OKC 114 - MIA 109 — 1/2 legs hit (1 Void) (1 Leg Short).",
+      "legs": [
+        {
+          "text": "Shai Gilgeous-Alexander (25+ Points) — 40 pts",
+          "hit": true
+        },
+        {
+          "text": "Bam Adebayo (8+ Rebounds) — 6 reb",
+          "hit": false
+        },
+        {
+          "text": "Tyler Herro (15+ Points) — Did not play",
+          "hit": false,
+          "void": true,
+          "voidReason": "Did not play"
         }
       ]
     },
