@@ -3210,7 +3210,7 @@ def _extract_generic_live_stats(sport: str, summary: dict) -> dict[str, dict[str
             for grp in (summary.get("rosters") or []):
                 for p in (grp.get("roster") or []):
                     ath = p.get("athlete") or {}
-                    name = _norm_player_name(ath.get("displayName") or ath.get("shortName") or "")
+                    name = _norm_token(ath.get("displayName") or ath.get("shortName") or "")
                     if not name:
                         continue
                     stats_map = out.setdefault(name, {})
@@ -3246,7 +3246,7 @@ def _extract_generic_live_stats(sport: str, summary: dict) -> dict[str, dict[str
                     labels = [str(l or "").lower() for l in (cat.get("labels") or [])]
                     for ath_entry in (cat.get("athletes") or []):
                         ath = ath_entry.get("athlete") or {}
-                        name = _norm_player_name(ath.get("displayName") or ath.get("shortName") or "")
+                        name = _norm_token(ath.get("displayName") or ath.get("shortName") or "")
                         if not name:
                             continue
                         vals = ath_entry.get("stats") or []
@@ -3282,12 +3282,12 @@ def _eval_live_leg_stat(sport: str, player_name: str, angle: str, player_map: di
     if not player_map or not player_name or not angle:
         return None
     if sport in ("NBA", "NFL", "A-League"):
-        pstats = _find_player_stats(player_name, player_map)
+        pstats = _lookup_player_stats(player_name, player_map)
         if not pstats:
             return None
-        return _eval_espn_leg(sport, angle, pstats)
+        return _evaluate_player_angle(sport, angle, pstats)
 
-    pstats = _find_player_stats(player_name, player_map)
+    pstats = _lookup_player_stats(player_name, player_map)
     if not pstats:
         return None
     ang = angle.strip().lower()
@@ -3421,12 +3421,12 @@ def run_live_stats_update(
             leg_updates = _update_legs_nondestructively(sport, active_st["reads"], player_map, is_editor=False)
 
         # Also update any matching pending Editor's Pick for the same fixture
-        team_a = _norm_player_name(str(m.get("teamA") or ""))
-        team_b = _norm_player_name(str(m.get("teamB") or ""))
+        team_a = _norm_token(str(m.get("teamA") or ""))
+        team_b = _norm_token(str(m.get("teamB") or ""))
         for ep in editor_picks:
             if str(ep.get("outcome") or "") != "Pending":
                 continue
-            ep_match = _norm_player_name(str(ep.get("match") or ""))
+            ep_match = _norm_token(str(ep.get("match") or ""))
             if team_a and team_b and team_a in ep_match and team_b in ep_match:
                 if live_note:
                     ep["liveUpdates"] = True
