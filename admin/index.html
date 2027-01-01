@@ -514,7 +514,7 @@
         appEl.innerHTML = `
           ${renderBanner()}
           ${!payload ? `<div class="card"><p class="sub" style="margin:0;">${busy ? "Loading matches.json from GitHub…" : "No data loaded yet."}</p></div>` : `
-            <div class="section-head"><span>Active Matches (${matches.length})</span><span>0 Gemini tokens</span></div>
+            <div class="section-head"><span>Active Matches (${matches.length})</span><button type="button" class="btn" id="btnLiveStatsAll" style="padding:4px 9px;font-size:0.68rem;background:rgba(16,185,129,0.14);border-color:rgba(52,211,153,0.4);color:#a7f3d0;">Auto-Fetch All Live (0 tokens)</button></div>
             ${matchCards || `<div class="card"><p class="sub" style="margin:0;">No active matches found.</p></div>`}
             <div class="section-head"><span>Pending Editor&rsquo;s Picks (${pendingEps.length})</span></div>
             ${epCards || `<div class="card"><p class="sub" style="margin:0;">No pending Editor&rsquo;s Picks.</p></div>`}
@@ -523,6 +523,8 @@
 
         const br = document.getElementById("bannerReloadBtn");
         if (br) br.addEventListener("click", loadMatches);
+        const liveAllBtn = document.getElementById("btnLiveStatsAll");
+        if (liveAllBtn) liveAllBtn.addEventListener("click", function () { triggerLiveStatsWorkflow(""); });
         appEl.querySelectorAll("[data-open-slug]").forEach(function (el) {
           el.addEventListener("click", function () {
             selectedRef = { kind: el.getAttribute("data-open-kind"), slug: el.getAttribute("data-open-slug") };
@@ -595,6 +597,28 @@
             <button type="button" class="btn btn-danger" id="btnClearLive">Clear live fields</button>
           </div>
 
+          ${!isEditor ? `
+            <details class="card" style="margin-top:12px;">
+              <summary style="cursor:pointer;font-weight:800;font-size:0.88rem;color:#e2e8f0;list-style:none;">
+                Post-Toss / Single-Match Update
+                <span style="float:right;font-size:0.72rem;color:var(--muted);font-weight:600;">Auto-searches XI</span>
+              </summary>
+              <div style="margin-top:10px;">
+                <p class="sub" style="margin-bottom:8px;">
+                  Triggers a lean single-match refresh for <strong>${esc(obj.slug)}</strong> via GitHub Actions.
+                  Leave blank to auto-search official lineups/toss, or paste confirmed XI below.
+                </p>
+                <label class="label" for="lineupHintInput">Confirmed XI / batting order (optional — auto-searches if blank)</label>
+                <textarea id="lineupHintInput" class="input" rows="3" placeholder="e.g. Heat batting 1st. XI: Bryant, McSweeney, ..."></textarea>
+                <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <button type="button" class="btn" id="btnDispatchMatch" style="flex:1;min-width:165px;background:rgba(59,130,246,0.18);border-color:rgba(96,165,250,0.5);color:#bfdbfe;">Update This Match (~1-2¢)</button>
+                  <button type="button" class="btn" id="btnLiveStatsMatch" style="flex:1;min-width:165px;background:rgba(16,185,129,0.16);border-color:rgba(52,211,153,0.45);color:#a7f3d0;">Auto-Fetch Live Stats (0 tokens)</button>
+                </div>
+                <div id="dispatchStatus" style="margin-top:8px;"></div>
+              </div>
+            </details>
+          ` : ""}
+
           <div class="sticky-save">
             <button type="button" class="btn btn-primary" id="btnSave" ${busy ? "disabled" : ""}>${busy ? "Saving…" : "Save Live Update"}</button>
           </div>
@@ -658,6 +682,20 @@
         document.getElementById("btnSave").addEventListener("click", function () {
           saveLiveUpdate(obj, legs, title);
         });
+
+        const dispatchBtn = document.getElementById("btnDispatchMatch");
+        if (dispatchBtn) {
+          dispatchBtn.addEventListener("click", function () {
+            triggerSingleMatchWorkflow(obj.slug);
+          });
+        }
+
+        const liveMatchBtn = document.getElementById("btnLiveStatsMatch");
+        if (liveMatchBtn) {
+          liveMatchBtn.addEventListener("click", function () {
+            triggerLiveStatsWorkflow(obj.slug);
+          });
+        }
       }
 
       async function loadMatches() {
@@ -691,6 +729,89 @@
         } finally {
           busy = false;
           render();
+        }
+      }
+
+      async function triggerLiveStatsWorkflow(matchSlug) {
+        const statusEl = document.getElementById("dispatchStatus");
+        const setMsg = function (kind, html) {
+          if (statusEl) {
+            const cls = kind === "ok" ? "banner-ok" : (kind === "warn" ? "banner-warn" : (kind === "err" ? "banner-err" : ""));
+            statusEl.innerHTML = `<div class="banner ${cls}" style="margin-bottom:0;">${html}</div>`;
+          } else {
+            const plain = html.replace(/<[^>]+>/g, "");
+            statusBanner = { kind: kind === "ok" ? "ok" : (kind === "warn" ? "warn" : "err"), text: plain };
+            render();
+          }
+        };
+        setMsg("", "Triggering 0-token live stats fetch…");
+        try {
+          const url = `https://api.github.com/repos/${REPO}/actions/workflows/update-matches.yml/dispatches`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: {
+              "Accept": "application/vnd.github+json",
+              "Authorization": `Bearer ${ghToken}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              ref: BRANCH,
+              inputs: {
+                live_stats_only: true,
+                match_slug: matchSlug || "",
+                settle_only: false
+              }
+            })
+          });
+          if (res.status === 204) {
+            setMsg("ok", "Live stats fetch triggered (0 tokens)! Starting in ~5–10s.");
+          } else if (res.status === 403) {
+            setMsg("warn", 'Permission denied (403). Add <strong>Actions: Read and write</strong> on your token at <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener" style="color:#fde68a;text-decoration:underline;">GitHub Token Settings</a>.');
+          } else {
+            setMsg("err", `Dispatch failed (HTTP ${res.status}). Check your token and repo settings.`);
+          }
+        } catch (err) {
+          setMsg("err", "Network error: " + esc(err && err.message ? err.message : String(err)));
+        }
+      }
+
+      async function triggerSingleMatchWorkflow(matchSlug) {
+        const statusEl = document.getElementById("dispatchStatus");
+        const hintEl = document.getElementById("lineupHintInput");
+        const btn = document.getElementById("btnDispatchMatch");
+        if (!statusEl || !btn) return;
+        const hint = hintEl ? hintEl.value.trim() : "";
+        btn.disabled = true;
+        statusEl.innerHTML = `<div class="banner" style="margin-bottom:0;">Triggering single-match update…</div>`;
+        try {
+          const url = `https://api.github.com/repos/${REPO}/actions/workflows/update-matches.yml/dispatches`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: {
+              "Accept": "application/vnd.github+json",
+              "Authorization": `Bearer ${ghToken}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              ref: BRANCH,
+              inputs: {
+                match_slug: matchSlug,
+                lineup_hint: hint,
+                settle_only: false
+              }
+            })
+          });
+          if (res.status === 204) {
+            statusEl.innerHTML = `<div class="banner banner-ok" style="margin-bottom:0;">Triggered! Starting in ~5–10s.</div>`;
+          } else if (res.status === 403) {
+            statusEl.innerHTML = `<div class="banner banner-warn" style="margin-bottom:0;">Permission denied (403). Add <strong>Actions: Read and write</strong> to your fine-grained token at <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener" style="color:#fde68a;text-decoration:underline;">GitHub Token Settings</a>.</div>`;
+          } else {
+            statusEl.innerHTML = `<div class="banner banner-err" style="margin-bottom:0;">Dispatch failed (HTTP ${res.status}). Check your token and repo settings.</div>`;
+          }
+        } catch (err) {
+          statusEl.innerHTML = `<div class="banner banner-err" style="margin-bottom:0;">Network error: ${esc(err && err.message ? err.message : String(err))}</div>`;
+        } finally {
+          btn.disabled = false;
         }
       }
 
