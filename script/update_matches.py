@@ -321,7 +321,7 @@ Sport-by-Sport Analysis Playbooks (public-safe wording only; apply strictly when
 - All "startIso" fields MUST be ISO-8601 strings ending with "+11:00" (AEDT) or "+10:00" (AEST), e.g., "2026-12-29T19:15:00+11:00".
 - Match schema keys: "slug", "sport", "leagueLabel", "readType" (one of "same-game", "first-innings", "standalone", "exact-score", "single" — allow 1-2 "standalone" reads whenever no genuinely correlated same-game script stands out), "teamA", "teamB", "shortA", "shortB", "startIso", "venue", "defaultStage", "statusGroup", "isSample" (false), "anglePreview", "stages".
 - LEAN SINGLE-CARD CONFIRMATION RULE: For unconfirmed "early" matches (and all "Cricket-INTL" matches), output ONLY "stages": {{"early": ...}} and omit "stages.confirmed". When lineups/toss confirm with NO leg changes, do NOT regenerate a duplicate "stages.confirmed" object — simply set "defaultStage": "confirmed", "statusGroup": "confirmed", and a concise "confirmationNote" (e.g., "Lineups confirmed: no changes, read stands." or "Post-toss confirmed: no changes, read stands." for Cricket). Only provide "stages.confirmed" + "whatChanged" (one punchy sentence) if a leg actually needs to change.
-- Each stage keys: "badgeText", "updated", "diffNote" (string or null), "script", "conditions" (list of 2-4 {{"label", "value"}}), "reads" (list of {{"player", "team", "angle", "rationale"}}).
+- Each stage keys: "badgeText", "updated", "diffNote" (string or null), "script", "conditions" (list of 2-4 {{"label", "value"}}), "reads" (list of {{"player", "team", "angle", "rationale"}} plus optional "form": max 60 chars, factual only e.g. "Last 5: 4/5 hit · avg 24.6 pts" — omit or "" if unverified, never guess).
 - newResults item keys: "id", "startIso", "league", "readType" (same allowed values), "match", "venue", "hits" (active hits excluding void legs), "legCount" (active non-void leg count), "outcome" ("Hit", "1 Leg Short", "X Legs Short", or "Void" if all legs void), "note", "legs" (list of {{"text", "hit": true/false}} or optional {{"text", "hit": false, "void": true, "voidReason": "<short factual reason>"}} — use void for cricket "Did not face a ball" / "Did not bat", NRL/AFL "Injured 1st half" / "Did not play", A-League/NBA/NFL "Did not play", or "Match abandoned").
 
 STALE PAST LOCKED MATCHES (>5h past kickoff — MUST settle into "newResults" now using the exact same slug as "id"; if a single niche stat is unavailable in standard box scores or the player exited early, mark that leg hit: false with an honest note rather than leaving the match stuck as upcoming):
@@ -453,13 +453,30 @@ def try_local_json_repair(raw: str) -> dict | None:
     no_trailing = re.sub(r",(?=\s*[}\]])", "", raw)
     candidates: list[str] = [no_trailing]
 
-    # Pass 2: targeted stray-closer cleanup right before ,"newResults"
+    # Pass 2: targeted stray-closer cleanup before ,"newResults" AND between match objects (,{"slug":...)
     targeted = re.sub(r'(\]\}\})\s*[}\]]\s*(,\s*"newResults")', r"\1\2", no_trailing)
     if targeted != no_trailing:
         candidates.append(targeted)
     targeted_nr = re.sub(r'\][}\]]+(,\s*"newResults")', r"]\1", no_trailing)
     if targeted_nr != no_trailing:
         candidates.append(targeted_nr)
+    # Match objects end with reads array ']' + early '}' + stages '}' + match '}' (3 braces total).
+    # Gemini occasionally emits an extra '}' (4+ braces) before ',{"slug":'
+    targeted_slug = re.sub(r'(\]\}\})\s*\}+\s*(,\s*\{\s*"slug"\s*:)', r"\1\2", no_trailing)
+    if targeted_slug != no_trailing:
+        candidates.append(targeted_slug)
+    # Also try dropping 1 extra '}' from '}]}}}' -> '}]}}' (when reads sits inside 2-level stage/match)
+    targeted_slug_2 = re.sub(r'(\]\}\})\s*\}\s*(,\s*\{\s*"slug"\s*:)', r"\1\2", no_trailing)
+    if targeted_slug_2 != no_trailing:
+        candidates.append(targeted_slug_2)
+    targeted_slug_3 = re.sub(r'(\]\}\}\})\s*\}+\s*(,\s*\{\s*"slug"\s*:)', r"\1\2", no_trailing)
+    if targeted_slug_3 != no_trailing:
+        candidates.append(targeted_slug_3)
+    # Try fixing missing comma between objects/arrays: '}{' -> '},{' and '}] {' -> '}],{'
+    missing_comma = re.sub(r'(\})(\s*\{\s*"(?:slug|player|id)"\s*:)', r"\1,\2", no_trailing)
+    if missing_comma != no_trailing:
+        candidates.append(missing_comma)
+        candidates.append(re.sub(r'(\]\}\}\})\s*\}+\s*(,\s*\{\s*"slug"\s*:)', r"\1\2", missing_comma))
 
     # Pass 3: stack-aware delimiter balancer (handles missing or stray '}' / ']')
     out: list[str] = []
@@ -516,6 +533,41 @@ def try_local_json_repair(raw: str) -> dict | None:
             continue
         if isinstance(parsed, dict) and ("matches" in parsed or "slateDate" in parsed):
             return parsed
+
+    # Pass 4: iterative error-position micro-repair (max 16 surgical steps, zero tokens)
+    iter_str = no_trailing
+    for _ in range(16):
+        try:
+            parsed = json.loads(iter_str)
+            if isinstance(parsed, dict) and ("matches" in parsed or "slateDate" in parsed):
+                return parsed
+            break
+        except json.JSONDecodeError as e:
+            pos = e.pos
+            msg = e.msg or ""
+            prev_win = iter_str[max(0, pos - 24) : pos]
+            next_win = iter_str[pos : min(len(iter_str), pos + 24)]
+            mutated = False
+            # Case A: stray extra '}' or ']' just before a comma or another closer
+            if ("Expecting property name" in msg or "Expecting value" in msg or "Extra data" in msg):
+                brace_idx = iter_str.rfind("}", max(0, pos - 16), pos)
+                if brace_idx != -1:
+                    iter_str = iter_str[:brace_idx] + iter_str[brace_idx + 1 :]
+                    mutated = True
+            # Case B: missing comma between adjacent JSON values/objects
+            elif "Expecting ',' delimiter" in msg:
+                # If preceded by '}' and followed by '{' or '"', insert ','
+                if prev_win.rstrip().endswith(("}", "]", '"')) and next_win.lstrip().startswith(("{", "[", '"')):
+                    iter_str = iter_str[:pos] + "," + iter_str[pos:]
+                    mutated = True
+                else:
+                    # Sometimes an extra '}' shifted nesting — try removing one preceding '}'
+                    brace_idx = iter_str.rfind("}", max(0, pos - 16), pos)
+                    if brace_idx != -1:
+                        iter_str = iter_str[:brace_idx] + iter_str[brace_idx + 1 :]
+                        mutated = True
+            if not mutated:
+                break
     return None
 
 
@@ -699,6 +751,8 @@ def validate_stage(stage: dict, label: str, sport: str) -> None:
         for rk in ("player", "team", "angle", "rationale"):
             if not isinstance(read.get(rk), str) or not read[rk].strip():
                 raise ValueError(f"{label}: invalid read field '{rk}' in {read!r}")
+        if read.get("form") is not None and not isinstance(read.get("form"), str):
+            raise ValueError(f"{label}: optional read field 'form' must be a string in {read!r}")
         if sport in ("BBL", "WBBL"):
             market = f"{read['player']} {read['angle']}"
             if BBL_BANNED_TOTAL_RE.search(market):
@@ -994,6 +1048,12 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
 .read-team { font-size: 0.76rem; color: var(--muted); margin-left: 6px; }
 .read-angle { font-size: 0.72rem; font-weight: 800; color: var(--emerald-bright); background: var(--emerald-soft); border: 1px solid var(--emerald-border); padding: 2px 8px; border-radius: 999px; }
 .read-rat { font-size: 0.82rem; color: var(--text-secondary); margin-top: 3px; }
+.read-form {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin-top: 6px; padding: 2px 9px; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.01em;
+  color: #a7f3d0; background: rgba(16, 185, 129, 0.11); border: 1px solid rgba(52, 211, 153, 0.3);
+}
 .related-list { display: flex; flex-direction: column; gap: 8px; }
 .related-link {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -1041,6 +1101,14 @@ h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height:
   padding: 4px 10px; border-radius: 999px;
   color: #fde68a; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.38);
 }
+.share-pill-btn {
+  appearance: none; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+  margin-left: auto; padding: 5px 11px; border-radius: 999px;
+  font-family: inherit; font-size: 0.72rem; font-weight: 700;
+  color: var(--text-secondary); background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border);
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.share-pill-btn:hover { color: var(--emerald-bright); border-color: var(--emerald-border); background: var(--emerald-soft); }
 .editor-pick-pill {
   display: inline-flex; align-items: center;
   font-size: 0.64rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
@@ -1431,6 +1499,60 @@ def render_static_shell(title: str, description: str, canonical_url: str, body_h
 """
 
 
+STATIC_SHARE_JS = """  <script>
+    (function () {
+      document.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-share-btn]");
+        if (!btn) return;
+        var title = btn.getAttribute("data-share-title") || document.title;
+        var text = btn.getAttribute("data-share-text") || title;
+        var url = btn.getAttribute("data-share-url") || window.location.href;
+        var lbl = btn.querySelector(".share-label");
+        function fallbackCopy() {
+          function done() {
+            if (!lbl) return;
+            var prev = lbl.textContent;
+            lbl.textContent = "Link copied!";
+            setTimeout(function () { lbl.textContent = prev; }, 2200);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(done).catch(done);
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = url;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); } catch (_) {}
+            document.body.removeChild(ta);
+            done();
+          }
+        }
+        if (navigator.share) {
+          navigator.share({ title: title, text: text, url: url }).catch(function (err) {
+            if (!err || err.name !== "AbortError") fallbackCopy();
+          });
+        } else {
+          fallbackCopy();
+        }
+      });
+    })();
+  </script>"""
+
+
+def render_share_btn(title: str, text: str, url: str) -> str:
+    return (
+        f'<button type="button" class="share-pill-btn" data-share-btn '
+        f'data-share-title="{esc(title)}" data-share-text="{esc(text)}" data-share-url="{esc(url)}">'
+        f'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        f'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        f'<circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle>'
+        f'<line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>'
+        f'</svg><span class="share-label">Share</span></button>'
+    )
+
+
 def render_related_html(teams: list[str], current_slug: str, all_results: list[dict]) -> str:
     if not teams:
         return ""
@@ -1471,6 +1593,11 @@ def render_related_html(teams: list[str], current_slug: str, all_results: list[d
     </section>"""
 
 
+def _form_pill(rd: dict) -> str:
+    val = str(rd.get("form") or "").strip()
+    return f'<div class="read-form">{esc(val)}</div>' if val else ""
+
+
 def render_stage_panel(stage: dict, title: str, badge: str, status_banner_html: str = "") -> str:
     conds_html = "".join(
         f'<div class="cond-chip"><div class="cond-label">{esc(c.get("label"))}</div>'
@@ -1485,6 +1612,7 @@ def render_stage_panel(stage: dict, title: str, badge: str, status_banner_html: 
         f'<span class="read-team">{esc(rd.get("team"))}</span></div>'
         f'<span class="read-angle">{esc(rd.get("angle"))}</span></div>'
         f'<div class="read-rat">{esc(rd.get("rationale"))}</div>'
+        f'{_form_pill(rd)}'
         f'</div></div>'
         for i, rd in enumerate(stage.get("reads") or [])
     )
@@ -1683,10 +1811,16 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
             slug,
             results,
         )
+        share_btn_html = render_share_btn(
+            matchup,
+            f"{matchup} — Free GameScript Read (no paywalls)",
+            canonical,
+        )
         body = f"""    <div class="back-row">
       <a href="{SITE_URL}/">&larr; Live Slate</a>
       <span>&middot;</span>
       <a href="{SITE_URL}/archive/">Full Archive</a>
+      {share_btn_html}
     </div>
     <section class="hero sport-card-accent {get_sport_class(sport)}">
       <div class="hero-top">
@@ -1701,7 +1835,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
 
         page_dir = matches_dir / slug
         page_dir.mkdir(parents=True, exist_ok=True)
-        (page_dir / "index.html").write_text(render_static_shell(title, desc, canonical, body, extra_script=PREVIEW_TIME_JS), encoding="utf-8")
+        (page_dir / "index.html").write_text(render_static_shell(title, desc, canonical, body, extra_script=PREVIEW_TIME_JS + "\n" + STATIC_SHARE_JS), encoding="utf-8")
         sitemap_entries.append((canonical, iso_date_only(m.get("startIso"), today_str)))
         match_pages_written += 1
 
@@ -1743,10 +1877,16 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
             )
         legs_html = "".join(_static_leg_html(leg) for leg in (r.get("legs") or []))
         related_html = render_related_html(extract_teams(matchup), slug, results)
+        share_btn_html = render_share_btn(
+            matchup,
+            f"{matchup} — Free GameScript Read (no paywalls)",
+            canonical,
+        )
         body = f"""    <div class="back-row">
       <a href="{SITE_URL}/">&larr; Live Slate</a>
       <span>&middot;</span>
       <a href="{SITE_URL}/archive/">Full Archive</a>
+      {share_btn_html}
     </div>
     <section class="hero sport-card-accent {get_sport_class(league)}">
       <div class="hero-top">
@@ -1765,7 +1905,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
 
         page_dir = matches_dir / slug
         page_dir.mkdir(parents=True, exist_ok=True)
-        (page_dir / "index.html").write_text(render_static_shell(title, desc, canonical, body), encoding="utf-8")
+        (page_dir / "index.html").write_text(render_static_shell(title, desc, canonical, body, extra_script=STATIC_SHARE_JS), encoding="utf-8")
         sitemap_entries.append((canonical, iso_date_only(r.get("startIso"), today_str)))
         match_pages_written += 1
 
@@ -1832,10 +1972,16 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
                 f'</div>'
             )
         legs_html = "".join(_ep_leg_html(leg) for leg in (ep.get("legs") or []))
+        share_btn_html = render_share_btn(
+            matchup,
+            f"{matchup} — Free GameScript Editor's Pick (no paywalls)",
+            canonical,
+        )
         body = f"""    <div class="back-row">
       <a href="{SITE_URL}/">&larr; Live Slate</a>
       <span>&middot;</span>
       <a href="{SITE_URL}/archive/#editor-picks">Editor&#39;s Picks Archive</a>
+      {share_btn_html}
     </div>
     <section class="hero sport-card-accent {get_sport_class(league)}">
       <div class="hero-top">
@@ -1855,7 +2001,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
 
         page_dir = matches_dir / slug
         page_dir.mkdir(parents=True, exist_ok=True)
-        (page_dir / "index.html").write_text(render_static_shell(title, desc, canonical, body), encoding="utf-8")
+        (page_dir / "index.html").write_text(render_static_shell(title, desc, canonical, body, extra_script=STATIC_SHARE_JS), encoding="utf-8")
         sitemap_entries.append((canonical, iso_date_only(ep.get("startIso"), today_str)))
         editor_pages_written += 1
 
