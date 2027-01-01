@@ -15,6 +15,7 @@ import copy
 import datetime as dt
 import html as html_lib
 import gzip
+import argparse
 import json
 import os
 import re
@@ -3107,14 +3108,584 @@ def espn_auto_settle_matches(
     return settled
 
 
+
+
+
+
+# =====================================================================
+# Zero-token Live Stats Fetcher (NBA, NFL, A-League, BBL/WBBL, NRL, AFL)
+# =====================================================================
+ESPN_LIVE_PATHS: dict[str, str] = {
+    "NBA": "basketball/nba",
+    "NFL": "football/nfl",
+    "A-League": "soccer/aus.1",
+    "BBL": "cricket/8044",
+    "WBBL": "cricket/8046",
+    "NRL": "rugby-league/3",
+    "AFL": "australian-football/afl",
+}
+
+
+def _espn_find_live_or_post_event(
+    m: dict,
+    scoreboard_cache: dict[tuple[str, str], list[dict]],
+) -> dict | None:
+    sport = str(m.get("sport") or "").strip()
+    path = ESPN_LIVE_PATHS.get(sport)
+    if not path:
+        return None
+    start_iso = str(m.get("startIso") or "").strip()
+    date_keys: list[str] = []
+    if start_iso:
+        try:
+            d_utc = parse_iso_timestamp(start_iso).astimezone(dt.timezone.utc)
+            date_keys = [
+                d_utc.strftime("%Y%m%d"),
+                (d_utc - dt.timedelta(days=1)).strftime("%Y%m%d"),
+                (d_utc + dt.timedelta(days=1)).strftime("%Y%m%d"),
+            ]
+        except Exception:
+            pass
+    if not date_keys:
+        date_keys = [""]
+
+    team_a = str(m.get("teamA") or "")
+    team_b = str(m.get("teamB") or "")
+    for dk in date_keys:
+        cache_key = (sport, dk)
+        if cache_key not in scoreboard_cache:
+            qs = f"?dates={dk}" if dk else ""
+            sb = fetch_espn_json(f"/apis/site/v2/sports/{path}/scoreboard{qs}", timeout=12)
+            scoreboard_cache[cache_key] = (sb or {}).get("events") or []
+        for ev in scoreboard_cache[cache_key]:
+            st_type = ((ev.get("status") or {}).get("type") or {})
+            state = str(st_type.get("state") or "").lower()
+            if state not in ("in", "post"):
+                continue
+            comps = ev.get("competitions") or []
+            if not comps:
+                continue
+            competitors = comps[0].get("competitors") or []
+            if len(competitors) < 2:
+                continue
+            t0 = competitors[0].get("team") or {}
+            t1 = competitors[1].get("team") or {}
+            if (_team_matches(team_a, t0) and _team_matches(team_b, t1)) or (_team_matches(team_a, t1) and _team_matches(team_b, t0)):
+                return ev
+    return None
+
+
+def _format_live_note_from_event(sport: str, ev: dict) -> str:
+    comps = ev.get("competitions") or []
+    parts: list[str] = []
+    if comps:
+        for c in (comps[0].get("competitors") or []):
+            abbr = ((c.get("team") or {}).get("abbreviation") or "").strip()
+            score = str(c.get("score") or "").strip()
+            if abbr and score:
+                parts.append(f"{abbr} {score}")
+    score_str = " · ".join(parts) if sport in ("BBL", "WBBL") else " - ".join(parts)
+    st_type = ((ev.get("status") or {}).get("type") or {})
+    detail = str(st_type.get("shortDetail") or st_type.get("description") or "").strip()
+    if sport in ("BBL", "WBBL"):
+        # Cricket competitor scores usually already include overs/target
+        if score_str:
+            return score_str if (not detail or detail.lower() == "live") else f"{score_str} · {detail}"
+        return detail
+    if score_str and detail:
+        return f"{score_str} · {detail}"
+    return score_str or detail
+
+
+def _extract_generic_live_stats(sport: str, summary: dict) -> dict[str, dict[str, float]]:
+    """Best-effort live player stats extractor for Cricket, NRL, and AFL."""
+    if sport in ("NBA", "NFL", "A-League"):
+        return _extract_espn_player_stats(sport, summary)
+    out: dict[str, dict[str, float]] = {}
+    if not isinstance(summary, dict):
+        return out
+    try:
+        # 1. Cricket rosters/linescores (ESPN summary)
+        if sport in ("BBL", "WBBL"):
+            for grp in (summary.get("rosters") or []):
+                for p in (grp.get("roster") or []):
+                    ath = p.get("athlete") or {}
+                    name = _norm_player_name(ath.get("displayName") or ath.get("shortName") or "")
+                    if not name:
+                        continue
+                    stats_map = out.setdefault(name, {})
+                    for ls in (p.get("linescores") or []):
+                        s_obj = ls.get("statistics") or {}
+                        cats = s_obj.get("categories") or []
+                        for cat in cats:
+                            cname = str(cat.get("name") or "").lower()
+                            for st in (cat.get("stats") or []):
+                                lbl = str(st.get("name") or st.get("abbreviation") or "").lower()
+                                val_raw = st.get("value")
+                                try:
+                                    val = float(val_raw)
+                                except Exception:
+                                    continue
+                                if "bat" in cname or lbl in ("r", "runs", "4s", "6s", "b", "balls"):
+                                    if lbl in ("r", "runs"):
+                                        stats_map["runs"] = max(stats_map.get("runs", 0.0), val)
+                                    elif lbl == "4s":
+                                        stats_map["fours"] = max(stats_map.get("fours", 0.0), val)
+                                    elif lbl == "6s":
+                                        stats_map["sixes"] = max(stats_map.get("sixes", 0.0), val)
+                                    elif lbl in ("b", "balls"):
+                                        stats_map["balls"] = max(stats_map.get("balls", 0.0), val)
+                                if "bowl" in cname or lbl in ("w", "wkts", "wickets"):
+                                    if lbl in ("w", "wkts", "wickets"):
+                                        stats_map["wickets"] = max(stats_map.get("wickets", 0.0), val)
+        # 2. NRL / AFL boxscore players if exposed
+        elif sport in ("NRL", "AFL"):
+            box = summary.get("boxscore") or {}
+            for team_blk in (box.get("players") or []):
+                for cat in (team_blk.get("statistics") or []):
+                    labels = [str(l or "").lower() for l in (cat.get("labels") or [])]
+                    for ath_entry in (cat.get("athletes") or []):
+                        ath = ath_entry.get("athlete") or {}
+                        name = _norm_player_name(ath.get("displayName") or ath.get("shortName") or "")
+                        if not name:
+                            continue
+                        vals = ath_entry.get("stats") or []
+                        stats_map = out.setdefault(name, {})
+                        for lbl, vraw in zip(labels, vals):
+                            try:
+                                val = float(vraw)
+                            except Exception:
+                                continue
+                            if sport == "NRL":
+                                if lbl in ("t", "tr", "tries"):
+                                    stats_map["tries"] = val
+                                elif lbl in ("tkl", "tackles"):
+                                    stats_map["tackles"] = val
+                                elif lbl in ("m", "mg", "metres", "runmetres"):
+                                    stats_map["metres"] = val
+                            elif sport == "AFL":
+                                if lbl in ("d", "disp", "disposals"):
+                                    stats_map["disposals"] = val
+                                elif lbl in ("g", "goals"):
+                                    stats_map["goals"] = val
+                                elif lbl in ("m", "marks"):
+                                    stats_map["marks"] = val
+                                elif lbl in ("t", "tkl", "tackles"):
+                                    stats_map["tackles"] = val
+    except Exception:
+        return out
+    return out
+
+
+def _eval_live_leg_stat(sport: str, player_name: str, angle: str, player_map: dict[str, dict[str, float]]) -> tuple[bool, str] | None:
+    """Evaluate a single leg against live player stats; returns (is_hit, stat_text) or None."""
+    if not player_map or not player_name or not angle:
+        return None
+    if sport in ("NBA", "NFL", "A-League"):
+        pstats = _find_player_stats(player_name, player_map)
+        if not pstats:
+            return None
+        return _eval_espn_leg(sport, angle, pstats)
+
+    pstats = _find_player_stats(player_name, player_map)
+    if not pstats:
+        return None
+    ang = angle.strip().lower()
+    m_plus = re.search(r"(\d+(?:\.\d+)?)\s*\+", ang)
+    if not m_plus:
+        return None
+    threshold = float(m_plus.group(1))
+    stat_key = None
+    unit = ""
+    if sport in ("BBL", "WBBL"):
+        if "run" in ang:
+            stat_key, unit = "runs", "runs"
+        elif "wicket" in ang or "wkt" in ang:
+            stat_key, unit = "wickets", "wkt"
+        elif "six" in ang:
+            stat_key, unit = "sixes", "sixes"
+        elif "four" in ang:
+            stat_key, unit = "fours", "fours"
+    elif sport == "NRL":
+        if "try" in ang or "tries" in ang:
+            stat_key, unit = "tries", "tries"
+        elif "tackle" in ang:
+            stat_key, unit = "tackles", "tkl"
+        elif "metre" in ang or "meter" in ang:
+            stat_key, unit = "metres", "m"
+    elif sport == "AFL":
+        if "disposal" in ang:
+            stat_key, unit = "disposals", "disp"
+        elif "goal" in ang:
+            stat_key, unit = "goals", "goals"
+        elif "mark" in ang:
+            stat_key, unit = "marks", "marks"
+        elif "tackle" in ang:
+            stat_key, unit = "tackles", "tkl"
+
+    if not stat_key or stat_key not in pstats:
+        return None
+    actual = pstats[stat_key]
+    disp = str(int(actual)) if actual == int(actual) else f"{actual:.1f}"
+    return (actual >= threshold), f"{disp} {unit}"
+
+
+def _update_legs_nondestructively(
+    sport: str,
+    legs: list[dict],
+    player_map: dict[str, dict[str, float]],
+    is_editor: bool = False,
+) -> int:
+    """Update liveStat/liveState without ever downgrading manual hit/miss/void or wiping manual notes."""
+    updates = 0
+    for leg in legs:
+        if not isinstance(leg, dict):
+            continue
+        cur_state = str(leg.get("liveState") or "").strip().lower()
+        locked_manual = cur_state in ("hit", "miss", "void")
+        if is_editor:
+            raw_text = str(leg.get("text") or "").strip()
+            parts = re.split(r"\s+[—–-]\s+", raw_text, maxsplit=1)
+            pname = re.sub(r"\s*\([^)]*\)\s*$", "", parts[0]).strip() if parts else ""
+            ang = parts[1].strip() if len(parts) > 1 else ""
+        else:
+            pname = str(leg.get("player") or "").strip()
+            ang = str(leg.get("angle") or "").strip()
+        eval_res = _eval_live_leg_stat(sport, pname, ang, player_map)
+        if not eval_res:
+            continue
+        is_hit, stat_text = eval_res
+        if leg.get("liveStat") != stat_text:
+            leg["liveStat"] = stat_text
+            updates += 1
+        if not locked_manual:
+            new_state = "hit" if is_hit else "live"
+            if cur_state != new_state:
+                leg["liveState"] = new_state
+                updates += 1
+    return updates
+
+
+def run_live_stats_update(
+    existing: dict,
+    now_syd: dt.datetime,
+    target_slug: str = "",
+) -> tuple[dict, int, list[str]]:
+    """Zero-token live score & player stat refresh across NBA, NFL, A-League, BBL/WBBL, NRL, AFL."""
+    candidate = copy.deepcopy(existing)
+    matches = candidate.get("matches") or []
+    editor_picks = candidate.get("editorPicks") or []
+    scoreboard_cache: dict[tuple[str, str], list[dict]] = {}
+    now_iso = now_syd.isoformat()
+    touched = 0
+    notes: list[str] = []
+
+    target_base = base_match_id(target_slug) if target_slug else ""
+
+    for m in matches:
+        slug = str(m.get("slug") or "")
+        if target_slug and slug != target_slug and base_match_id(slug) != target_base:
+            continue
+        sport = str(m.get("sport") or "").strip()
+        if sport not in ESPN_LIVE_PATHS:
+            if target_slug:
+                notes.append(f"{slug}: sport '{sport}' has no configured live feed.")
+            continue
+        ev = _espn_find_live_or_post_event(m, scoreboard_cache)
+        if not ev:
+            if target_slug:
+                notes.append(f"{slug}: no live/in-progress ESPN event found yet.")
+            continue
+        live_note = _format_live_note_from_event(sport, ev)
+        if live_note:
+            m["liveUpdates"] = True
+            m["liveNote"] = live_note
+            m["liveUpdatedAt"] = now_iso
+            touched += 1
+
+        player_map: dict[str, dict[str, float]] = {}
+        ev_id = str(ev.get("id") or "").strip()
+        if ev_id:
+            summary = fetch_espn_json(
+                f"/apis/site/v2/sports/{ESPN_LIVE_PATHS[sport]}/summary?event={ev_id}",
+                timeout=12,
+            )
+            if summary:
+                player_map = _extract_generic_live_stats(sport, summary)
+
+        stages = m.get("stages") or {}
+        st_key = str(m.get("defaultStage") or "early").strip().lower()
+        active_st = stages.get(st_key) or stages.get("confirmed") or stages.get("early")
+        leg_updates = 0
+        if isinstance(active_st, dict) and isinstance(active_st.get("reads"), list):
+            leg_updates = _update_legs_nondestructively(sport, active_st["reads"], player_map, is_editor=False)
+
+        # Also update any matching pending Editor's Pick for the same fixture
+        team_a = _norm_player_name(str(m.get("teamA") or ""))
+        team_b = _norm_player_name(str(m.get("teamB") or ""))
+        for ep in editor_picks:
+            if str(ep.get("outcome") or "") != "Pending":
+                continue
+            ep_match = _norm_player_name(str(ep.get("match") or ""))
+            if team_a and team_b and team_a in ep_match and team_b in ep_match:
+                if live_note:
+                    ep["liveUpdates"] = True
+                    ep["liveNote"] = live_note
+                    ep["liveUpdatedAt"] = now_iso
+                ep_legs = ep.get("legs") or []
+                leg_updates += _update_legs_nondestructively(sport, ep_legs, player_map, is_editor=True)
+
+        notes.append(f"{slug}: '{live_note or 'live'}' (leg updates={leg_updates}, players_found={len(player_map)})")
+
+    return candidate, touched, notes
+
+
+def build_single_match_prompt(now_syd: dt.datetime, target_match: dict, lineup_hint: str = "") -> str:
+    """Build a lean single-match confirmation/refresh prompt (never regenerates both stages)."""
+    sport = str(target_match.get("sport") or "").strip()
+    team_a = str(target_match.get("teamA") or "").strip()
+    team_b = str(target_match.get("teamB") or "").strip()
+    slug = str(target_match.get("slug") or "").strip()
+    venue = str(target_match.get("venue") or "").strip()
+    start_iso = str(target_match.get("startIso") or "").strip()
+    stages = target_match.get("stages") or {}
+    cur_key = str(target_match.get("defaultStage") or "early").strip().lower()
+    cur_stage = stages.get(cur_key) or stages.get("confirmed") or stages.get("early") or {}
+    cur_reads_json = json.dumps(cur_stage.get("reads") or [], ensure_ascii=False)
+    cur_script = str(cur_stage.get("script") or "").strip()
+    cur_conds = json.dumps(cur_stage.get("conditions") or [], ensure_ascii=False)
+
+    if sport in ("BBL", "WBBL"):
+        sources_hint = "Search cricket.com.au, bigbash.com.au, and espncricinfo.com for the latest bat flip result, confirmed playing XI, and batting order."
+        confirm_label = "Post-toss confirmed: no changes, read stands."
+    elif sport == "A-League":
+        sources_hint = "Search official club/A-League sources and ESPN for confirmed starting XIs and late absences."
+        confirm_label = "Starting XIs confirmed: no changes, read stands."
+    elif sport in ("NBA", "NFL"):
+        sources_hint = "Search ESPN and official team injury reports for confirmed starters and inactives."
+        confirm_label = "Lineups confirmed: no changes, read stands."
+    else:
+        sources_hint = "Search official league sources and ESPN for confirmed lineups, team news, and late changes."
+        confirm_label = "Lineups confirmed: no changes, read stands."
+
+    hint_block = ""
+    if lineup_hint and lineup_hint.strip():
+        hint_block = (
+            f"\nUSER-PROVIDED CONFIRMED LINEUP / BATTING ORDER (treat verbatim as authoritative):\n"
+            f"{lineup_hint.strip()}\n"
+        )
+
+    return f"""You are updating ONE single GameScript match preview right now ({now_syd.strftime('%a %-d %b %Y, %-I:%M %p %Z')}).
+
+MATCH: {team_a} vs {team_b} ({sport}, slug: "{slug}")
+START: {start_iso} | VENUE: {venue}
+CURRENT SCRIPT: {cur_script}
+CURRENT CONDITIONS: {cur_conds}
+CURRENT READS: {cur_reads_json}
+
+LIVE VERIFICATION:
+{sources_hint}{hint_block}
+STRICT RULES:
+1. Update ONLY this one match. Do NOT output duplicate pre-toss and post-toss stages.
+2. Zero gambling, betting, wagering, bookmaker, odds, stake, payout, multi, SGM, parlay, TAB, bonus, promo, or "no ads" terms anywhere. Use factual sports stats wording only.
+3. For BBL/WBBL, NEVER use team totals, match sixes/fours totals, or phase/powerplay totals.
+4. For A-League, stick to core stats (shots, shots on target, goals, assists, cards, saves).
+5. If NO legs, picks, or batting-order angle actually need to change, return the LEAN unchanged response:
+   {{"changed": false, "confirmationNote": "{confirm_label}"}}
+6. Only if a leg/pick or batting-order angle ACTUALLY changed due to toss/XI/injury/lineup news, return:
+   {{
+     "changed": true,
+     "confirmationNote": "Short 1-line confirmation note",
+     "whatChanged": "One punchy sentence explaining exactly what changed (no prefix like 'What changed:').",
+     "anglePreview": "Short 3-6 word angle preview",
+     "script": "Updated concise 1-2 sentence match script",
+     "conditions": [{{"label": "...", "value": "..."}}],
+     "reads": [{{"player": "...", "team": "...", "angle": "...", "rationale": "...", "form": "Last 5: ... (verified stat, or empty string if unavailable)"}}]
+   }}
+Output ONLY valid JSON with no markdown fences or extra prose."""
+
+
+def apply_single_match_update(
+    existing: dict,
+    target_match: dict,
+    delta: dict,
+    now_syd: dt.datetime,
+) -> dict:
+    """Merge a lean single-match Gemini JSON delta while preserving all other matches, results, Editor's Picks, and live fields."""
+    if not isinstance(delta, dict):
+        raise ValueError("Single-match output must be a JSON object.")
+
+    slug = str(target_match.get("slug") or "")
+    changed = bool(delta.get("changed"))
+    updated = copy.deepcopy(target_match)
+    updated["defaultStage"] = "confirmed"
+    updated["statusGroup"] = "confirmed"
+
+    syd_stamp = now_syd.strftime("Updated %-I:%M %p %Z").replace("AM", "am").replace("PM", "pm")
+    updated["updatedAt"] = syd_stamp
+    conf_note = str(delta.get("confirmationNote") or "").strip()
+
+    stages = copy.deepcopy(updated.get("stages") or {})
+    prev_stage = stages.get("confirmed") or stages.get("early") or {}
+
+    if not changed:
+        # Lean no-change flip: keep existing reads/script verbatim and hide "What changed" box
+        updated.pop("whatChanged", None)
+        if conf_note:
+            updated["confirmationNote"] = conf_note
+        elif not updated.get("confirmationNote"):
+            updated["confirmationNote"] = (
+                "Post-toss confirmed: no changes, read stands."
+                if str(updated.get("sport") or "") in ("BBL", "WBBL")
+                else "Lineups confirmed: no changes, read stands."
+            )
+    else:
+        reads = delta.get("reads")
+        if not isinstance(reads, list) or not reads:
+            raise ValueError("Single-match update flagged changed=true but returned empty 'reads'.")
+        # Preserve per-leg liveStat / liveState on matching players/angles
+        prev_reads = prev_stage.get("reads") or []
+        prev_by_key = {
+            (str(r.get("player") or "").strip().lower(), str(r.get("angle") or "").strip().lower()): r
+            for r in prev_reads if isinstance(r, dict)
+        }
+        clean_reads = []
+        for ri, r_inc in enumerate(reads):
+            if not isinstance(r_inc, dict):
+                raise ValueError(f"Invalid read item in single-match update: {r_inc!r}")
+            r_new = copy.deepcopy(r_inc)
+            r_prev = prev_by_key.get((str(r_new.get("player") or "").strip().lower(), str(r_new.get("angle") or "").strip().lower()))
+            if r_prev is None and ri < len(prev_reads) and isinstance(prev_reads[ri], dict):
+                r_prev = prev_reads[ri]
+            if r_prev:
+                for lrk in ("liveStat", "liveState"):
+                    if lrk in r_prev and lrk not in r_new:
+                        r_new[lrk] = r_prev[lrk]
+            clean_reads.append(r_new)
+
+        new_stage = {
+            "badgeText": "Post-Toss" if str(updated.get("sport") or "") in ("BBL", "WBBL") else "Confirmed",
+            "updated": syd_stamp,
+            "script": str(delta.get("script") or prev_stage.get("script") or "").strip(),
+            "conditions": delta.get("conditions") if isinstance(delta.get("conditions"), list) else (prev_stage.get("conditions") or []),
+            "reads": clean_reads,
+        }
+        validate_stage(new_stage, f"singleMatch[{slug}]", str(updated.get("sport") or ""))
+        stages["confirmed"] = new_stage
+        updated["stages"] = stages
+        if delta.get("anglePreview"):
+            updated["anglePreview"] = str(delta["anglePreview"]).strip()
+        wc = str(delta.get("whatChanged") or "").strip()
+        if wc:
+            updated["whatChanged"] = wc
+        else:
+            updated.pop("whatChanged", None)
+        if conf_note:
+            updated["confirmationNote"] = conf_note
+
+    new_matches = [
+        updated if m.get("slug") == slug else copy.deepcopy(m)
+        for m in (existing.get("matches") or [])
+    ]
+    candidate = {
+        "slateDate": existing.get("slateDate"),
+        "matches": new_matches,
+        "results": copy.deepcopy(existing.get("results") or []),
+    }
+    if isinstance(existing.get("editorPicks"), list) and existing["editorPicks"]:
+        candidate["editorPicks"] = copy.deepcopy(existing["editorPicks"])
+    return candidate
+
+
 def main() -> int:
+    parser = argparse.ArgumentParser(description="GameScript matches.json updater")
+    parser.add_argument("--validate-only", action="store_true")
+    parser.add_argument("--build-pages-only", action="store_true")
+    parser.add_argument("--settle-only", action="store_true")
+    parser.add_argument("--match-slug", default="", help="Update a single active match by slug")
+    parser.add_argument("--lineup-hint", default="", help="Optional confirmed XI / batting order hint")
+    parser.add_argument("--live-stats", action="store_true", help="Zero-token live score & player stats fetch")
+    args = parser.parse_args()
+
     if not MATCHES_PATH.exists():
         print(f"ERROR: {MATCHES_PATH} not found.", file=sys.stderr, flush=True)
         return 1
 
     existing = json.loads(MATCHES_PATH.read_text(encoding="utf-8"))
 
-    if "--validate-only" in sys.argv:
+    if args.live_stats:
+        now_syd = dt.datetime.now(SYDNEY_TZ)
+        t_slug = (args.match_slug or "").strip()
+        print(
+            f"Running zero-token --live-stats for {now_syd.isoformat()} "
+            f"(target={t_slug or 'all live matches'})",
+            flush=True,
+        )
+        candidate, touched, notes = run_live_stats_update(existing, now_syd, target_slug=t_slug)
+        for n in notes:
+            print(f"  {n}", flush=True)
+        if touched == 0:
+            print("Live stats: 0 active matches updated (0 tokens). matches.json untouched.", flush=True)
+            return 0
+        try:
+            validate_payload(candidate, existing.get("results", []))
+            check_compliance(candidate)
+        except Exception as exc:
+            print(f"LIVE-STATS ABORTED (existing matches.json preserved): {exc}", file=sys.stderr, flush=True)
+            return 1
+        MATCHES_PATH.write_text(json.dumps(candidate, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        stats = generate_static_pages(candidate, Path("."))
+        print(
+            f"Live stats complete (0 tokens): updated {touched} match(es); "
+            f"rebuilt {stats['match_pages']} match page(s), {stats['sitemap_urls']} sitemap URL(s).",
+            flush=True,
+        )
+        return 0
+
+    if args.match_slug and args.match_slug.strip():
+        target_slug = args.match_slug.strip()
+        lineup_hint = (args.lineup_hint or "").strip()
+        api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+        if not api_key:
+            print("ERROR: GEMINI_API_KEY environment variable is not set.", file=sys.stderr, flush=True)
+            return 1
+        finished_ids = {base_match_id(r.get("id")) for r in (existing.get("results") or []) if r.get("id")}
+        if base_match_id(target_slug) in finished_ids:
+            print(f"Match '{target_slug}' is already settled in results — skipping single-match update.", flush=True)
+            return 0
+        target_match = next(
+            (m for m in (existing.get("matches") or []) if m.get("slug") == target_slug or base_match_id(m.get("slug")) == base_match_id(target_slug)),
+            None,
+        )
+        if not target_match:
+            print(f"ERROR: Active match '{target_slug}' not found in matches.json.", file=sys.stderr, flush=True)
+            return 1
+        now_syd = dt.datetime.now(SYDNEY_TZ)
+        print(
+            f"Running single-match update for '{target_match['slug']}' "
+            f"(hint={'yes' if lineup_hint else 'auto-search'}) using model={MODEL}",
+            flush=True,
+        )
+        prompt = build_single_match_prompt(now_syd, target_match, lineup_hint=lineup_hint)
+        try:
+            raw_text = call_gemini_rest(prompt, api_key, use_search=True, temperature=0.15, thinking_budget=MAIN_THINKING_BUDGET)
+            delta = parse_json_with_repair(raw_text, api_key)
+            candidate = apply_single_match_update(existing, target_match, delta, now_syd)
+            check_compliance({"matches": [m for m in candidate["matches"] if m.get("slug") == target_match["slug"]]})
+            validate_payload(candidate, existing.get("results", []))
+        except Exception as exc:
+            print(f"SINGLE-MATCH UPDATE ABORTED (existing matches.json preserved): {exc}", file=sys.stderr, flush=True)
+            return 1
+        MATCHES_PATH.write_text(json.dumps(candidate, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        stats = generate_static_pages(candidate, Path("."))
+        print(
+            f"Single-match update complete for '{target_match['slug']}': "
+            f"changed={bool(delta.get('changed'))}; rebuilt {stats['match_pages']} match page(s), {stats['sitemap_urls']} sitemap URL(s).",
+            flush=True,
+        )
+        return 0
+
+    if args.validate_only:
         validate_payload(existing, existing.get("results", []))
         check_compliance(existing)
         print(
@@ -3123,12 +3694,12 @@ def main() -> int:
         )
         return 0
 
-    if "--build-pages-only" in sys.argv:
+    if args.build_pages_only:
         stats = generate_static_pages(existing, Path("."))
         print(f"STATIC PAGES OK: {stats['match_pages']} match page(s), {stats['sitemap_urls']} sitemap URL(s).")
         return 0
 
-    if "--settle-only" in sys.argv:
+    if args.settle_only:
         now_syd = dt.datetime.now(SYDNEY_TZ)
         print(f"Running GameScript --settle-only (0 Gemini tokens) for {now_syd.isoformat()}", flush=True)
         espn_new_results = espn_auto_settle_matches(
