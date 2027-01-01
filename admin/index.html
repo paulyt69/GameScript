@@ -388,6 +388,20 @@
         });
       }
 
+      function findParentMatchSlug(ep) {
+        if (!ep) return "";
+        if (ep.matchSlug && String(ep.matchSlug).trim()) return String(ep.matchSlug).trim();
+        const norm = function (s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); };
+        const epName = norm(ep.match || "");
+        const matches = Array.isArray(payload && payload.matches) ? payload.matches : [];
+        const hit = matches.find(function (m) {
+          const a = norm(m.teamA || "");
+          const b = norm(m.teamB || "");
+          return a && b && epName.indexOf(a) !== -1 && epName.indexOf(b) !== -1;
+        });
+        return hit ? String(hit.slug || "") : "";
+      }
+
       function findSelectedObject() {
         if (!payload || !selectedRef) return null;
         if (selectedRef.kind === "match") {
@@ -617,7 +631,16 @@
                 <div id="dispatchStatus" style="margin-top:8px;"></div>
               </div>
             </details>
-          ` : ""}
+          ` : `
+            <div class="card" style="margin-top:12px;">
+              <div style="font-weight:800;font-size:0.88rem;color:#e2e8f0;margin-bottom:6px;">Live Stats Auto-Fetch</div>
+              <p class="sub" style="margin-bottom:10px;">
+                Fetches live scores &amp; player stats for this Editor&rsquo;s Pick from public feeds (0 Gemini tokens).
+              </p>
+              <button type="button" class="btn" id="btnLiveStatsMatch" style="width:100%;background:rgba(16,185,129,0.16);border-color:rgba(52,211,153,0.45);color:#a7f3d0;">Auto-Fetch Live Stats (0 tokens)</button>
+              <div id="dispatchStatus" style="margin-top:8px;"></div>
+            </div>
+          `}
 
           <div class="sticky-save">
             <button type="button" class="btn btn-primary" id="btnSave" ${busy ? "disabled" : ""}>${busy ? "Saving…" : "Save Live Update"}</button>
@@ -693,7 +716,8 @@
         const liveMatchBtn = document.getElementById("btnLiveStatsMatch");
         if (liveMatchBtn) {
           liveMatchBtn.addEventListener("click", function () {
-            triggerLiveStatsWorkflow(obj.slug);
+            const target = isEditor ? findParentMatchSlug(obj) : obj.slug;
+            triggerLiveStatsWorkflow(target);
           });
         }
       }
