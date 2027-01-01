@@ -2860,7 +2860,12 @@ def main() -> int:
             now_syd,
         )
         if not espn_new_results:
-            print("Settle-only: 0 new ESPN results (0 tokens). matches.json untouched.", flush=True)
+            stats = generate_static_pages(existing, Path("."))
+            print(
+                f"Settle-only: 0 new ESPN results (0 tokens). matches.json untouched; "
+                f"rebuilt {stats['match_pages']} match page(s), {stats['sitemap_urls']} sitemap URL(s).",
+                flush=True,
+            )
             return 0
         settled_ids = {base_match_id(r.get("id")) for r in espn_new_results if r.get("id")}
         merged_results = merge_results(existing.get("results", []), espn_new_results)
