@@ -2062,9 +2062,9 @@
           "liveState": "pending"
         }
       ],
-      "liveUpdates": true,
+      "liveUpdates": false,
       "liveNote": "BH 159/2 (17.4/20 ov, target 156) · HH 155/7 · Final",
-      "liveUpdatedAt": "2027-01-01T23:19:52.211770+11:00"
+      "liveUpdatedAt": "2027-01-01T12:24:29.785Z"
     },
     {
       "id": "ed-bbl-renegades-thunder-2026-12-27",
