@@ -1579,7 +1579,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
             var localBase = new Intl.DateTimeFormat("en-AU", {
               weekday: "short", day: "numeric", month: "short", year: "numeric",
               hour: "numeric", minute: "2-digit", hour12: true
-            }).format(d).replace(/,\s+/g, " ").replace(/\s+(am|pm)\b/i, function (_, ap) { return " " + ap.toLowerCase(); });
+            }).format(d).replace(/,\\s+/g, " ").replace(/\\s+(am|pm)\\b/i, function (_, ap) { return " " + ap.toLowerCase(); });
             var localAbbr = friendlyAbbr(d, viewerTz);
             var local = localAbbr ? (localBase + " " + localAbbr) : localBase;
             el.textContent = "Your time: " + local;
@@ -2523,9 +2523,19 @@ def espn_auto_settle_matches(
 
         legs: list[dict] = []
         all_ok = True
+        active_matched = 0
+        boxscore_populated = len(player_map) >= 10
         for rd in reads:
             pstats = _lookup_player_stats(rd.get("player", ""), player_map)
             if pstats is None:
+                if boxscore_populated:
+                    legs.append({
+                        "text": f"{rd['player']} ({rd['angle']}) — Did not play",
+                        "hit": False,
+                        "void": True,
+                        "voidReason": "Did not play",
+                    })
+                    continue
                 all_ok = False
                 break
             if pstats.get("did_not_play") == 1.0 or ("min" in pstats and float(pstats.get("min", 1.0)) == 0.0):
@@ -2541,12 +2551,14 @@ def espn_auto_settle_matches(
                 all_ok = False
                 break
             hit, stat_txt = eval_res
+            active_matched += 1
             legs.append({
                 "text": f"{rd['player']} ({rd['angle']}) — {stat_txt}",
                 "hit": hit,
             })
 
-        if not all_ok or not legs:
+        # Safety guard: require at least 1 active player stat match to confirm the boxscore belongs to this game
+        if not all_ok or not legs or active_matched == 0:
             print(
                 f"ESPN auto-settle skipped '{slug}': not all legs matched reliably; leaving for Gemini.",
                 flush=True,
