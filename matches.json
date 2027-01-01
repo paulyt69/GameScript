@@ -1650,6 +1650,46 @@
   ],
   "editorPicks": [
     {
+      "id": "ed-bbl-heat-hurricanes-2027-01-01",
+      "startIso": "2027-01-01T19:15:00+11:00",
+      "postedAt": "2027-01-01T19:11:00+11:00",
+      "league": "BBL",
+      "round": "Match 20",
+      "readType": "same-game",
+      "match": "Brisbane Heat vs Hobart Hurricanes",
+      "venue": "The Gabba, Brisbane",
+      "hits": 0,
+      "legCount": 6,
+      "outcome": "Pending",
+      "note": "Pre-match 6-Leg Editor's Pick posted Fri 1 Jan 2027 at 7:11 pm AEDT (before first ball). Tracked separately from core GameScript Reads.",
+      "legs": [
+        {
+          "text": "Shai Hope (Hurricanes) — 15+ Runs",
+          "hit": false
+        },
+        {
+          "text": "Nathan McSweeney (Heat) — 15+ Runs",
+          "hit": false
+        },
+        {
+          "text": "Spencer Johnson (Heat) — 1+ Wicket",
+          "hit": false
+        },
+        {
+          "text": "Nathan Ellis (Hurricanes) — 1+ Wicket",
+          "hit": false
+        },
+        {
+          "text": "Will Prestwidge (Hurricanes) — 1+ Four",
+          "hit": false
+        },
+        {
+          "text": "Tim Robinson (Heat) — 1+ Four",
+          "hit": false
+        }
+      ]
+    },
+    {
       "id": "ed-bbl-renegades-thunder-2026-12-27",
       "startIso": "2026-12-27T19:15:00+11:00",
       "league": "BBL",

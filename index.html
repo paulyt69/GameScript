@@ -2365,6 +2365,7 @@
       }
 
       function formatResultBadgeText(outcome, voidCount) {
+        if (outcome === "Pending") return "PENDING";
         if (outcome === "Void" || voidCount > 0) return "VOID";
         return outcome;
       }
@@ -2736,12 +2737,15 @@
           if (!otherVisible.length) return "";
         }
 
-        const fullHits = visibleResults.filter((r) => r.outcome === "Hit").length;
-        const legsHit = visibleResults.reduce((sum, r) => sum + getResultTally(r).hits, 0);
-        const legsTotal = visibleResults.reduce((sum, r) => sum + getResultTally(r).legCount, 0);
-        const summaryBadge = visibleResults.length
-          ? `${fullHits}/${visibleResults.length} Full Hits · ${legsHit}/${legsTotal} Legs Hit`
-          : "0 entries for this filter";
+        const settledResults = visibleResults.filter((r) => r.outcome !== "Pending");
+        const fullHits = settledResults.filter((r) => r.outcome === "Hit").length;
+        const legsHit = settledResults.reduce((sum, r) => sum + getResultTally(r).hits, 0);
+        const legsTotal = settledResults.reduce((sum, r) => sum + getResultTally(r).legCount, 0);
+        const pendingCount = visibleResults.length - settledResults.length;
+        const pendingSuffix = pendingCount > 0 ? ` · ${pendingCount} Pending` : "";
+        const summaryBadge = settledResults.length
+          ? `${fullHits}/${settledResults.length} Full Hits · ${legsHit}/${legsTotal} Legs Hit${pendingSuffix}`
+          : (pendingCount > 0 ? `${pendingCount} Pending` : "0 entries for this filter");
         const resultsHeading = isEditorTab ? "Editor's Picks" : getResultsHeading(visibleResults.length ? visibleResults : PRE_LAUNCH_RESULTS);
 
         const recentResults = visibleResults.slice(0, 10);
@@ -2750,7 +2754,7 @@
           const isHit = r.outcome === "Hit";
           const isVoidCard = r.outcome === "Void";
           const tally = getResultTally(r);
-          const badgeCls = (isVoidCard || tally.voidCount > 0) ? "void-badge" : (isHit ? "hit-badge" : "miss-badge");
+          const badgeCls = (r.outcome === "Pending" || isVoidCard || tally.voidCount > 0) ? "void-badge" : (isHit ? "hit-badge" : "miss-badge");
           const badgeTxt = formatResultBadgeText(r.outcome, tally.voidCount);
           return `
             <div class="result-card ${isOpen ? "open" : ""}" data-result-card="${escapeHtml(r.id)}">
