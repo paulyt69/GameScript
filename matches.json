@@ -2,70 +2,6 @@
   "slateDate": "Sat 2 Jan 2027",
   "matches": [
     {
-      "slug": "bbl-thunder-scorchers",
-      "sport": "BBL",
-      "leagueLabel": "BBL|16",
-      "readType": "same-game",
-      "teamA": "Sydney Thunder",
-      "teamB": "Perth Scorchers",
-      "shortA": "THU",
-      "shortB": "SCO",
-      "startIso": "2027-01-02T19:15:00+11:00",
-      "venue": "ENGIE Stadium, Sydney",
-      "defaultStage": "early",
-      "statusGroup": "early",
-      "isSample": false,
-      "anglePreview": "Top-order aggression meets express pace at ENGIE Stadium",
-      "stages": {
-        "early": {
-          "badgeText": "Early Read",
-          "updated": "Updated 00:12 AEDT",
-          "diffNote": null,
-          "script": "With Jhye Richardson rested and Joel Paris returning for Perth, both sides still boast frontline pace to strike alongside veteran top-order batters.",
-          "conditions": [
-            {
-              "label": "Bat Flip",
-              "value": "18:45 AEDT (30m pre-start)"
-            },
-            {
-              "label": "Squad Note",
-              "value": "Paris in, Richardson rested (PER)"
-            }
-          ],
-          "reads": [
-            {
-              "player": "David Warner",
-              "team": "Sydney Thunder",
-              "angle": "20+ Runs",
-              "rationale": "Skipper opens in strong touch with high powerplay strike rate.",
-              "form": "BBL|16: 102 runs in 3 inns · HS 76*"
-            },
-            {
-              "player": "Lockie Ferguson",
-              "team": "Sydney Thunder",
-              "angle": "1+ Wicket",
-              "rationale": "Frontline pace option bowling key middle and death overs.",
-              "form": ""
-            },
-            {
-              "player": "Zak Crawley",
-              "team": "Perth Scorchers",
-              "angle": "20+ Runs",
-              "rationale": "Tall top-order batter suited to true bounce at ENGIE Stadium.",
-              "form": ""
-            },
-            {
-              "player": "Lance Morris",
-              "team": "Perth Scorchers",
-              "angle": "1+ Wicket",
-              "rationale": "Express pace threat with Richardson rested for this trip.",
-              "form": ""
-            }
-          ]
-        }
-      }
-    },
-    {
       "slug": "aleague-sydney-roar",
       "sport": "A-League",
       "leagueLabel": "A-League Men",
@@ -124,6 +60,44 @@
     }
   ],
   "results": [
+    {
+      "id": "bbl-thunder-scorchers",
+      "startIso": "2027-01-02T19:15:00+11:00",
+      "league": "BBL",
+      "readType": "same-game",
+      "match": "Sydney Thunder vs Perth Scorchers",
+      "venue": "ENGIE Stadium, Sydney",
+      "hits": 0,
+      "legCount": 0,
+      "outcome": "Void",
+      "note": "Match not yet started — BBL|16 Match 21 is scheduled for first ball at 7:15 PM AEDT (current time 5:18 PM AEDT).",
+      "legs": [
+        {
+          "text": "David Warner (20+ Runs) — Match not started",
+          "hit": false,
+          "void": true,
+          "voidReason": "Match not started"
+        },
+        {
+          "text": "Lockie Ferguson (1+ Wicket) — Match not started",
+          "hit": false,
+          "void": true,
+          "voidReason": "Match not started"
+        },
+        {
+          "text": "Zak Crawley (20+ Runs) — Match not started",
+          "hit": false,
+          "void": true,
+          "voidReason": "Match not started"
+        },
+        {
+          "text": "Lance Morris (1+ Wicket) — Match not started",
+          "hit": false,
+          "void": true,
+          "voidReason": "Match not started"
+        }
+      ]
+    },
     {
       "id": "aleague-phoenix-jets",
       "startIso": "2027-01-02T15:00:00+11:00",
@@ -2252,5 +2226,6 @@
       ],
       "round": "Round 6"
     }
-  ]
+  ],
+  "updatedAt": "2027-01-02T17:18:47.496603+11:00"
 }
