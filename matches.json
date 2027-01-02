@@ -81,8 +81,8 @@
               "angle": "Win",
               "rationale": "Top-versus-bottom clash with Wellington holding 19 points from 9 games (6W-1D-2L) and a 3-0 win in their previous head-to-head meeting, against a Newcastle side with 3 points from 7 matches.",
               "form": "",
-              "liveState": "live",
-              "liveStat": "Currently missing. Newcastle leads."
+              "liveState": "miss",
+              "liveStat": "Newcastle won"
             },
             {
               "player": "Match",
@@ -108,9 +108,9 @@
       "updatedAt": "Updated 2:48 pm AEDT",
       "confirmationNote": "Pre-kickoff rebuild: reads updated to 3 non-overlapping categories (Result, Scoring, First Half Goals).",
       "whatChanged": "Replaced the redundant Wellington 1+ Goal angle with First Half Over 0.5 Goals so all three reads cover distinct match categories.",
-      "liveUpdates": true,
-      "liveNote": "WEL 1 - NEW 2 · 49'",
-      "liveUpdatedAt": "2027-01-02T05:08:33.378Z"
+      "liveUpdates": false,
+      "liveNote": "",
+      "liveUpdatedAt": "2027-01-02T05:47:19.068Z"
     },
     {
       "slug": "bbl-thunder-scorchers",
