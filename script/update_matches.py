@@ -316,7 +316,7 @@ Sport-by-Sport Analysis Playbooks (public-safe wording only; apply strictly when
 - BBL & WBBL: Bat flip is 30 minutes before scheduled start time (e.g., 6:45 pm AEDT for a 7:15 pm AEDT match, with final playing XIs confirmed ~25 min before start / ~6:50 pm AEDT). NEVER claim 18:30 / 45 minutes early. ALWAYS a 4-leg player core (1 batter + 1 bowler per team). Full-match stats only (e.g., "15+ Runs", "20+ Runs", "1+ Wicket"). NO match totals, NO phase-specific props (Powerplay/Power Surge/overs ranges). Evaluate boundary dimensions (<60m square = boundary risk), pitch/new-ball swing (fade openers vs swing/green deck; target openers on flat decks; watch #3 squeeze), venue-specific player splits ("course & distance"), dew/humidity for 2nd innings, frontline death-over bowlers (overs 16-20) over economical middle-overs finger-spinners, never lower-order batters (#5-7), and no H2H double-dipping.
 - NFL: 2-4 positively correlated legs riding ONE clear game script (avoid contradictory RB smash + inflated same-team passing unless chasing). Check Friday status report and official 90-min inactives. Check dome vs outdoor wind (15-20+ mph compresses passing/kicking and boosts rushing/short routes). Prioritize target share, route participation, snap %, red-zone touches, opponent defensive splits (rush yds/gm vs pass yds/gm allowed — don't force RB rushing volume into a top run defense), and major O-line injuries (shift to quick checkdowns/RB receptions).
 - NBA: 2-4 correlated legs built around 1-2 high-usage players and ONE clear game script (avoid stacking competing volume on 3+ stars on the same team). Check early injury/back-to-back rest status and confirmed starters / late scratches (~30 min pre-tip). Factor on/off usage boosts, pace + opponent defensive profile (rim protection, perimeter 3PT allowed, rebounding), and blowout risk (10+ pt spreads = avoid late-game full-match overs for stars who may sit the 4th quarter; watch back-to-back / 3-in-4 travel fatigue).
-- A-League: 3-4 positively correlated TEAM/MATCH angles ONLY (NO player props — eliminates DNP/squad voids completely!). Set "player" to "Match" (for match-level angles) or the exact team name (for team-level angles). Use verifiable team/match angles only: "Over 1.5 Goals", "Over 2.5 Goals", "Under 3.5 Goals", "Both Teams to Score", "1+ Goal" (team), "Match Corners" (e.g., "8+ Corners" / "9+ Corners"), or factual match-result angles ("Win", "Win or Draw", "Double Chance" phrasing strictly analytical). Base the script on confirmed team news, missing CBs/GKs/#6s, travel/heat conditions, and last 5 home/away xG/xGA and scoring trends.
+- A-League: 3 distinct, non-redundant, high-probability TEAM/MATCH angles ONLY (NO player props — eliminates DNP/squad voids; NO longshot flyers or exact scores). Set "player" to "Match" (for match-level angles) or the exact team name (for team-level angles). STRICT NON-REDUNDANCY: Never stack mathematically overlapping legs in the same match — NEVER combine Team Win + Over 2.5 Goals + Team Over 1.5 Goals; NEVER combine Match Over 2.5 + Team Over 1.5, Over 1.5 + Over 2.5, Team 1+ Goal + Both Teams to Score, or Team 1+ Goal + Team Over 1.5. Allow AT MOST ONE full-time goal-total/BTTS angle per match. Pick ONE high-probability angle from each of these 3 distinct categories: (1) Result: "Win" or "Win or Draw" (Double Chance); (2) ONE full-time scoring angle: "Over 1.5 Goals", "Over 2.5 Goals", team "Over 1.5 Goals", or "Both Teams to Score"; (3) ONE independent angle: "First Half Over 0.5 Goals", "Match 8+ Corners" (or team "4+ Corners"), or "Match 3+ Cards" (or team "1+ Card"). Keep clean ".5" phrasing ("Over 1.5 Goals", "Over 2.5 Goals", "First Half Over 0.5 Goals"). Base the script on confirmed team news, missing CBs/GKs/#6s, travel/heat conditions, and last 5 home/away xG/xGA and scoring trends.
 - NRL: Anytime Try Scorer, H2H / Pick Your Own Line, Pick Your Own Over Total, plus optional "projectedScorelines" array (Top 5). ZERO Try Assists, Run Metres, or Tackles.
 - NRLW: 70-minute format, no 6-again rule. Anytime Try Scorer + H2H / Line only. ZERO match totals and ZERO projectedScorelines.
 - "sport" and "league" MUST use exact case: "BBL", "WBBL", "Cricket-INTL", "NRL", "NRLW", "AFL", "A-League", "NFL", "NBA".
@@ -2998,6 +2998,11 @@ def _evaluate_aleague_team_angle(m: dict, rd: dict, ev: dict) -> tuple[bool, str
     ang = str(rd.get("angle") or "").strip().lower()
     subject = str(rd.get("player") or "").strip()
 
+    # Hand off half-specific, corner, and card/booking angles to Gemini settlement
+    # because ESPN's scoreboard final score does not expose those stats reliably.
+    if any(tok in ang for tok in ("half", "1h", "2h", "corner", "card", "booking", "yellow", "red card")):
+        return None
+
     def _subject_score() -> tuple[int, int] | None:
         for idx_t, (tm, sc) in enumerate(scores_by_team):
             if _team_matches(subject, tm):
@@ -3009,10 +3014,16 @@ def _evaluate_aleague_team_angle(m: dict, rd: dict, ev: dict) -> tuple[bool, str
     if "both teams to score" in ang or ang == "btts" or "btts yes" in ang:
         return both_scored, f"{scores_by_team[0][1]}-{scores_by_team[1][1]} (BTTS {'Yes' if both_scored else 'No'})"
 
-    # Over / Under X.5 Goals
+    # Over / Under X.5 Goals (team-scoped if player != "Match", otherwise match total)
     m_ou = re.search(r"\b(over|under)\s+(\d+(?:\.\d+)?)\s*goal", ang)
     if m_ou:
         direction, line = m_ou.group(1), float(m_ou.group(2))
+        if _norm_token(subject) != "match":
+            sc_pair = _subject_score()
+            if sc_pair is not None:
+                hit = (sc_pair[0] > line) if direction == "over" else (sc_pair[0] < line)
+                return hit, f"{sc_pair[0]} goal{'s' if sc_pair[0] != 1 else ''}"
+            return None
         hit = (total_goals > line) if direction == "over" else (total_goals < line)
         return hit, f"{total_goals} total goals"
 
@@ -3717,7 +3728,7 @@ STRICT RULES:
 1. Update ONLY this one match. Do NOT output duplicate pre-toss and post-toss stages.
 2. Zero gambling, betting, wagering, bookmaker, odds, stake, payout, multi, SGM, parlay, TAB, bonus, promo, or "no ads" terms anywhere. Use factual sports stats wording only.
 3. For BBL/WBBL, NEVER use team totals, match sixes/fours totals, or phase/powerplay totals.
-4. For A-League, use TEAM/MATCH angles ONLY (NO player props): Over/Under Goals, Both Teams to Score, Team 1+ Goal, Match Corners, or analytical result angles. Set "player" to "Match" or the team name.
+4. For A-League, use 3 distinct, non-redundant, high-probability TEAM/MATCH angles ONLY (NO player props, NO longshots/exact scores). Set "player" to "Match" or the exact team name. STRICT NON-REDUNDANCY: Never stack overlapping legs (no Team Win + Over 2.5 Goals + Team Over 1.5 Goals; no Match Over 2.5 + Team Over 1.5; no Over 1.5 + Over 2.5; no Team 1+ Goal + BTTS or Team Over 1.5). At most ONE full-time scoring angle per match. Pick 1 from each category: (1) Result ("Win" or "Win or Draw"); (2) ONE full-time scoring angle ("Over 1.5 Goals", "Over 2.5 Goals", team "Over 1.5 Goals", or "Both Teams to Score"); (3) ONE independent angle ("First Half Over 0.5 Goals", "Match 8+ Corners" / team "4+ Corners", or "Match 3+ Cards" / team "1+ Card"). Keep clean ".5" phrasing.
 5. If NO legs, picks, or batting-order angle actually need to change, return the LEAN unchanged response:
    {{"changed": false, "confirmationNote": "{confirm_label}"}}
 6. Only if a leg/pick or batting-order angle ACTUALLY changed due to toss/XI/injury/lineup news, return:
