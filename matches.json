@@ -183,6 +183,419 @@
       "manualUpdateAt": "2027-01-02T19:11:11.271687+11:00",
       "postTossVerified": true,
       "confirmationNote": "Starting XIs confirmed: no changes, read stands."
+    },
+    {
+      "slug": "nba-cavaliers-hornets",
+      "sport": "NBA",
+      "leagueLabel": "NBA",
+      "readType": "same-game",
+      "teamA": "Cleveland Cavaliers",
+      "teamB": "Charlotte Hornets",
+      "shortA": "CLE",
+      "shortB": "CHA",
+      "startIso": "2027-01-03T05:00:00+11:00",
+      "venue": "Spectrum Center, Charlotte",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Donovan Mitchell 20+ Points · Darius Garland 5+ Assists",
+      "stages": {
+        "early": {
+          "badgeText": "Early Read",
+          "updated": "2027-01-02T19:28:00+11:00",
+          "diffNote": null,
+          "script": "Cleveland bring steady half-court shot creation into an afternoon tip in Charlotte. Backcourt ball-handling and perimeter volume anchor the two-leg read pending final pre-tip status reports.",
+          "conditions": [
+            {
+              "label": "Venue",
+              "value": "Spectrum Center, Charlotte"
+            },
+            {
+              "label": "Tip-Off",
+              "value": "5:00 AM AEDT (1:00 PM ET)"
+            },
+            {
+              "label": "Status",
+              "value": "Early pre-tip check"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Donovan Mitchell",
+              "team": "Cleveland Cavaliers",
+              "angle": "20+ Points",
+              "rationale": "Mitchell drives Cleveland's primary perimeter scoring usage in road matchups.",
+              "form": ""
+            },
+            {
+              "player": "Darius Garland",
+              "team": "Cleveland Cavaliers",
+              "angle": "5+ Assists",
+              "rationale": "Garland runs pick-and-roll sets that feed both Mitchell and Cleveland's rolling bigs.",
+              "form": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "nba-knicks-nuggets",
+      "sport": "NBA",
+      "leagueLabel": "NBA",
+      "readType": "same-game",
+      "teamA": "New York Knicks",
+      "teamB": "Denver Nuggets",
+      "shortA": "NYK",
+      "shortB": "DEN",
+      "startIso": "2027-01-03T09:00:00+11:00",
+      "venue": "Ball Arena, Denver",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Nikola Jokic 20+ Points · Nikola Jokic 8+ Rebounds · Jalen Brunson 20+ Points",
+      "stages": {
+        "early": {
+          "badgeText": "Early Read",
+          "updated": "2027-01-02T19:28:00+11:00",
+          "diffNote": null,
+          "script": "A marquee cross-conference clash at altitude between two high-usage hubs in Nikola Jokic and Jalen Brunson. Expect both offences to run heavily through their primary stars in a competitive finish.",
+          "conditions": [
+            {
+              "label": "Venue",
+              "value": "Ball Arena, Denver"
+            },
+            {
+              "label": "Tip-Off",
+              "value": "9:00 AM AEDT (5:00 PM ET)"
+            },
+            {
+              "label": "Status",
+              "value": "Early pre-tip check"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Nikola Jokic",
+              "team": "Denver Nuggets",
+              "angle": "20+ Points",
+              "rationale": "Jokic commands Denver's highest offensive touch rate at home at Ball Arena.",
+              "form": ""
+            },
+            {
+              "player": "Nikola Jokic",
+              "team": "Denver Nuggets",
+              "angle": "8+ Rebounds",
+              "rationale": "Physical half-court possessions create steady defensive rebounding volume.",
+              "form": ""
+            },
+            {
+              "player": "Jalen Brunson",
+              "team": "New York Knicks",
+              "angle": "20+ Points",
+              "rationale": "Brunson shoulders New York's late-clock creation against Denver's drop coverage.",
+              "form": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "nba-lakers-bulls",
+      "sport": "NBA",
+      "leagueLabel": "NBA",
+      "readType": "same-game",
+      "teamA": "Los Angeles Lakers",
+      "teamB": "Chicago Bulls",
+      "shortA": "LAL",
+      "shortB": "CHI",
+      "startIso": "2027-01-03T12:00:00+11:00",
+      "venue": "United Center, Chicago",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Anthony Davis 20+ Points · Anthony Davis 8+ Rebounds · LeBron James 5+ Assists",
+      "stages": {
+        "early": {
+          "badgeText": "Early Read",
+          "updated": "2027-01-02T19:28:00+11:00",
+          "diffNote": null,
+          "script": "The Lakers visit Chicago in a tempo-friendly matchup that suits interior scoring and two-man playmaking. Monitor final injury reports 30 minutes before tip-off.",
+          "conditions": [
+            {
+              "label": "Venue",
+              "value": "United Center, Chicago"
+            },
+            {
+              "label": "Tip-Off",
+              "value": "12:00 PM AEDT (8:00 PM ET)"
+            },
+            {
+              "label": "Status",
+              "value": "Early pre-tip check"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Anthony Davis",
+              "team": "Los Angeles Lakers",
+              "angle": "20+ Points",
+              "rationale": "Davis thrives attacking Chicago's paint on rolls and early-clock seals.",
+              "form": ""
+            },
+            {
+              "player": "Anthony Davis",
+              "team": "Los Angeles Lakers",
+              "angle": "8+ Rebounds",
+              "rationale": "Chicago's pace yields high defensive glass chances for Los Angeles' anchor big.",
+              "form": ""
+            },
+            {
+              "player": "LeBron James",
+              "team": "Los Angeles Lakers",
+              "angle": "5+ Assists",
+              "rationale": "James consistently finds Davis and weak-side shooters as Chicago collapses inside.",
+              "form": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "nba-nets-warriors",
+      "sport": "NBA",
+      "leagueLabel": "NBA",
+      "readType": "same-game",
+      "teamA": "Brooklyn Nets",
+      "teamB": "Golden State Warriors",
+      "shortA": "BKN",
+      "shortB": "GSW",
+      "startIso": "2027-01-03T12:30:00+11:00",
+      "venue": "Chase Center, San Francisco",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Stephen Curry 20+ Points · Stephen Curry 3+ Made Threes",
+      "stages": {
+        "early": {
+          "badgeText": "Early Read",
+          "updated": "2027-01-02T19:28:00+11:00",
+          "diffNote": null,
+          "script": "Golden State host Brooklyn at Chase Center with perimeter movement driving the home script. Stephen Curry remains the clear volume focus pending confirmed starters.",
+          "conditions": [
+            {
+              "label": "Venue",
+              "value": "Chase Center, San Francisco"
+            },
+            {
+              "label": "Tip-Off",
+              "value": "12:30 PM AEDT (8:30 PM ET)"
+            },
+            {
+              "label": "Status",
+              "value": "Early pre-tip check"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Stephen Curry",
+              "team": "Golden State Warriors",
+              "angle": "20+ Points",
+              "rationale": "Curry leads Golden State's half-court scoring and off-ball screen actions at home.",
+              "form": ""
+            },
+            {
+              "player": "Stephen Curry",
+              "team": "Golden State Warriors",
+              "angle": "3+ Made Threes",
+              "rationale": "High perimeter attempt volume aligns with Brooklyn's switching wing coverages.",
+              "form": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "nba-celtics-blazers",
+      "sport": "NBA",
+      "leagueLabel": "NBA",
+      "readType": "same-game",
+      "teamA": "Boston Celtics",
+      "teamB": "Portland Trail Blazers",
+      "shortA": "BOS",
+      "shortB": "POR",
+      "startIso": "2027-01-03T14:00:00+11:00",
+      "venue": "Moda Center, Portland",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Jayson Tatum 20+ Points · Jaylen Brown 18+ Points",
+      "stages": {
+        "early": {
+          "badgeText": "Early Read",
+          "updated": "2027-01-02T19:28:00+11:00",
+          "diffNote": null,
+          "script": "Boston continue their road trip in Portland on the second night of a back-to-back after facing Utah, so monitor pre-tip rest updates closely before locking wing volume.",
+          "conditions": [
+            {
+              "label": "Venue",
+              "value": "Moda Center, Portland"
+            },
+            {
+              "label": "Schedule",
+              "value": "BOS on back-to-back (at UTA Fri)"
+            },
+            {
+              "label": "Tip-Off",
+              "value": "2:00 PM AEDT (10:00 PM ET)"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Jayson Tatum",
+              "team": "Boston Celtics",
+              "angle": "20+ Points",
+              "rationale": "Tatum operates as Boston's primary wing scorer if cleared on the back-to-back.",
+              "form": ""
+            },
+            {
+              "player": "Jaylen Brown",
+              "team": "Boston Celtics",
+              "angle": "18+ Points",
+              "rationale": "Brown generates efficient downhill transition scoring against Portland's defence.",
+              "form": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "aleague-victory-glory",
+      "sport": "A-League",
+      "leagueLabel": "A-League Men",
+      "readType": "same-game",
+      "teamA": "Melbourne Victory",
+      "teamB": "Perth Glory",
+      "shortA": "MVC",
+      "shortB": "PER",
+      "startIso": "2027-01-03T17:00:00+11:00",
+      "venue": "AAMI Park, Melbourne",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Melbourne Victory Win or Draw · Over 1.5 Goals · Match 8+ Corners",
+      "stages": {
+        "early": {
+          "badgeText": "Early Read",
+          "updated": "2027-01-02T19:28:00+11:00",
+          "diffNote": null,
+          "script": "Melbourne Victory bring a seven-match unbeaten run home to AAMI Park against a Perth Glory side fresh off a 3-1 road win at Brisbane. Victory should control territory while Glory pose transition threat.",
+          "conditions": [
+            {
+              "label": "Venue",
+              "value": "AAMI Park, Melbourne"
+            },
+            {
+              "label": "Victory Run",
+              "value": "7 matches unbeaten"
+            },
+            {
+              "label": "Glory Last",
+              "value": "3-1 win at Brisbane Roar"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Melbourne Victory",
+              "team": "Melbourne Victory",
+              "angle": "Win or Draw",
+              "rationale": "Victory own the competition's longest unbeaten run at seven matches.",
+              "form": "Season: 7-match unbeaten run"
+            },
+            {
+              "player": "Match",
+              "team": "Match",
+              "angle": "Over 1.5 Goals",
+              "rationale": "Perth scored three away in Redcliffe and Victory press high at AAMI Park.",
+              "form": ""
+            },
+            {
+              "player": "Match",
+              "team": "Match",
+              "angle": "Match 8+ Corners",
+              "rationale": "Wide full-back play from Victory typically drives sustained corner volume.",
+              "form": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "bbl-sixers-strikers",
+      "sport": "BBL",
+      "leagueLabel": "BBL|16",
+      "readType": "same-game",
+      "teamA": "Sydney Sixers",
+      "teamB": "Adelaide Strikers",
+      "shortA": "SIX",
+      "shortB": "STR",
+      "startIso": "2027-01-03T19:15:00+11:00",
+      "venue": "Manuka Oval, Canberra",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Josh Philippe 20+ Runs · Ben Dwarshuis 1+ Wicket · Matt Short 20+ Runs · Haris Rauf 1+ Wicket",
+      "stages": {
+        "early": {
+          "badgeText": "Early Read",
+          "updated": "2027-01-02T19:28:00+11:00",
+          "diffNote": null,
+          "script": "Both sides sit level on six points entering a hot, clear evening at Manuka Oval with Sean Abbott managed for Sydney and Henry Thornton returning for Adelaide. Top-order pace and frontline strike bowlers anchor the core four-leg read.",
+          "conditions": [
+            {
+              "label": "Venue",
+              "value": "Manuka Oval, Canberra"
+            },
+            {
+              "label": "Weather",
+              "value": "Hot & sunny, ~30C"
+            },
+            {
+              "label": "Bat Flip",
+              "value": "6:45 pm AEDT (TBC)"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Josh Philippe",
+              "team": "Sydney Sixers",
+              "angle": "20+ Runs",
+              "rationale": "Philippe enjoys a strong record at Manuka Oval and anchors the Sixers' opening stand.",
+              "form": ""
+            },
+            {
+              "player": "Ben Dwarshuis",
+              "team": "Sydney Sixers",
+              "angle": "1+ Wicket",
+              "rationale": "With Sean Abbott managed, Dwarshuis leads Sydney's new-ball and death-over attack.",
+              "form": ""
+            },
+            {
+              "player": "Matt Short",
+              "team": "Adelaide Strikers",
+              "angle": "20+ Runs",
+              "rationale": "Short opens on a good batting deck in Canberra with prime Powerplay scoring opportunities.",
+              "form": ""
+            },
+            {
+              "player": "Haris Rauf",
+              "team": "Adelaide Strikers",
+              "angle": "1+ Wicket",
+              "rationale": "Rauf enters in lethal form across both powerplay and death overs.",
+              "form": "Season: 14 wickets in 5 games · last 4/17"
+            }
+          ]
+        }
+      }
     }
   ],
   "results": [
