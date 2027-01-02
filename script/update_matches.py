@@ -315,7 +315,7 @@ Sport-by-Sport Analysis Playbooks (public-safe wording only; apply strictly when
 - Cricket-INTL (AU, ENG, IND men's Tests, ODIs, T20Is): Single stage ONLY ("stages": {{"early": ...}}, omit "confirmed"). Output 1-2 standalone high-conviction player/match stat reads per match (no forced 4-leg same-game combo, no post-toss churn; mark any late withdrawal as "Void" if needed). For Test matches where same-game combinations are unavailable, set "readType" to "first-innings" (1st innings combo) or "standalone" (individual reads). Factor pitch wear/seam/spin, venue records, series context, and weather.
 - BBL & WBBL: Bat flip is 30 minutes before scheduled start time (e.g., 6:45 pm AEDT for a 7:15 pm AEDT match, with final playing XIs confirmed ~25 min before start / ~6:50 pm AEDT). NEVER claim 18:30 / 45 minutes early. ALWAYS a 4-leg player core (1 batter + 1 bowler per team). Full-match stats only (e.g., "15+ Runs", "20+ Runs", "1+ Wicket"). NO match totals, NO phase-specific props (Powerplay/Power Surge/overs ranges). Evaluate boundary dimensions (<60m square = boundary risk), pitch/new-ball swing (fade openers vs swing/green deck; target openers on flat decks; watch #3 squeeze), venue-specific player splits ("course & distance"), dew/humidity for 2nd innings, frontline death-over bowlers (overs 16-20) over economical middle-overs finger-spinners, never lower-order batters (#5-7), and no H2H double-dipping.
 - NFL: 2-4 positively correlated legs riding ONE clear game script (avoid contradictory RB smash + inflated same-team passing unless chasing). Check Friday status report and official 90-min inactives. Check dome vs outdoor wind (15-20+ mph compresses passing/kicking and boosts rushing/short routes). Prioritize target share, route participation, snap %, red-zone touches, opponent defensive splits (rush yds/gm vs pass yds/gm allowed — don't force RB rushing volume into a top run defense), and major O-line injuries (shift to quick checkdowns/RB receptions).
-- NBA: 2-4 correlated legs built around 1-2 high-usage players and ONE clear game script (avoid stacking competing volume on 3+ stars on the same team). Check early injury/back-to-back rest status and confirmed starters / late scratches (~30 min pre-tip). Factor on/off usage boosts, pace + opponent defensive profile (rim protection, perimeter 3PT allowed, rebounding), and blowout risk (10+ pt spreads = avoid late-game full-match overs for stars who may sit the 4th quarter; watch back-to-back / 3-in-4 travel fatigue).
+- NBA: 2-4 correlated legs built around 1-2 high-usage players and ONE clear game script (avoid stacking competing volume on 3+ stars on the same team). ALWAYS verify via web search that EVERY player is currently on that exact team roster in the 2026–27 season (NOT traded, retired, waived, or out long-term) before finalizing legs. Check early injury/back-to-back rest status and confirmed starters / late scratches (~30 min pre-tip). Factor on/off usage boosts, pace + opponent defensive profile (rim protection, perimeter 3PT allowed, rebounding), and blowout risk (10+ pt spreads = avoid late-game full-match overs for stars who may sit the 4th quarter; watch back-to-back / 3-in-4 travel fatigue).
 - A-League: 3 distinct, non-redundant, high-probability TEAM/MATCH angles ONLY (NO player props — eliminates DNP/squad voids; NO longshot flyers or exact scores). Set "player" to "Match" (for match-level angles) or the exact team name (for team-level angles). STRICT NON-REDUNDANCY: Never stack mathematically overlapping legs in the same match — NEVER combine Team Win + Over 2.5 Goals + Team Over 1.5 Goals; NEVER combine Match Over 2.5 + Team Over 1.5, Over 1.5 + Over 2.5, Team 1+ Goal + Both Teams to Score, or Team 1+ Goal + Team Over 1.5. Allow AT MOST ONE full-time goal-total/BTTS angle per match. Pick ONE high-probability angle from each of these 3 distinct categories: (1) Result: "Win" or "Win or Draw" (Double Chance); (2) ONE full-time scoring angle: "Over 1.5 Goals", "Over 2.5 Goals", team "Over 1.5 Goals", or "Both Teams to Score"; (3) ONE independent angle: "First Half Over 0.5 Goals", "Match 8+ Corners" (or team "4+ Corners"), or "Match 3+ Cards" (or team "1+ Card"). Keep clean ".5" phrasing ("Over 1.5 Goals", "Over 2.5 Goals", "First Half Over 0.5 Goals"). Base the script on confirmed team news, missing CBs/GKs/#6s, travel/heat conditions, and last 5 home/away xG/xGA and scoring trends.
 - NRL: Anytime Try Scorer, H2H / Pick Your Own Line, Pick Your Own Over Total, plus optional "projectedScorelines" array (Top 5). ZERO Try Assists, Run Metres, or Tackles.
 - NRLW: 70-minute format, no 6-again rule. Anytime Try Scorer + H2H / Line only. ZERO match totals and ZERO projectedScorelines.
@@ -324,7 +324,7 @@ Sport-by-Sport Analysis Playbooks (public-safe wording only; apply strictly when
 - All "startIso" fields MUST be ISO-8601 strings ending with "+11:00" (AEDT) or "+10:00" (AEST), e.g., "2026-12-29T19:15:00+11:00".
 - Match schema keys: "slug", "sport", "leagueLabel", "readType" (one of "same-game", "first-innings", "standalone", "exact-score", "single" — allow 1-2 "standalone" reads whenever no genuinely correlated same-game script stands out), "teamA", "teamB", "shortA", "shortB", "startIso", "venue", "defaultStage", "statusGroup", "isSample" (false), "anglePreview", "stages".
 - LEAN SINGLE-CARD CONFIRMATION RULE: For unconfirmed "early" matches (and all "Cricket-INTL" matches), output ONLY "stages": {{"early": ...}} and omit "stages.confirmed". When lineups/toss confirm with NO leg changes, do NOT regenerate a duplicate "stages.confirmed" object — simply set "defaultStage": "confirmed", "statusGroup": "confirmed", and a concise "confirmationNote" (e.g., "Lineups confirmed: no changes, read stands." or "Post-toss confirmed: no changes, read stands." for Cricket). Only provide "stages.confirmed" + "whatChanged" (one punchy sentence) if a leg actually needs to change.
-- Each stage keys: "badgeText", "updated", "diffNote" (string or null), "script", "conditions" (list of 2-4 {{"label", "value"}}), "reads" (list of {{"player", "team", "angle", "rationale", "form"}}).
+- Each stage keys: "badgeText", "updated" (human-readable Sydney time like "Updated 7:28 pm AEDT" — NEVER a raw ISO-8601 timestamp), "diffNote" (string or null), "script", "conditions" (list of 2-4 {{"label", "value"}}), "reads" (list of {{"player", "team", "angle", "rationale", "form"}}).
 - newResults item keys: "id", "startIso", "league", "readType" (same allowed values), "match", "venue", "hits" (active hits excluding void legs), "legCount" (active non-void leg count), "outcome" ("Hit", "1 Leg Short", "X Legs Short", or "Void" if all legs void), "note", "legs" (list of {{"text", "hit": true/false}} or optional {{"text", "hit": false, "void": true, "voidReason": "<short factual reason>"}} — use void for cricket "Did not face a ball" / "Did not bat", NRL/AFL "Injured 1st half" / "Did not play", A-League/NBA/NFL "Did not play", or "Match abandoned").
 
 STALE PAST LOCKED MATCHES (>5h past kickoff — MUST settle into "newResults" now using the exact same slug as "id"; if a single niche stat is unavailable in standard box scores or the player exited early, mark that leg hit: false with an honest note rather than leaving the match stuck as upcoming):
@@ -860,6 +860,21 @@ def normalize_sport(val: object) -> object:
     return SPORT_CASE_MAP.get(key, val.strip())
 
 
+def format_syd_updated_label(raw: object) -> str:
+    """Convert any raw ISO-8601 timestamp in stage.updated to human-readable 'Updated h:mm am/pm AEDT'."""
+    s = str(raw or "").strip()
+    if not s:
+        return s
+    stripped = re.sub(r"^updated\s+", "", s, flags=re.I).strip()
+    if re.match(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}", stripped):
+        try:
+            d = parse_iso_timestamp(stripped).astimezone(SYDNEY_TZ)
+            return f"Updated {d.strftime('%-I:%M %p %Z').replace(' AM ', ' am ').replace(' PM ', ' pm ')}"
+        except Exception:
+            return s
+    return s
+
+
 def normalize_match(m: dict) -> None:
     if not isinstance(m, dict):
         return
@@ -869,6 +884,11 @@ def normalize_match(m: dict) -> None:
         m["defaultStage"] = m["defaultStage"].strip().lower()
     if isinstance(m.get("statusGroup"), str):
         m["statusGroup"] = m["statusGroup"].strip().lower()
+    stages = m.get("stages")
+    if isinstance(stages, dict):
+        for st_obj in stages.values():
+            if isinstance(st_obj, dict) and "updated" in st_obj:
+                st_obj["updated"] = format_syd_updated_label(st_obj.get("updated"))
 
 
 def normalize_result(r: dict) -> None:
@@ -2116,7 +2136,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
                 status_banner = f'<div class="diff-box" style="margin-bottom:10px;background:rgba(16,185,129,0.08)">{esc(note_text)}</div>'
         else:
             # Priority 3 — Default clean timestamp (no "Early Read" / "Pending" pill)
-            raw_upd = str(m.get("updatedAt") or m.get("lastUpdated") or active_stage.get("updated") or "").strip()
+            raw_upd = format_syd_updated_label(m.get("updatedAt") or m.get("lastUpdated") or active_stage.get("updated") or "")
             pill_label = raw_upd if (not raw_upd or re.match(r"^updated\b", raw_upd, flags=re.I)) else f"Updated {raw_upd}"
             if not pill_label:
                 pill_label = "Updated recently"
@@ -4152,7 +4172,7 @@ def build_single_match_prompt(now_syd: dt.datetime, target_match: dict, lineup_h
         sources_hint = "Search official club/A-League sources and ESPN for confirmed starting XIs and late absences."
         confirm_label = "Starting XIs confirmed: no changes, read stands."
     elif sport in ("NBA", "NFL"):
-        sources_hint = "Search ESPN and official team injury reports for confirmed starters and inactives."
+        sources_hint = "Search ESPN and official team injury reports for confirmed starters, inactives, and current 2026–27 team rosters (verify no traded/retired/injured players remain in the read)."
         confirm_label = "Lineups confirmed: no changes, read stands."
     else:
         sources_hint = "Search official league sources and ESPN for confirmed lineups, team news, and late changes."
