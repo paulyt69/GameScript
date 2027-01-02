@@ -821,6 +821,115 @@
       color: var(--text);
     }
 
+    .match-card-paired {
+      cursor: default;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+    }
+
+    .card-read-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(9, 13, 22, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      margin-bottom: 10px;
+      align-self: flex-start;
+    }
+
+    .card-read-toggle-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .card-read-toggle-btn.active {
+      background: rgba(16, 185, 129, 0.18);
+      color: #a7f3d0;
+    }
+
+    .card-read-toggle-btn.editor-btn.active {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+    }
+
+    .card-read-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #f59e0b;
+      flex-shrink: 0;
+      box-shadow: 0 0 6px rgba(245, 158, 11, 0.65);
+    }
+
+    .card-ep-legs {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 2px 0 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(9, 13, 22, 0.42);
+      border: 1px solid rgba(245, 158, 11, 0.22);
+    }
+
+    .card-ep-leg-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .card-ep-leg-stat {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 2px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .card-ep-leg-stat.is-hit {
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.38);
+    }
+
+    .card-ep-leg-stat.is-miss {
+      color: #fecaca;
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.34);
+    }
+
+    .card-cta-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
     .editor-pick-pill {
       display: inline-flex;
       align-items: center;
@@ -2184,6 +2293,7 @@
       let PRE_LAUNCH_RESULTS = [];
       let EDITOR_PICKS = [];
       let resultsTab = "model";
+      const cardViewTab = {};
       const detailPickTab = {};
       let isLoading = true;
       let loadError = null;
@@ -2929,22 +3039,94 @@
         `;
       }
 
-      function renderMatchCard(m) {
+      function renderMatchCard(m, matchedEps) {
+        const eps = Array.isArray(matchedEps) ? matchedEps : [];
+        const hasPairedEp = eps.length > 0;
         const isConfirmed = isMatchConfirmedStatus(m);
         const { stage: stageData } = getActiveStage(m);
         const statusModel = getStatusModel(m, stageData, isConfirmed);
         const badgeCls = statusModel.cls;
         const pillLabel = statusModel.label;
 
+        if (!hasPairedEp) {
+          return `
+            <button type="button" class="match-card ${getSportClass(m.sport)}" data-open-match="${escapeHtml(m.slug)}">
+              <div class="card-top">
+                <div class="league-row">
+                  <span class="league-pill sport-tinted ${getSportClass(m.sport)}">${getSportIconSvg(m.sport, 12)}${escapeHtml(m.leagueLabel)}</span>
+                  ${m.isSample ? `<span class="sample-tag">${m.isOffseason ? "Template" : "Sample"}</span>` : ""}
+                  ${isItemLiveActive(m, stageData.reads) ? renderLiveUpdatesBadge() : ""}
+                </div>
+                <span class="stage-badge ${badgeCls}">${escapeHtml(pillLabel)}</span>
+              </div>
+
+              <div class="matchup">
+                <div class="teams-line">${escapeHtml(m.teamA)}<span class="teams-vs">vs</span>${escapeHtml(m.teamB)}</div>
+                <div class="meta-line">
+                  <span class="meta-item">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    ${getMatchDualTimeHtml(m)}
+                  </span>
+                  <span class="meta-item">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    ${escapeHtml(m.venue)}
+                  </span>
+                </div>
+              </div>
+
+              ${renderLiveNoteBar(m, stageData.reads)}
+              <div class="angle-preview">
+                <strong>Key Angle:</strong>${escapeHtml(m.anglePreview)}
+              </div>
+
+              <div class="card-footer">
+                <span>${escapeHtml(formatReadLabel(m.sport, stageData.reads.length, m))}</span>
+                <span class="card-cta">
+                  Open script
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </span>
+              </div>
+            </button>
+          `;
+        }
+
+        const activeTab = cardViewTab[m.slug] === "editor" ? "editor" : "model";
+        const isEpView = activeTab === "editor";
+        const ep = eps[0];
+        const epLegs = Array.isArray(ep.legs) ? ep.legs : [];
+        const epTotal = epLegs.length || ep.legCount || 0;
+        const epLive = isItemLiveActive(ep, epLegs);
+        const modelLive = isItemLiveActive(m, stageData.reads);
+        const epLabel = eps.length > 1 ? `Editor&rsquo;s Picks (${eps.length})` : "Editor&rsquo;s Pick";
+
+        const epLegsHtml = epLegs.map((l) => {
+          const st = String(l.liveState || "").toLowerCase();
+          const statTxt = String(l.liveStat || "").trim();
+          const statCls = st === "hit" ? "is-hit" : (st === "miss" ? "is-miss" : "");
+          const pillHtml = statTxt
+            ? `<span class="card-ep-leg-stat ${statCls}">${escapeHtml(statTxt)}</span>`
+            : (st === "hit"
+                ? `<span class="card-ep-leg-stat is-hit">Hit</span>`
+                : (st === "miss"
+                    ? `<span class="card-ep-leg-stat is-miss">Miss</span>`
+                    : (st === "void" ? `<span class="card-ep-leg-stat">Void</span>` : "")));
+          return `<div class="card-ep-leg-row"><span>${escapeHtml(l.text || "")}</span>${pillHtml}</div>`;
+        }).join("");
+
         return `
-          <button type="button" class="match-card ${getSportClass(m.sport)}" data-open-match="${escapeHtml(m.slug)}">
+          <div class="match-card match-card-paired ${getSportClass(m.sport)}" data-paired-card="${escapeHtml(m.slug)}">
             <div class="card-top">
               <div class="league-row">
                 <span class="league-pill sport-tinted ${getSportClass(m.sport)}">${getSportIconSvg(m.sport, 12)}${escapeHtml(m.leagueLabel)}</span>
-                ${m.isSample ? `<span class="sample-tag">${m.isOffseason ? "Template" : "Sample"}</span>` : ""}
-                ${isItemLiveActive(m, stageData.reads) ? renderLiveUpdatesBadge() : ""}
+                ${isEpView ? `<span class="editor-pick-pill">Editor&rsquo;s Pick</span>` : (m.isSample ? `<span class="sample-tag">${m.isOffseason ? "Template" : "Sample"}</span>` : "")}
+                ${(isEpView ? epLive : modelLive) ? renderLiveUpdatesBadge() : ""}
               </div>
-              <span class="stage-badge ${badgeCls}">${escapeHtml(pillLabel)}</span>
+              ${isEpView ? `<span class="void-badge">PENDING</span>` : `<span class="stage-badge ${badgeCls}">${escapeHtml(pillLabel)}</span>`}
+            </div>
+
+            <div class="card-read-toggle" role="tablist" aria-label="Switch between GameScript Read and Editor's Pick">
+              <button type="button" class="card-read-toggle-btn ${!isEpView ? "active" : ""}" data-card-tab="model" data-card-slug="${escapeHtml(m.slug)}" role="tab" aria-selected="${!isEpView ? "true" : "false"}">GameScript Read</button>
+              <button type="button" class="card-read-toggle-btn editor-btn ${isEpView ? "active" : ""}" data-card-tab="editor" data-card-slug="${escapeHtml(m.slug)}" role="tab" aria-selected="${isEpView ? "true" : "false"}"><span class="card-read-dot" aria-hidden="true"></span>${epLabel}</button>
             </div>
 
             <div class="matchup">
@@ -2961,19 +3143,32 @@
               </div>
             </div>
 
-            ${renderLiveNoteBar(m, stageData.reads)}
-            <div class="angle-preview">
-              <strong>Key Angle:</strong>${escapeHtml(m.anglePreview)}
-            </div>
-
-            <div class="card-footer">
-              <span>${escapeHtml(formatReadLabel(m.sport, stageData.reads.length, m))}</span>
-              <span class="card-cta">
-                Open script
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-              </span>
-            </div>
-          </button>
+            ${isEpView ? `
+              ${renderLiveNoteBar(ep, epLegs)}
+              ${ep.note ? `<div class="angle-preview">${escapeHtml(ep.note)}</div>` : ""}
+              ${epLegsHtml ? `<div class="card-ep-legs">${epLegsHtml}</div>` : ""}
+              ${eps.length > 1 ? `<div style="font-size:0.72rem;color:var(--muted);margin-bottom:6px;">+${eps.length - 1} more pending Editor&rsquo;s Pick for this fixture.</div>` : ""}
+              <div class="card-footer">
+                <span>${epTotal}-Leg Editor&rsquo;s Pick</span>
+                <a class="card-cta" href="./matches/${escapeHtml(editorPickSlug(ep))}/" style="text-decoration:none;">
+                  Open pick
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </a>
+              </div>
+            ` : `
+              ${renderLiveNoteBar(m, stageData.reads)}
+              <div class="angle-preview">
+                <strong>Key Angle:</strong>${escapeHtml(m.anglePreview)}
+              </div>
+              <div class="card-footer">
+                <span>${escapeHtml(formatReadLabel(m.sport, stageData.reads.length, m))}</span>
+                <button type="button" class="card-cta card-cta-btn" data-open-match="${escapeHtml(m.slug)}">
+                  Open script
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+              </div>
+            `}
+          </div>
         `;
       }
 
@@ -3000,11 +3195,8 @@
           return isNaN(t) ? 0 : t;
         };
         const sourceList = isEditorTab
-          ? EDITOR_PICKS.map((r) => ({ ...r, _isEditor: true }))
-          : [
-              ...PRE_LAUNCH_RESULTS.map((r) => ({ ...r, _isEditor: false })),
-              ...EDITOR_PICKS.filter((r) => r.outcome !== "Pending").map((r) => ({ ...r, _isEditor: true }))
-            ].sort((a, b) => _sortTs(b) - _sortTs(a));
+          ? EDITOR_PICKS.map((r) => ({ ...r, _isEditor: true })).sort((a, b) => _sortTs(b) - _sortTs(a))
+          : PRE_LAUNCH_RESULTS.map((r) => ({ ...r, _isEditor: false })).sort((a, b) => _sortTs(b) - _sortTs(a));
         const visibleResults = sourceList.filter((r) => matchesActiveFilter(r.league));
         if (!visibleResults.length) {
           // If the active tab has no items for this sport filter, check if the other tab does
@@ -3013,9 +3205,7 @@
           if (!otherVisible.length) return "";
         }
 
-        const tallySource = isEditorTab
-          ? visibleResults
-          : visibleResults.filter((r) => !r._isEditor);
+        const tallySource = visibleResults;
         const settledResults = tallySource.filter((r) => r.outcome !== "Pending");
         const fullHits = settledResults.filter((r) => r.outcome === "Hit").length;
         const legsHit = settledResults.reduce((sum, r) => sum + getResultTally(r).hits, 0);
@@ -3194,7 +3384,7 @@
               <div class="cards-grid">${group.items.map((m) => {
                 const matchedEps = findPendingEditorPicksForMatch(m);
                 matchedEps.forEach((ep) => matchedPendingIds.add(ep.id));
-                return renderMatchCard(m) + matchedEps.map((ep) => renderPendingEditorPickSlateCard(ep, m)).join("");
+                return renderMatchCard(m, matchedEps);
               }).join("")}</div>
             </section>
           `;
@@ -3660,7 +3850,18 @@
           return;
         }
 
-        const resTabBtn = e.target.closest("[data-results-tab]");
+        const cardTabBtn = e.target.closest("[data-card-tab]");
+      if (cardTabBtn) {
+        const cSlug = cardTabBtn.getAttribute("data-card-slug") || "";
+        const cTab = cardTabBtn.getAttribute("data-card-tab") || "model";
+        if (cSlug) {
+          cardViewTab[cSlug] = cTab;
+          renderHome();
+        }
+        return;
+      }
+
+      const resTabBtn = e.target.closest("[data-results-tab]");
         if (resTabBtn) {
           resultsTab = resTabBtn.getAttribute("data-results-tab") || "model";
           renderApp(false);

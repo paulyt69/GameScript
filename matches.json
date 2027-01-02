@@ -104,10 +104,10 @@
       "league": "A-League",
       "match": "Wellington Phoenix vs Newcastle Jets",
       "venue": "Hnry Stadium, Wellington",
-      "hits": 1,
-      "legCount": 2,
+      "hits": 2,
+      "legCount": 3,
       "outcome": "1 Leg Short",
-      "note": "WEL 2 - NEW 3 — 1/2 legs hit (1 Void) (1 Leg Short).",
+      "note": "WEL 2 - NEW 3 (HT 1-1) — 2/3 legs hit (1 Leg Short).",
       "legs": [
         {
           "text": "Wellington Phoenix (Win) — 2-3",
@@ -118,10 +118,8 @@
           "hit": true
         },
         {
-          "text": "Match (First Half Over 0.5 Goals) — Did not play",
-          "hit": false,
-          "void": true,
-          "voidReason": "Did not play"
+          "text": "Match (First Half Over 0.5 Goals) — 2 first-half goals (HT 1-1)",
+          "hit": true
         }
       ]
     },
