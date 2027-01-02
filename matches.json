@@ -45,11 +45,16 @@
               "team": "Philadelphia 76ers",
               "angle": "20+ Points",
               "rationale": "High shot volume and transition speed against the Bucks.",
-              "form": ""
+              "form": "",
+              "liveStat": "28 pts",
+              "liveState": "hit"
             }
           ]
         }
-      }
+      },
+      "liveUpdates": false,
+      "liveNote": "MIL 101 - PHI 113 · Final",
+      "liveUpdatedAt": "2027-01-02T14:50:50.865563+11:00"
     },
     {
       "slug": "nba-mavericks-rockets",
