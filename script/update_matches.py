@@ -616,6 +616,57 @@ def parse_iso_timestamp(iso_str: str) -> dt.datetime:
     return dt.datetime.fromisoformat(iso_str)
 
 
+_NON_FINAL_PATTERNS = (
+    "match not started",
+    "not yet started",
+    "has not started",
+    "hasn't started",
+    "scheduled for",
+    "in progress",
+    "yet to begin",
+    "yet to start",
+    "starts at",
+    "first ball at",
+    "tip-off at",
+    "kick-off at",
+    "kickoff at",
+    "game has not begun",
+    "match has not begun",
+)
+
+
+def _is_non_final_settlement(result_obj: dict) -> str | None:
+    """Return a rejection reason if a settlement object describes an unstarted/live match."""
+    if not isinstance(result_obj, dict):
+        return "Settlement payload is not a JSON object"
+    if result_obj.get("notFinal") is True:
+        return str(result_obj.get("reason") or "Match has not finished yet").strip()
+    note_low = str(result_obj.get("note") or "").lower()
+    for pat in _NON_FINAL_PATTERNS:
+        if pat in note_low:
+            return f"Note indicates non-final match ({pat!r})"
+    legs = result_obj.get("legs") or []
+    all_void = bool(legs) and all(bool(l.get("void")) for l in legs if isinstance(l, dict))
+    for l in legs:
+        if not isinstance(l, dict):
+            continue
+        txt_low = str(l.get("text") or "").lower()
+        vr_low = str(l.get("voidReason") or "").lower()
+        for pat in _NON_FINAL_PATTERNS:
+            if pat in txt_low or pat in vr_low:
+                return f"Leg indicates non-final match ({pat!r})"
+    if str(result_obj.get("outcome") or "").lower() == "void" or all_void:
+        combined = " ".join([
+            note_low,
+            " ".join(str(l.get("text") or "").lower() for l in legs if isinstance(l, dict)),
+            " ".join(str(l.get("voidReason") or "").lower() for l in legs if isinstance(l, dict)),
+        ])
+        valid_void_tokens = ("did not play", "did not bat", "did not face", "abandoned", "washout", "washed out", "cancelled", "canceled", "postponed", "no result", "dnp", "dnb", "injured")
+        if not any(tok in combined for tok in valid_void_tokens):
+            return "All-void result lacks a valid abandonment/DNP reason"
+    return None
+
+
 def merge_results(existing_results: list[dict], new_results: list[dict]) -> list[dict]:
     """Merge newResults (deduped by id) into existing_results, preserving all prior entries sorted newest-first."""
     by_id: dict[str, dict] = {}
@@ -625,8 +676,13 @@ def merge_results(existing_results: list[dict], new_results: list[dict]) -> list
             by_id[item_id] = item
     for item in new_results:
         item_id = item.get("id")
-        if item_id and item_id not in by_id:
-            by_id[item_id] = item
+        if not item_id or item_id in by_id:
+            continue
+        nf_reason = _is_non_final_settlement(item)
+        if nf_reason:
+            print(f"SKIPPED non-final result '{item_id}': {nf_reason}", flush=True)
+            continue
+        by_id[item_id] = item
     merged = list(by_id.values())
     merged.sort(key=lambda r: parse_iso_timestamp(str(r["startIso"])), reverse=True)
     return merged
@@ -4083,6 +4139,7 @@ START: {start_iso} | VENUE: {venue} | READ TYPE: {read_type}{live_ctx}
 READS TO SETTLE: {reads_json}
 
 INSTRUCTIONS:
+0. CRITICAL: If the match has NOT finished yet (scheduled, upcoming, delayed pre-match, or still in progress), DO NOT settle it as Void or invent outcomes! Return ONLY: {{"notFinal": true, "reason": "Match has not finished yet"}}.
 1. Use web search to verify the OFFICIAL final score and every single leg stat (including 1st-half goals, corners, cards, player boxscores, or DNP/void status).
 2. If a player did not play / did not bat / did not face a ball, mark that leg {{"text": "...", "hit": false, "void": true, "voidReason": "Did not play"}} (or "Did not bat" for cricket).
 3. Zero wagering, promotional, or bookmaker phrasing — strictly factual sports stats only.
@@ -4167,6 +4224,15 @@ def main() -> int:
             print(f"ERROR: Active match '{target_slug}' not found in matches.json.", file=sys.stderr, flush=True)
             return 1
 
+        start_dt = parse_iso_timestamp(str(target_match.get("startIso") or ""))
+        if start_dt is not None and start_dt > now_syd:
+            print(
+                f"SKIPPED --settle-slug '{target_match['slug']}': match has not started yet "
+                f"(start={start_dt.isoformat()}, now={now_syd.isoformat()}). Keeping in active matches.",
+                flush=True,
+            )
+            return 0
+
         print(f"Running --settle-slug for '{target_match['slug']}' (0-token ESPN first)...", flush=True)
         settled_obj = None
         source_label = "ESPN (0 tokens)"
@@ -4190,6 +4256,14 @@ def main() -> int:
                 settled_obj = parse_json_with_repair(raw_text, api_key)
                 if not isinstance(settled_obj, dict):
                     raise ValueError("Settlement JSON was not an object")
+                nf_reason = _is_non_final_settlement(settled_obj)
+                if nf_reason:
+                    print(
+                        f"SKIPPED --settle-slug '{target_match['slug']}': {nf_reason}. "
+                        f"Keeping match in active matches (matches.json untouched).",
+                        flush=True,
+                    )
+                    return 0
                 settled_obj["id"] = target_match["slug"]
                 settled_obj["startIso"] = target_match.get("startIso") or settled_obj.get("startIso")
                 settled_obj["league"] = target_match.get("sport") or settled_obj.get("league")
