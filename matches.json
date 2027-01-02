@@ -162,7 +162,7 @@
               "angle": "Win or Draw",
               "rationale": "Sydney FC are unbeaten at home this season and across their past four meetings with Brisbane Roar, holding a 4-4-1 league record.",
               "form": "Last 10: 4W 4D 2L, 0.9 GA/game",
-              "liveStat": "Trailing 0-1",
+              "liveStat": "Drawn 1-1",
               "liveState": "live"
             },
             {
@@ -171,8 +171,8 @@
               "angle": "Over 1.5 Goals",
               "rationale": "Sydney average 1.3 goals scored and 0.9 conceded over their last 10 league games, while Brisbane enter off a 3-1 defeat to Perth Glory.",
               "form": "",
-              "liveStat": "1 goal",
-              "liveState": "live"
+              "liveStat": "Hit (2 goals)",
+              "liveState": "hit"
             },
             {
               "player": "Sydney FC",
@@ -191,8 +191,8 @@
       "postTossVerified": true,
       "confirmationNote": "Starting XIs confirmed: no changes, read stands.",
       "liveUpdates": true,
-      "liveNote": "SYD 0 - BRI 1 · 54'",
-      "liveUpdatedAt": "2027-01-02T09:59:40.250Z"
+      "liveNote": "SYD 1 - BRI 1 · 81'",
+      "liveUpdatedAt": "2027-01-02T21:26:05.415624+11:00"
     },
     {
       "slug": "nba-cavaliers-hornets",
@@ -2322,7 +2322,8 @@
           "match": "Sydney Thunder vs Perth Scorchers",
           "text": "Mitchell Marsh — 15+ Runs",
           "hit": false,
-          "liveState": "live"
+          "liveState": "live",
+          "liveStat": "6 runs"
         },
         {
           "sport": "BBL",
@@ -2337,7 +2338,8 @@
           "match": "Sydney Thunder vs Perth Scorchers",
           "text": "Trent Boult — 1+ Wicket",
           "hit": false,
-          "liveState": "live"
+          "liveState": "hit",
+          "liveStat": "1 wkt"
         },
         {
           "sport": "A-League",
@@ -2345,15 +2347,15 @@
           "text": "Sydney FC — Win or Draw",
           "hit": false,
           "liveState": "live",
-          "liveStat": "Trailing 0-1"
+          "liveStat": "Drawn 1-1"
         },
         {
           "sport": "A-League",
           "match": "Sydney FC vs Brisbane Roar",
           "text": "Match — Over 1.5 Goals",
           "hit": false,
-          "liveState": "live",
-          "liveStat": "1 goal"
+          "liveState": "hit",
+          "liveStat": "Hit (2 goals)"
         },
         {
           "sport": "A-League",
@@ -2365,8 +2367,8 @@
         }
       ],
       "liveUpdates": true,
-      "liveNote": "BBL: ST 160/8 (20 ov) · A-League: SYD 0 - BRI 1 · 54'",
-      "liveUpdatedAt": "2027-01-02T20:59:01.942284+11:00"
+      "liveNote": "BBL: ST 160/8 · PS 17/3 (5/20 ov, target 161) · A-League: SYD 1 - BRI 1 · 81'",
+      "liveUpdatedAt": "2027-01-02T21:26:05.415624+11:00"
     },
     {
       "id": "ed-bbl-heat-hurricanes-2027-01-01",
