@@ -2305,7 +2305,7 @@
           "text": "David Warner — 15+ Runs",
           "hit": false,
           "liveState": "miss",
-          "liveStat": "🦆"
+          "liveStat": "Out for a quack quack."
         },
         {
           "sport": "BBL",
@@ -2319,7 +2319,8 @@
           "match": "Sydney Thunder vs Perth Scorchers",
           "text": "Mahli Beardman — 1+ Wicket",
           "hit": false,
-          "liveState": "hit"
+          "liveState": "hit",
+          "liveStat": "Got Warner."
         },
         {
           "sport": "BBL",
@@ -2352,7 +2353,7 @@
       ],
       "liveUpdates": true,
       "liveNote": "",
-      "liveUpdatedAt": "2027-01-02T08:29:30.890Z"
+      "liveUpdatedAt": "2027-01-02T08:32:38.020Z"
     },
     {
       "id": "ed-bbl-heat-hurricanes-2027-01-01",
