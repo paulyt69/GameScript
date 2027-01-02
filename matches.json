@@ -64,7 +64,7 @@
               "angle": "1+ Wicket",
               "rationale": "Express pace threat with Richardson rested for this trip.",
               "form": "",
-              "liveState": "live",
+              "liveState": "miss",
               "liveStat": "0 wkt"
             }
           ]
@@ -76,7 +76,7 @@
       "confirmationNote": "Post-toss confirmed: no changes, read stands.",
       "liveUpdates": true,
       "liveNote": "ST 160/8 (20 ov)",
-      "liveUpdatedAt": "2027-01-02T20:58:21.582720+11:00"
+      "liveUpdatedAt": "2027-01-02T10:03:18.847Z"
     },
     {
       "slug": "aleague-sydney-roar",
