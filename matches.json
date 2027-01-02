@@ -38,28 +38,32 @@
               "team": "Sydney Thunder",
               "angle": "20+ Runs",
               "rationale": "Skipper opens in strong touch with high powerplay strike rate.",
-              "form": "BBL|16: 102 runs in 3 inns · HS 76*"
+              "form": "BBL|16: 102 runs in 3 inns · HS 76*",
+              "liveState": "pending"
             },
             {
               "player": "Lockie Ferguson",
               "team": "Sydney Thunder",
               "angle": "1+ Wicket",
               "rationale": "Frontline pace option bowling key middle and death overs.",
-              "form": ""
+              "form": "",
+              "liveState": "pending"
             },
             {
               "player": "Zak Crawley",
               "team": "Perth Scorchers",
               "angle": "20+ Runs",
               "rationale": "Tall top-order batter suited to true bounce at ENGIE Stadium.",
-              "form": ""
+              "form": "",
+              "liveState": "pending"
             },
             {
               "player": "Lance Morris",
               "team": "Perth Scorchers",
               "angle": "1+ Wicket",
               "rationale": "Express pace threat with Richardson rested for this trip.",
-              "form": ""
+              "form": "",
+              "liveState": "pending"
             }
           ]
         }
@@ -67,7 +71,10 @@
       "updatedAt": "Updated 6:47 pm AEDT",
       "manualUpdateAt": "2027-01-02T18:47:08.810480+11:00",
       "postTossVerified": true,
-      "confirmationNote": "Post-toss confirmed: no changes, read stands."
+      "confirmationNote": "Post-toss confirmed: no changes, read stands.",
+      "liveUpdates": true,
+      "liveNote": "",
+      "liveUpdatedAt": "2027-01-02T08:14:51.642Z"
     },
     {
       "slug": "aleague-sydney-roar",
