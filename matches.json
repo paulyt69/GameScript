@@ -2,6 +2,56 @@
   "slateDate": "Sat 2 Jan 2027",
   "matches": [
     {
+      "slug": "nba-spurs-wizards",
+      "sport": "NBA",
+      "leagueLabel": "NBA",
+      "readType": "same-game",
+      "teamA": "San Antonio Spurs",
+      "teamB": "Washington Wizards",
+      "shortA": "SAS",
+      "shortB": "WAS",
+      "startIso": "2027-01-02T09:00:00+11:00",
+      "venue": "Capital One Arena, Washington",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Wembanyama interior control against Washington's thin frontcourt",
+      "stages": {
+        "early": {
+          "badgeText": "Early Read",
+          "updated": "Updated 00:12 AEDT",
+          "diffNote": null,
+          "script": "San Antonio plays through Victor Wembanyama in the paint against a Wizards defense that struggles to contain size and glasswork.",
+          "conditions": [
+            {
+              "label": "Tip-off",
+              "value": "09:00 AEDT"
+            },
+            {
+              "label": "Status",
+              "value": "Pre-tip check pending (~30m out)"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Victor Wembanyama",
+              "team": "San Antonio Spurs",
+              "angle": "20+ Points",
+              "rationale": "Primary offensive option facing favourable interior matchups.",
+              "form": ""
+            },
+            {
+              "player": "Victor Wembanyama",
+              "team": "San Antonio Spurs",
+              "angle": "10+ Rebounds",
+              "rationale": "High defensive rebounding share against a pace-friendly Wizards side.",
+              "form": ""
+            }
+          ]
+        }
+      }
+    },
+    {
       "slug": "nba-clippers-raptors",
       "sport": "NBA",
       "leagueLabel": "NBA",
@@ -15,21 +65,21 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Harden 6+ Assists · Barnes 15+ Points",
+      "anglePreview": "Harden playmaking paired with Barnes scoring volume",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "Updated 9:32 am AEDT",
+          "updated": "Updated 00:12 AEDT",
           "diffNote": null,
-          "script": "Toronto looks to control the home floor against a struggling Clippers side. Harden continues to run the LA half-court attack while Barnes handles primary scoring duties for the Raptors.",
+          "script": "Both teams lean heavily on their primary creators in half-court sets, keeping playmaking and scoring usage concentrated.",
           "conditions": [
             {
-              "label": "Matchup",
-              "value": "LAC (6-26) @ TOR (13-19)"
+              "label": "Tip-off",
+              "value": "11:30 AEDT"
             },
             {
-              "label": "Rest Note",
-              "value": "Check final starters 30m pre-tip"
+              "label": "Status",
+              "value": "Pre-tip check pending (~30m out)"
             }
           ],
           "reads": [
@@ -37,15 +87,15 @@
               "player": "James Harden",
               "team": "LA Clippers",
               "angle": "6+ Assists",
-              "rationale": "Maintains heavy ball-handling share as LA's main creator in the half court.",
-              "form": "Last 5: 4/5 hit · lead playmaker"
+              "rationale": "Leads Clippers ball-handling and pick-and-roll creation.",
+              "form": ""
             },
             {
               "player": "Scottie Barnes",
               "team": "Toronto Raptors",
               "angle": "15+ Points",
-              "rationale": "Top scoring option for Toronto attacking a leaky Clippers defense.",
-              "form": "Last 5: 4/5 hit · steady volume"
+              "rationale": "Central scoring focal point for Toronto at home.",
+              "form": ""
             }
           ]
         }
@@ -65,21 +115,21 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Banchero 20+ Points · Cunningham 6+ Assists",
+      "anglePreview": "Star-centric half-court battle in Detroit",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "Updated 9:32 am AEDT",
+          "updated": "Updated 00:12 AEDT",
           "diffNote": null,
-          "script": "Two physical Eastern Conference contenders clash on NBA TV with both offenses running through their franchise cornerstones. Banchero drives Orlando's scoring while Cunningham orchestrates Detroit's attack.",
+          "script": "Physical Eastern Conference matchup where Orlando leans on Banchero's scoring and Detroit runs everything through Cunningham.",
           "conditions": [
             {
-              "label": "Matchup",
-              "value": "ORL (17-15) @ DET (19-13)"
+              "label": "Tip-off",
+              "value": "11:30 AEDT"
             },
             {
-              "label": "Broadcast",
-              "value": "NBA TV national window"
+              "label": "Status",
+              "value": "Pre-tip check pending (~30m out)"
             }
           ],
           "reads": [
@@ -87,15 +137,15 @@
               "player": "Paolo Banchero",
               "team": "Orlando Magic",
               "angle": "20+ Points",
-              "rationale": "Orlando's go-to half-court scorer in a competitive road test.",
-              "form": "Last 5: 4/5 hit · high shot share"
+              "rationale": "High-volume shot creator with steady free-throw generation.",
+              "form": ""
             },
             {
               "player": "Cade Cunningham",
               "team": "Detroit Pistons",
               "angle": "6+ Assists",
-              "rationale": "Controls Detroit's pick-and-roll creation across heavy starting minutes.",
-              "form": "Last 5: 5/5 hit · high assist rate"
+              "rationale": "Dominates Detroit's touch time and half-court distribution.",
+              "form": ""
             }
           ]
         }
@@ -115,21 +165,21 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Antetokounmpo 25+ Points · Maxey 20+ Points",
+      "anglePreview": "Two-way star scoring clash in Milwaukee",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "Updated 9:32 am AEDT",
+          "updated": "Updated 00:12 AEDT",
           "diffNote": null,
-          "script": "Philadelphia enters as a heavy road favourite against Milwaukee, putting star volume in focus. Both Antetokounmpo and Maxey carry heavy scoring loads whenever they are on the floor.",
+          "script": "High-usage duel with Giannis attacking the rim and Maxey carrying Philadelphia's perimeter scoring load.",
           "conditions": [
             {
-              "label": "Matchup",
-              "value": "PHI (22-11) @ MIL (5-29)"
+              "label": "Tip-off",
+              "value": "12:00 AEDT"
             },
             {
-              "label": "Game Script",
-              "value": "Monitor 4Q blowout risk for stars"
+              "label": "Status",
+              "value": "Pre-tip check pending (~30m out)"
             }
           ],
           "reads": [
@@ -137,15 +187,15 @@
               "player": "Giannis Antetokounmpo",
               "team": "Milwaukee Bucks",
               "angle": "25+ Points",
-              "rationale": "Milwaukee relies heavily on his rim pressure to stay competitive at home.",
-              "form": "Last 5: 4/5 hit · elite rim usage"
+              "rationale": "Relentless paint pressure and primary scorer for Milwaukee.",
+              "form": ""
             },
             {
               "player": "Tyrese Maxey",
               "team": "Philadelphia 76ers",
               "angle": "20+ Points",
-              "rationale": "Fast-break and perimeter scoring threat against a struggling Bucks defense.",
-              "form": "Last 5: 4/5 hit · strong perimeter volume"
+              "rationale": "High shot volume and transition speed against the Bucks.",
+              "form": ""
             }
           ]
         }
@@ -165,21 +215,21 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Sengun 15+ Points · 8+ Rebounds",
+      "anglePreview": "Sengun interior hub against Dallas in Texas rivalry",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "Updated 9:32 am AEDT",
+          "updated": "Updated 00:12 AEDT",
           "diffNote": null,
-          "script": "An all-Texas battle between two 20-win Western Conference sides. Houston works heavily through Sengun in the post, giving him a high floor for both scoring and boards at home.",
+          "script": "Houston anchors its half-court offense through Sengun in the post and on the offensive glass at home.",
           "conditions": [
             {
-              "label": "Matchup",
-              "value": "DAL (20-11) @ HOU (22-10)"
+              "label": "Tip-off",
+              "value": "12:30 AEDT"
             },
             {
-              "label": "Rest Note",
-              "value": "Verify inactives 30m pre-tip"
+              "label": "Status",
+              "value": "Pre-tip check pending (~30m out)"
             }
           ],
           "reads": [
@@ -187,15 +237,15 @@
               "player": "Alperen Sengun",
               "team": "Houston Rockets",
               "angle": "15+ Points",
-              "rationale": "Central hub of Houston's half-court offense with consistent post touches.",
-              "form": "Last 5: 4/5 hit · steady paint touches"
+              "rationale": "Key post scorer and short-roll finisher for Houston.",
+              "form": ""
             },
             {
               "player": "Alperen Sengun",
               "team": "Houston Rockets",
               "angle": "8+ Rebounds",
-              "rationale": "Strong defensive rebounding presence in a key divisional clash.",
-              "form": "Last 5: 4/5 hit · reliable board share"
+              "rationale": "Consistent rebounding anchor in extended minutes.",
+              "form": ""
             }
           ]
         }
@@ -215,21 +265,21 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Barbarouses 1+ SoT · Rufer 1+ Foul · Rose 1+ Shot",
+      "anglePreview": "Home territorial control and midfield friction in Wellington",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "Updated 9:32 am AEDT",
+          "updated": "Updated 00:12 AEDT",
           "diffNote": null,
-          "script": "Wellington sits near the top of the table (19 pts, 19-9 goals) and hosts winless Newcastle (2.24 xGA/game). Expect the Phoenix to control territory while the Jets scrap on the counter.",
+          "script": "Wellington pushes forward at home while Newcastle looks to counter through direct transitions, creating shots and midfield fouls.",
           "conditions": [
             {
-              "label": "Lineups",
-              "value": "Check confirmed XIs ~60m pre-kickoff"
+              "label": "Kick-off",
+              "value": "15:00 AEDT"
             },
             {
-              "label": "Form Edge",
-              "value": "WEL 3W-2L · NEW winless in 7"
+              "label": "Status",
+              "value": "Starting XIs due ~60m pre-kickoff"
             }
           ],
           "reads": [
@@ -237,22 +287,22 @@
               "player": "Kosta Barbarouses",
               "team": "Wellington Phoenix",
               "angle": "1+ Shot on Target",
-              "rationale": "Faces a Newcastle defense conceding 2.24 xGA per match this season.",
-              "form": "Season: active inside-box threat"
+              "rationale": "Leads Wellington's attacking runs inside the box at home.",
+              "form": ""
             },
             {
               "player": "Alex Rufer",
               "team": "Wellington Phoenix",
               "angle": "1+ Foul Committed",
-              "rationale": "Breaks up midfield transitions and handles heavy central defensive duties.",
-              "form": "Season: high duel involvement"
+              "rationale": "Central screening midfielder breaking up Newcastle counters.",
+              "form": ""
             },
             {
               "player": "Lachlan Rose",
               "team": "Newcastle Jets",
               "angle": "1+ Shot",
-              "rationale": "Provides direct counter-attacking runs as Newcastle chases from behind.",
-              "form": "Season: regular transition outlet"
+              "rationale": "Active wide outlet likely to test Wellington in transition.",
+              "form": ""
             }
           ]
         }
@@ -272,21 +322,21 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Warner 20+ Runs · Ferguson 1+ Wkt · Crawley 20+ Runs · Morris 1+ Wkt",
+      "anglePreview": "Top-order aggression meets express pace at ENGIE Stadium",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "Updated 9:32 am AEDT",
+          "updated": "Updated 00:12 AEDT",
           "diffNote": null,
-          "script": "Rematch of Match 17 where Sydney Thunder posted 195/7 to beat Perth by 83 runs. Back top-order run volume paired with strike pace bowlers operating at ENGIE Stadium.",
+          "script": "With Jhye Richardson rested and Joel Paris returning for Perth, both sides still boast frontline pace to strike alongside veteran top-order batters.",
           "conditions": [
             {
               "label": "Bat Flip",
-              "value": "Scheduled ~6:45 pm AEDT"
+              "value": "18:45 AEDT (30m pre-start)"
             },
             {
-              "label": "Recent H2H",
-              "value": "THU won by 83 runs on Dec 30"
+              "label": "Squad Note",
+              "value": "Paris in, Richardson rested (PER)"
             }
           ],
           "reads": [
@@ -294,29 +344,29 @@
               "player": "David Warner",
               "team": "Sydney Thunder",
               "angle": "20+ Runs",
-              "rationale": "Finds the rope frequently in the Powerplay on his home surface.",
-              "form": "BBL|16: aggressive top-order anchor"
+              "rationale": "Skipper opens in strong touch with high powerplay strike rate.",
+              "form": "BBL|16: 102 runs in 3 inns · HS 76*"
             },
             {
               "player": "Lockie Ferguson",
               "team": "Sydney Thunder",
               "angle": "1+ Wicket",
-              "rationale": "High-pace strike option used through the middle and death overs.",
-              "form": "BBL|16: frontline wicket-taker"
+              "rationale": "Frontline pace option bowling key middle and death overs.",
+              "form": ""
             },
             {
               "player": "Zak Crawley",
               "team": "Perth Scorchers",
               "angle": "20+ Runs",
-              "rationale": "Top-order stroke-maker well suited to true pace and bounce in Sydney.",
-              "form": "BBL|16: consistent opening threat"
+              "rationale": "Tall top-order batter suited to true bounce at ENGIE Stadium.",
+              "form": ""
             },
             {
               "player": "Lance Morris",
               "team": "Perth Scorchers",
               "angle": "1+ Wicket",
-              "rationale": "Raw pace at ENGIE Stadium generates regular edge and pull-shot chances.",
-              "form": "BBL|16: key Perth strike bowler"
+              "rationale": "Express pace threat with Richardson rested for this trip.",
+              "form": ""
             }
           ]
         }
@@ -336,21 +386,21 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Lolley 1+ SoT · Klimala 2+ Shots · Waddingham 1+ Shot",
+      "anglePreview": "Sydney FC home attack against Brisbane Roar",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "Updated 9:32 am AEDT",
+          "updated": "Updated 00:12 AEDT",
           "diffNote": null,
-          "script": "Fourth-placed Sydney FC hosts sixth-placed Brisbane Roar after a 0-0 stalemate in November. Sydney should carry the ball and shot count at home against a Roar side coming off back-to-back 3-goal defeats.",
+          "script": "Sydney FC expects to dominate territory and create box entries at Allianz Stadium, while Brisbane looks to Waddingham for direct counters.",
           "conditions": [
             {
-              "label": "Lineups",
-              "value": "Check confirmed XIs ~60m pre-kickoff"
+              "label": "Kick-off",
+              "value": "19:40 AEDT"
             },
             {
-              "label": "Form Edge",
-              "value": "BRI conceded 6 goals in last 2"
+              "label": "Status",
+              "value": "Starting XIs due ~60m pre-kickoff"
             }
           ],
           "reads": [
@@ -358,22 +408,22 @@
               "player": "Joe Lolley",
               "team": "Sydney FC",
               "angle": "1+ Shot on Target",
-              "rationale": "Cuts inside regularly to test the keeper against a leaky Brisbane back line.",
-              "form": "Season: consistent shooting output"
+              "rationale": "Primary wide creator cutting inside to test the keeper.",
+              "form": ""
             },
             {
               "player": "Patryk Klimala",
               "team": "Sydney FC",
               "angle": "2+ Shots",
-              "rationale": "Central striker leading the line for a dominant home possession side.",
-              "form": "Season: frequent box presence"
+              "rationale": "Focal point in the penalty area for Sydney's home pressure.",
+              "form": ""
             },
             {
               "player": "Thomas Waddingham",
               "team": "Brisbane Roar",
               "angle": "1+ Shot",
-              "rationale": "Direct forward run option for Brisbane on the transition.",
-              "form": "Season: regular shot taker"
+              "rationale": "Lead striker carrying Brisbane's transition threat.",
+              "form": ""
             }
           ]
         }
@@ -381,27 +431,6 @@
     }
   ],
   "results": [
-    {
-      "id": "nba-spurs-wizards",
-      "startIso": "2027-01-02T09:00:00+11:00",
-      "league": "NBA",
-      "match": "San Antonio Spurs vs Washington Wizards",
-      "venue": "Capital One Arena, Washington",
-      "hits": 2,
-      "legCount": 2,
-      "outcome": "Hit",
-      "note": "WSH 101 - SA 120 — All 2 active legs hit cleanly.",
-      "legs": [
-        {
-          "text": "Victor Wembanyama (20+ Points) — 24 pts",
-          "hit": true
-        },
-        {
-          "text": "Victor Wembanyama (10+ Rebounds) — 10 reb",
-          "hit": true
-        }
-      ]
-    },
     {
       "id": "bbl-heat-hurricanes",
       "startIso": "2027-01-01T19:15:00+11:00",
@@ -1958,46 +1987,40 @@
       "readType": "same-game",
       "match": "Brisbane Heat vs Hobart Hurricanes",
       "venue": "The Gabba, Brisbane",
-      "hits": 0,
-      "legCount": 6,
-      "outcome": "Pending",
+      "hits": 2,
+      "legCount": 5,
+      "outcome": "Miss",
       "note": "Pre-match 6-Leg Editor's Pick posted Fri 1 Jan 2027 at 7:11 pm AEDT (before first ball).",
       "legs": [
         {
-          "text": "Shai Hope (Hurricanes) — 15+ Runs",
-          "hit": false,
-          "liveStat": "2 runs",
-          "liveState": "live"
-        },
-        {
-          "text": "Nathan McSweeney (Heat) — 15+ Runs",
-          "hit": false,
-          "liveStat": "0 runs",
-          "liveState": "live"
-        },
-        {
-          "text": "Spencer Johnson (Heat) — 1+ Wicket",
-          "hit": false,
-          "liveStat": "0 wkt",
-          "liveState": "live"
-        },
-        {
-          "text": "Nathan Ellis (Hurricanes) — 1+ Wicket",
-          "hit": false,
-          "liveStat": "0 wkt",
-          "liveState": "live"
-        },
-        {
-          "text": "Will Prestwidge (Hurricanes) — 1+ Four",
+          "text": "Shai Hope (Hurricanes) — 15+ Runs (2 off 5)",
           "hit": false
         },
         {
-          "text": "Tim Robinson (Heat) — 1+ Four",
+          "text": "Nathan McSweeney (Heat) — 15+ Runs (Did not bat)",
+          "hit": false,
+          "void": true,
+          "voidReason": "Did not bat"
+        },
+        {
+          "text": "Spencer Johnson (Heat) — 1+ Wicket (0/37, 4 ov)",
           "hit": false
+        },
+        {
+          "text": "Nathan Ellis (Hurricanes) — 1+ Wicket (0/44, 3.4 ov)",
+          "hit": false
+        },
+        {
+          "text": "Will Prestwidge (Hurricanes) — 1+ Four (4 fours, 21 off 14)",
+          "hit": true
+        },
+        {
+          "text": "Tim Robinson (Heat) — 1+ Four (1 four, 44 off 32)",
+          "hit": true
         }
       ],
-      "liveUpdates": true,
-      "liveNote": "BH 159/2 (17.4/20 ov, target 156) · HH 155/7 · Final",
+      "liveUpdates": false,
+      "liveNote": "BH 159/2 (17.4 ov) · HH 155/7 (20 ov) · Final (Heat won by 8 wkts)",
       "liveUpdatedAt": "2027-01-01T23:28:07.471815+11:00"
     },
     {
