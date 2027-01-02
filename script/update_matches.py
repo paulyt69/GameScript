@@ -2455,7 +2455,7 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
         cards.forEach(function (card) {
           var src = card.getAttribute("data-source") || "model";
           var isPend = card.getAttribute("data-pending") === "1";
-          var matchSrc = (activeSource === "model") ? !(src === "editor" && isPend) : (src === "editor");
+          var matchSrc = (src === activeSource);
           var show = matchSrc && matchesSport(activeFilter, card.getAttribute("data-league") || "");
           card.style.display = show ? "" : "none";
           if (show) {
@@ -3055,6 +3055,7 @@ def _evaluate_aleague_live_angle(
     rd: dict,
     ev: dict | None,
     is_final: bool = False,
+    summary: dict | None = None,
 ) -> tuple[str, str] | None:
     """Evaluate an A-League team/match leg live from the ESPN scoreboard event.
 
@@ -3108,23 +3109,34 @@ def _evaluate_aleague_live_angle(
         return None
 
     def _h1_goals() -> int | None:
-        # Check period-1 linescores first
-        found_ls = False
-        ls_sum = 0
-        for _tm, _sc, c_obj in scores_by_team:
-            lines = c_obj.get("linescores") or []
-            if not lines:
-                continue
-            for idx_ls, ls in enumerate(lines):
-                p_num = ls.get("period")
-                if p_num == 1 or (p_num is None and idx_ls == 0):
-                    try:
-                        ls_sum += int(float(str(ls.get("value") or "0")))
-                        found_ls = True
-                    except Exception:
-                        pass
-        if found_ls:
-            return ls_sum
+        # Gather candidate competitor arrays: scoreboard event first, then summary header
+        comp_sources = [competitors]
+        if isinstance(summary, dict):
+            hdr_comps = (summary.get("header") or {}).get("competitions") or []
+            if hdr_comps and (hdr_comps[0].get("competitors") or []):
+                comp_sources.append(hdr_comps[0]["competitors"])
+        for comp_list in comp_sources:
+            found_ls = False
+            ls_sum = 0
+            for c_obj in comp_list:
+                lines = c_obj.get("linescores") or []
+                if not lines:
+                    continue
+                for idx_ls, ls in enumerate(lines):
+                    p_num = ls.get("period")
+                    if p_num == 1 or (p_num is None and idx_ls == 0):
+                        raw_v = ls.get("value")
+                        if raw_v is None or str(raw_v).strip() == "":
+                            raw_v = ls.get("displayValue")
+                        if raw_v is None or str(raw_v).strip() == "":
+                            continue
+                        try:
+                            ls_sum += int(float(str(raw_v).strip()))
+                            found_ls = True
+                        except Exception:
+                            pass
+            if found_ls:
+                return ls_sum
         # Fall back to total goals if still in 1H or right at HT
         if period == 1 or is_ht:
             return total_goals
@@ -3269,6 +3281,16 @@ def espn_auto_settle_matches(
         boxscore_populated = len(player_map) >= 10
         for rd in reads:
             if sport == "A-League":
+                al_live = _evaluate_aleague_live_angle(m, rd, ev, is_final=True, summary=summary)
+                if al_live is not None and al_live[0] in ("hit", "miss"):
+                    t_hit = (al_live[0] == "hit")
+                    t_stat = re.sub(r"^Hit\s*\((.*)\)$", r"\1", al_live[1]).strip()
+                    active_matched += 1
+                    legs.append({
+                        "text": f"{rd['player']} ({rd['angle']}) — {t_stat}",
+                        "hit": t_hit,
+                    })
+                    continue
                 team_eval = _evaluate_aleague_team_angle(m, rd, ev)
                 if team_eval is not None:
                     t_hit, t_stat = team_eval
@@ -3278,8 +3300,23 @@ def espn_auto_settle_matches(
                         "hit": t_hit,
                     })
                     continue
+                # Defense-in-depth: NEVER fall through to player "Did not play" for Match/team-level A-League angles
+                rd_p_norm = _norm_token(rd.get("player", ""))
+                is_team_or_match = (
+                    rd_p_norm == "match"
+                    or rd_p_norm == _norm_token(m.get("teamA", ""))
+                    or rd_p_norm == _norm_token(m.get("teamB", ""))
+                    or any(tok in str(rd.get("angle") or "").lower() for tok in ("half", "1h", "2h", "corner", "card", "over ", "under ", "btts", "both teams", "win", "double chance"))
+                )
+                if is_team_or_match:
+                    all_ok = False
+                    break
             pstats = _lookup_player_stats(rd.get("player", ""), player_map)
             if pstats is None:
+                # Never falsely mark a generic "Match" or team-level angle as "Did not play"
+                if _norm_token(rd.get("player", "")) in ("match", _norm_token(m.get("teamA", "")), _norm_token(m.get("teamB", ""))):
+                    all_ok = False
+                    break
                 if boxscore_populated:
                     legs.append({
                         "text": f"{rd['player']} ({rd['angle']}) — Did not play",
@@ -3596,6 +3633,7 @@ def _update_legs_nondestructively(
     is_final: bool = False,
     match_obj: dict | None = None,
     ev: dict | None = None,
+    summary: dict | None = None,
 ) -> int:
     """Update liveStat/liveState without ever downgrading manual hit/miss/void or wiping manual notes."""
     updates = 0
@@ -3614,7 +3652,7 @@ def _update_legs_nondestructively(
             ang = str(leg.get("angle") or "").strip()
 
         if sport == "A-League" and ev is not None:
-            al_live = _evaluate_aleague_live_angle(match_obj, {"player": pname, "angle": ang}, ev, is_final=is_final)
+            al_live = _evaluate_aleague_live_angle(match_obj, {"player": pname, "angle": ang}, ev, is_final=is_final, summary=summary)
             if al_live is not None:
                 al_state, al_stat = al_live
                 if leg.get("liveStat") != al_stat:
@@ -3828,6 +3866,7 @@ def run_live_stats_update(
             touched += 1
 
         player_map: dict[str, dict[str, float]] = {}
+        summary: dict | None = None
         ev_id = str(ev.get("id") or "").strip()
         if ev_id:
             summary = fetch_espn_json(
@@ -3842,7 +3881,7 @@ def run_live_stats_update(
         active_st = stages.get(st_key) or stages.get("confirmed") or stages.get("early")
         leg_updates = 0
         if isinstance(active_st, dict) and isinstance(active_st.get("reads"), list):
-            leg_updates = _update_legs_nondestructively(sport, active_st["reads"], player_map, is_editor=False, is_final=is_final, match_obj=m, ev=ev)
+            leg_updates = _update_legs_nondestructively(sport, active_st["reads"], player_map, is_editor=False, is_final=is_final, match_obj=m, ev=ev, summary=summary)
 
         # Also update any matching pending Editor's Pick for the same fixture
         team_a = _norm_token(str(m.get("teamA") or ""))
@@ -3857,7 +3896,7 @@ def run_live_stats_update(
                     ep["liveNote"] = live_note
                     ep["liveUpdatedAt"] = now_iso
                 ep_legs = ep.get("legs") or []
-                leg_updates += _update_legs_nondestructively(sport, ep_legs, player_map, is_editor=True, is_final=is_final, match_obj=m, ev=ev)
+                leg_updates += _update_legs_nondestructively(sport, ep_legs, player_map, is_editor=True, is_final=is_final, match_obj=m, ev=ev, summary=summary)
 
         notes.append(f"{slug}: '{live_note or 'live'}' (leg updates={leg_updates}, players_found={len(player_map)})")
 
