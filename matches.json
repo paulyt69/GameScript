@@ -1889,45 +1889,55 @@
           "sport": "BBL",
           "match": "Sydney Thunder vs Perth Scorchers",
           "text": "David Warner — 15+ Runs",
-          "hit": false
+          "hit": false,
+          "liveState": "pending"
         },
         {
           "sport": "BBL",
           "match": "Sydney Thunder vs Perth Scorchers",
           "text": "Mitchell Marsh — 15+ Runs",
-          "hit": false
+          "hit": false,
+          "liveState": "pending"
         },
         {
           "sport": "BBL",
           "match": "Sydney Thunder vs Perth Scorchers",
           "text": "Mahli Beardman — 1+ Wicket",
-          "hit": false
+          "hit": false,
+          "liveState": "pending"
         },
         {
           "sport": "BBL",
           "match": "Sydney Thunder vs Perth Scorchers",
           "text": "Trent Boult — 1+ Wicket",
-          "hit": false
+          "hit": false,
+          "liveState": "pending"
         },
         {
           "sport": "A-League",
           "match": "Sydney FC vs Brisbane Roar",
           "text": "Sydney FC — Win or Draw",
-          "hit": false
+          "hit": false,
+          "liveState": "pending"
         },
         {
           "sport": "A-League",
           "match": "Sydney FC vs Brisbane Roar",
           "text": "Match — Over 1.5 Goals",
-          "hit": false
+          "hit": false,
+          "liveState": "pending"
         },
         {
           "sport": "A-League",
           "match": "Sydney FC vs Brisbane Roar",
           "text": "Match — First Half Over 0.5 Goals",
-          "hit": false
+          "hit": false,
+          "liveState": "pending"
         }
-      ]
+      ],
+      "liveUpdates": true,
+      "liveNote": "",
+      "liveUpdatedAt": "2027-01-02T08:16:05.871Z"
     },
     {
       "id": "ed-bbl-heat-hurricanes-2027-01-01",
