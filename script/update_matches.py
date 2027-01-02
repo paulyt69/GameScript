@@ -3128,8 +3128,10 @@ def espn_auto_settle_matches(
                 "hit": hit,
             })
 
-        # Safety guard: require at least 1 active player stat match to confirm the boxscore belongs to this game
-        if not all_ok or not legs or active_matched == 0:
+        # Safety guard: require at least 1 active player stat match, unless the boxscore is populated
+        # (>= 10 players, teams already verified by _espn_find_final_event) and every leg is a confirmed DNP/void.
+        all_void_confirmed = boxscore_populated and all(bool(l.get("void")) for l in legs)
+        if not all_ok or not legs or (active_matched == 0 and not all_void_confirmed):
             print(
                 f"ESPN auto-settle skipped '{slug}': not all legs matched reliably; leaving for Gemini.",
                 flush=True,
