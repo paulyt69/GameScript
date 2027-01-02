@@ -2319,7 +2319,7 @@
           "match": "Sydney Thunder vs Perth Scorchers",
           "text": "Mahli Beardman — 1+ Wicket",
           "hit": false,
-          "liveState": "live"
+          "liveState": "hit"
         },
         {
           "sport": "BBL",
@@ -2352,7 +2352,7 @@
       ],
       "liveUpdates": true,
       "liveNote": "",
-      "liveUpdatedAt": "2027-01-02T08:21:00.971Z"
+      "liveUpdatedAt": "2027-01-02T08:29:30.890Z"
     },
     {
       "id": "ed-bbl-heat-hurricanes-2027-01-01",
