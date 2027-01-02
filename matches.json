@@ -74,8 +74,8 @@
       "postTossVerified": true,
       "confirmationNote": "Post-toss confirmed: no changes, read stands.",
       "liveUpdates": true,
-      "liveNote": "Thunder batting first.",
-      "liveUpdatedAt": "2027-01-02T08:36:17.882Z"
+      "liveNote": "Thunder 1/32 (3.2)",
+      "liveUpdatedAt": "2027-01-02T08:32:05.234Z"
     },
     {
       "slug": "aleague-sydney-roar",
@@ -198,13 +198,13 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Donovan Mitchell 20+ Points · Darius Garland 5+ Assists",
+      "anglePreview": "Donovan Mitchell 20+ Points · James Harden 5+ Assists",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "2027-01-02T19:28:00+11:00",
+          "updated": "Updated 7:28 pm AEDT",
           "diffNote": null,
-          "script": "Cleveland bring steady half-court shot creation into an afternoon tip in Charlotte. Backcourt ball-handling and perimeter volume anchor the two-leg read pending final pre-tip status reports.",
+          "script": "Cleveland bring steady half-court shot creation into an afternoon tip in Charlotte. Donovan Mitchell and James Harden anchor the backcourt scoring and playmaking read pending final pre-tip status reports.",
           "conditions": [
             {
               "label": "Venue",
@@ -228,10 +228,10 @@
               "form": ""
             },
             {
-              "player": "Darius Garland",
+              "player": "James Harden",
               "team": "Cleveland Cavaliers",
               "angle": "5+ Assists",
-              "rationale": "Garland runs pick-and-roll sets that feed both Mitchell and Cleveland's rolling bigs.",
+              "rationale": "Harden operates as a primary half-court facilitator feeding Mitchell and Cleveland's rolling bigs.",
               "form": ""
             }
           ]
@@ -256,7 +256,7 @@
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "2027-01-02T19:28:00+11:00",
+          "updated": "Updated 7:28 pm AEDT",
           "diffNote": null,
           "script": "A marquee cross-conference clash at altitude between two high-usage hubs in Nikola Jokic and Jalen Brunson. Expect both offences to run heavily through their primary stars in a competitive finish.",
           "conditions": [
@@ -313,13 +313,13 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Anthony Davis 20+ Points · Anthony Davis 8+ Rebounds · LeBron James 5+ Assists",
+      "anglePreview": "Luka Dončić 20+ Points · Walker Kessler 8+ Rebounds · Austin Reaves 5+ Assists",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "2027-01-02T19:28:00+11:00",
+          "updated": "Updated 7:28 pm AEDT",
           "diffNote": null,
-          "script": "The Lakers visit Chicago in a tempo-friendly matchup that suits interior scoring and two-man playmaking. Monitor final injury reports 30 minutes before tip-off.",
+          "script": "The Lakers visit Chicago in a tempo-friendly matchup driven by Luka Dončić's perimeter creation and Walker Kessler's interior presence. Austin Reaves complements as a secondary ball-handler pending final pre-tip injury reports.",
           "conditions": [
             {
               "label": "Venue",
@@ -336,24 +336,24 @@
           ],
           "reads": [
             {
-              "player": "Anthony Davis",
+              "player": "Luka Dončić",
               "team": "Los Angeles Lakers",
               "angle": "20+ Points",
-              "rationale": "Davis thrives attacking Chicago's paint on rolls and early-clock seals.",
+              "rationale": "Dončić commands Los Angeles' primary scoring volume and late-clock creation on the road.",
               "form": ""
             },
             {
-              "player": "Anthony Davis",
+              "player": "Walker Kessler",
               "team": "Los Angeles Lakers",
               "angle": "8+ Rebounds",
-              "rationale": "Chicago's pace yields high defensive glass chances for Los Angeles' anchor big.",
+              "rationale": "Chicago's pace yields steady defensive rebounding chances for Los Angeles' starting centre.",
               "form": ""
             },
             {
-              "player": "LeBron James",
+              "player": "Austin Reaves",
               "team": "Los Angeles Lakers",
               "angle": "5+ Assists",
-              "rationale": "James consistently finds Davis and weak-side shooters as Chicago collapses inside.",
+              "rationale": "Reaves handles secondary playmaking duties when defences send extra attention to Dončić.",
               "form": ""
             }
           ]
@@ -378,7 +378,7 @@
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "2027-01-02T19:28:00+11:00",
+          "updated": "Updated 7:28 pm AEDT",
           "diffNote": null,
           "script": "Golden State host Brooklyn at Chase Center with perimeter movement driving the home script. Stephen Curry remains the clear volume focus pending confirmed starters.",
           "conditions": [
@@ -428,13 +428,13 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Jayson Tatum 20+ Points · Jaylen Brown 18+ Points",
+      "anglePreview": "Jayson Tatum 20+ Points · Paul George 15+ Points",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "2027-01-02T19:28:00+11:00",
+          "updated": "Updated 7:28 pm AEDT",
           "diffNote": null,
-          "script": "Boston continue their road trip in Portland on the second night of a back-to-back after facing Utah, so monitor pre-tip rest updates closely before locking wing volume.",
+          "script": "Boston continue their road trip in Portland on the second night of a back-to-back after facing Utah, so monitor pre-tip rest updates closely before locking Jayson Tatum and Paul George wing volume.",
           "conditions": [
             {
               "label": "Venue",
@@ -458,10 +458,10 @@
               "form": ""
             },
             {
-              "player": "Jaylen Brown",
+              "player": "Paul George",
               "team": "Boston Celtics",
-              "angle": "18+ Points",
-              "rationale": "Brown generates efficient downhill transition scoring against Portland's defence.",
+              "angle": "15+ Points",
+              "rationale": "George provides reliable secondary perimeter scoring and shot creation against Portland's wing defence.",
               "form": ""
             }
           ]
@@ -486,7 +486,7 @@
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "2027-01-02T19:28:00+11:00",
+          "updated": "Updated 7:28 pm AEDT",
           "diffNote": null,
           "script": "Melbourne Victory bring a seven-match unbeaten run home to AAMI Park against a Perth Glory side fresh off a 3-1 road win at Brisbane. Victory should control territory while Glory pose transition threat.",
           "conditions": [
@@ -547,7 +547,7 @@
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "2027-01-02T19:28:00+11:00",
+          "updated": "Updated 7:28 pm AEDT",
           "diffNote": null,
           "script": "Both sides sit level on six points entering a hot, clear evening at Manuka Oval with Sean Abbott managed for Sydney and Henry Thornton returning for Adelaide. Top-order pace and frontline strike bowlers anchor the core four-leg read.",
           "conditions": [
@@ -2352,8 +2352,8 @@
         }
       ],
       "liveUpdates": true,
-      "liveNote": "Thunder batting first.",
-      "liveUpdatedAt": "2027-01-02T08:36:41.856Z"
+      "liveNote": "",
+      "liveUpdatedAt": "2027-01-02T08:32:38.020Z"
     },
     {
       "id": "ed-bbl-heat-hurricanes-2027-01-01",

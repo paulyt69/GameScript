@@ -2883,12 +2883,21 @@
         };
       }
 
-      function getUpdatedPillLabel(match, stage) {
-        const raw = (match && (match.updatedAt || match.lastUpdated)) || (stage && stage.updated) || "";
-        const s = String(raw).trim();
+      function formatUpdatedText(raw) {
+        const s = String(raw || "").trim();
         if (!s) return "Updated recently";
+        const stripped = s.replace(/^updated\s+/i, "").trim();
+        if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(stripped)) {
+          const pretty = formatUpdatedPill(stripped);
+          if (pretty) return pretty;
+        }
         if (/^updated\b/i.test(s)) return s;
         return "Updated " + s;
+      }
+
+      function getUpdatedPillLabel(match, stage) {
+        const raw = (match && (match.updatedAt || match.lastUpdated)) || (stage && stage.updated) || "";
+        return formatUpdatedText(raw);
       }
 
       function getStatusModel(match, stage, isConfirmed) {
@@ -2951,7 +2960,7 @@
           return `<div class="stage-status-note">Match likely finished &middot; Waiting on final stats to log the result.</div>`;
         }
         if (clockState === "live") {
-          return `<div class="stage-status-note">Match underway &middot; Pre-game read locked for tracking.</div>`;
+          return `<div class="stage-status-note">Live &middot; Tracking legs in real time</div>`;
         }
         // Check for notable pre-game changes on ANY sport
         const rawChange = match.whatChanged || (stage && (stage.whatChanged || stage.diffNote)) || "";
@@ -3622,7 +3631,7 @@
 
             <section class="stage-switcher-wrap" aria-label="Match status">
               <div class="stage-updated-line">
-                <span>${escapeHtml(stage.updated)}</span>
+                <span>${escapeHtml(formatUpdatedText(stage.updated))}</span>
                 ${renderTzToggle()}
               </div>
             </section>
