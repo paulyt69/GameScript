@@ -180,7 +180,8 @@
               "angle": "4+ Corners",
               "rationale": "Sydney FC average 55.0% possession and 5.0 corners per match over their last 10 A-League outings.",
               "form": "Last 10: 5.0 corners/game",
-              "liveState": "live"
+              "liveState": "live",
+              "liveStat": "2 corners"
             }
           ]
         }
@@ -191,7 +192,7 @@
       "confirmationNote": "Starting XIs confirmed: no changes, read stands.",
       "liveUpdates": true,
       "liveNote": "SYD 0 - BRI 1 · 54'",
-      "liveUpdatedAt": "2027-01-02T20:59:01.942284+11:00"
+      "liveUpdatedAt": "2027-01-02T09:59:40.250Z"
     },
     {
       "slug": "nba-cavaliers-hornets",
