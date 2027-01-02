@@ -2,56 +2,6 @@
   "slateDate": "Sat 2 Jan 2027",
   "matches": [
     {
-      "slug": "nba-spurs-wizards",
-      "sport": "NBA",
-      "leagueLabel": "NBA",
-      "readType": "same-game",
-      "teamA": "San Antonio Spurs",
-      "teamB": "Washington Wizards",
-      "shortA": "SAS",
-      "shortB": "WAS",
-      "startIso": "2027-01-02T09:00:00+11:00",
-      "venue": "Capital One Arena, Washington",
-      "defaultStage": "early",
-      "statusGroup": "early",
-      "isSample": false,
-      "anglePreview": "Wembanyama interior control against Washington's thin frontcourt",
-      "stages": {
-        "early": {
-          "badgeText": "Early Read",
-          "updated": "Updated 00:12 AEDT",
-          "diffNote": null,
-          "script": "San Antonio plays through Victor Wembanyama in the paint against a Wizards defense that struggles to contain size and glasswork.",
-          "conditions": [
-            {
-              "label": "Tip-off",
-              "value": "09:00 AEDT"
-            },
-            {
-              "label": "Status",
-              "value": "Pre-tip check pending (~30m out)"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Victor Wembanyama",
-              "team": "San Antonio Spurs",
-              "angle": "20+ Points",
-              "rationale": "Primary offensive option facing favourable interior matchups.",
-              "form": ""
-            },
-            {
-              "player": "Victor Wembanyama",
-              "team": "San Antonio Spurs",
-              "angle": "10+ Rebounds",
-              "rationale": "High defensive rebounding share against a pace-friendly Wizards side.",
-              "form": ""
-            }
-          ]
-        }
-      }
-    },
-    {
       "slug": "nba-clippers-raptors",
       "sport": "NBA",
       "leagueLabel": "NBA",
@@ -431,6 +381,27 @@
     }
   ],
   "results": [
+    {
+      "id": "nba-spurs-wizards",
+      "startIso": "2027-01-02T09:00:00+11:00",
+      "league": "NBA",
+      "match": "San Antonio Spurs vs Washington Wizards",
+      "venue": "Capital One Arena, Washington",
+      "hits": 2,
+      "legCount": 2,
+      "outcome": "Hit",
+      "note": "WSH 101 - SA 120 — All 2 active legs hit cleanly.",
+      "legs": [
+        {
+          "text": "Victor Wembanyama (20+ Points) — 24 pts",
+          "hit": true
+        },
+        {
+          "text": "Victor Wembanyama (10+ Rebounds) — 10 reb",
+          "hit": true
+        }
+      ]
+    },
     {
       "id": "bbl-heat-hurricanes",
       "startIso": "2027-01-01T19:15:00+11:00",
