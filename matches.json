@@ -75,8 +75,8 @@
       "postTossVerified": true,
       "confirmationNote": "Post-toss confirmed: no changes, read stands.",
       "liveUpdates": true,
-      "liveNote": "ST 92/4 (12.2/20 ov)",
-      "liveUpdatedAt": "2027-01-02T20:10:34.085278+11:00"
+      "liveNote": "ST 160/8 (20 ov)",
+      "liveUpdatedAt": "2027-01-02T20:58:21.582720+11:00"
     },
     {
       "slug": "aleague-sydney-roar",
@@ -2329,7 +2329,7 @@
           "text": "Mahli Beardman — 1+ Wicket",
           "hit": false,
           "liveState": "hit",
-          "liveStat": "1 wkt"
+          "liveStat": "2 wkt"
         },
         {
           "sport": "BBL",
@@ -2364,8 +2364,8 @@
         }
       ],
       "liveUpdates": true,
-      "liveNote": "BBL: ST 92/4 (12.2/20 ov) · A-League: SYD 0 - BRI 1 · 25'",
-      "liveUpdatedAt": "2027-01-02T20:10:34.085278+11:00"
+      "liveNote": "BBL: ST 160/8 (20 ov) · A-League: SYD 0 - BRI 1 · 53'",
+      "liveUpdatedAt": "2027-01-02T20:58:21.582720+11:00"
     },
     {
       "id": "ed-bbl-heat-hurricanes-2027-01-01",
