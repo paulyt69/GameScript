@@ -3050,6 +3050,176 @@ def _evaluate_aleague_team_angle(m: dict, rd: dict, ev: dict) -> tuple[bool, str
     return None
 
 
+def _evaluate_aleague_live_angle(
+    m: dict | None,
+    rd: dict,
+    ev: dict | None,
+    is_final: bool = False,
+) -> tuple[str, str] | None:
+    """Evaluate an A-League team/match leg live from the ESPN scoreboard event.
+
+    Returns (new_state, stat_text) where new_state is 'hit', 'miss', or 'live',
+    or None if the stat (e.g. corners/cards) is not exposed on the scoreboard.
+    """
+    if not isinstance(ev, dict):
+        return None
+    comps = ev.get("competitions") or []
+    if not comps:
+        return None
+    competitors = comps[0].get("competitors") or []
+    if len(competitors) < 2:
+        return None
+    scores_by_team: list[tuple[dict, int, dict]] = []
+    for c in competitors:
+        try:
+            sc = int(float(str(c.get("score") or "0").strip()))
+        except Exception:
+            return None
+        scores_by_team.append((c.get("team") or {}, sc, c))
+
+    s0, s1 = scores_by_team[0][1], scores_by_team[1][1]
+    total_goals = s0 + s1
+    both_scored = s0 >= 1 and s1 >= 1
+
+    st_obj = ev.get("status") or {}
+    st_type = st_obj.get("type") or {}
+    status_name = str(st_type.get("name") or "").upper()
+    detail_low = str(st_type.get("shortDetail") or st_type.get("detail") or "").lower()
+    try:
+        period = int(st_obj.get("period") or 0)
+    except Exception:
+        period = 0
+    is_ht = "HALF_TIME" in status_name or "halftime" in detail_low or detail_low.strip() == "ht"
+    is_ht_or_later = is_final or is_ht or period >= 2
+
+    ang = str(rd.get("angle") or "").strip().lower()
+    subject = str(rd.get("player") or "").strip()
+
+    # Leave corners/cards untouched if ESPN scoreboard doesn't expose them
+    if any(tok in ang for tok in ("corner", "card", "booking", "yellow", "red card")):
+        return None
+
+    def _subject_score() -> tuple[int, int] | None:
+        if not subject or _norm_token(subject) == "match":
+            return None
+        for idx_t, (tm, sc, _c) in enumerate(scores_by_team):
+            if _team_matches(subject, tm):
+                return sc, scores_by_team[1 - idx_t][1]
+        return None
+
+    def _h1_goals() -> int | None:
+        # Check period-1 linescores first
+        found_ls = False
+        ls_sum = 0
+        for _tm, _sc, c_obj in scores_by_team:
+            lines = c_obj.get("linescores") or []
+            if not lines:
+                continue
+            for idx_ls, ls in enumerate(lines):
+                p_num = ls.get("period")
+                if p_num == 1 or (p_num is None and idx_ls == 0):
+                    try:
+                        ls_sum += int(float(str(ls.get("value") or "0")))
+                        found_ls = True
+                    except Exception:
+                        pass
+        if found_ls:
+            return ls_sum
+        # Fall back to total goals if still in 1H or right at HT
+        if period == 1 or is_ht:
+            return total_goals
+        return None
+
+    # First Half Over/Under X.5 Goals
+    if any(tok in ang for tok in ("first half", "1st half", "1h")):
+        m_1h = re.search(r"\b(over|under)\s+(\d+(?:\.\d+)?)\s*goal", ang)
+        if not m_1h:
+            return None
+        direction, line = m_1h.group(1), float(m_1h.group(2))
+        h1_g = _h1_goals()
+        if h1_g is None:
+            # If we're already past 1H and have no linescores, only mark hit if full-time total == 0 (impossible for over)
+            if is_ht_or_later and total_goals == 0:
+                return ("miss" if direction == "over" else "hit"), "1H: 0 goals"
+            return None
+        lbl = f"1H: {h1_g} goal{'s' if h1_g != 1 else ''}"
+        if direction == "over":
+            if h1_g > line:
+                return "hit", f"Hit ({lbl})"
+            return ("miss" if is_ht_or_later else "live"), lbl
+        else:
+            if h1_g > line:
+                return "miss", lbl
+            return ("hit" if is_ht_or_later else "live"), (f"Hit ({lbl})" if is_ht_or_later else lbl)
+
+    # Both Teams to Score
+    if "both teams to score" in ang or ang == "btts" or "btts yes" in ang:
+        if both_scored:
+            return "hit", f"Hit ({s0}-{s1})"
+        if is_final:
+            return "miss", f"{s0}-{s1} (No BTTS)"
+        teams_scored = (1 if s0 >= 1 else 0) + (1 if s1 >= 1 else 0)
+        return "live", f"{s0}-{s1} · {teams_scored} team{'s' if teams_scored != 1 else ''} scored"
+
+    # Full-time Over / Under X.5 Goals (team-scoped if player != "Match")
+    m_ou = re.search(r"\b(over|under)\s+(\d+(?:\.\d+)?)\s*goal", ang)
+    if m_ou:
+        direction, line = m_ou.group(1), float(m_ou.group(2))
+        if _norm_token(subject) != "match":
+            sc_pair = _subject_score()
+            if sc_pair is None:
+                return None
+            actual = sc_pair[0]
+        else:
+            actual = total_goals
+        lbl = f"{actual} goal{'s' if actual != 1 else ''}"
+        if direction == "over":
+            if actual > line:
+                return "hit", f"Hit ({lbl})"
+            return ("miss" if is_final else "live"), lbl
+        else:
+            if actual > line:
+                return "miss", lbl
+            return ("hit" if is_final else "live"), (f"Hit ({lbl})" if is_final else lbl)
+
+    # Team X+ Goals
+    m_tg = re.search(r"(\d+)\s*\+\s*goal", ang)
+    if m_tg and _norm_token(subject) != "match":
+        thresh = int(m_tg.group(1))
+        sc_pair = _subject_score()
+        if sc_pair is None:
+            return None
+        actual = sc_pair[0]
+        lbl = f"{actual} goal{'s' if actual != 1 else ''}"
+        if actual >= thresh:
+            return "hit", f"Hit ({lbl})"
+        return ("miss" if is_final else "live"), lbl
+
+    # Win or Draw / Double Chance
+    if "win or draw" in ang or "double chance" in ang:
+        sc_pair = _subject_score()
+        if sc_pair is None:
+            return None
+        t_sc, o_sc = sc_pair
+        if is_final:
+            return ("hit" if t_sc >= o_sc else "miss"), f"{t_sc}-{o_sc}"
+        status_word = "Leading" if t_sc > o_sc else ("Drawn" if t_sc == o_sc else "Trailing")
+        return "live", f"{status_word} {t_sc}-{o_sc}"
+
+    # Win / Match Result
+    if ang in ("win", "to win", "match win") or ang.startswith("match result"):
+        sc_pair = _subject_score()
+        if sc_pair is None:
+            return None
+        t_sc, o_sc = sc_pair
+        if is_final:
+            return ("hit" if t_sc > o_sc else "miss"), f"{t_sc}-{o_sc}"
+        status_word = "Leading" if t_sc > o_sc else ("Drawn" if t_sc == o_sc else "Trailing")
+        return "live", f"{status_word} {t_sc}-{o_sc}"
+
+    return None
+
+
 def espn_auto_settle_matches(
     existing_matches: list[dict],
     existing_results: list[dict],
@@ -3424,6 +3594,8 @@ def _update_legs_nondestructively(
     player_map: dict[str, dict[str, float]],
     is_editor: bool = False,
     is_final: bool = False,
+    match_obj: dict | None = None,
+    ev: dict | None = None,
 ) -> int:
     """Update liveStat/liveState without ever downgrading manual hit/miss/void or wiping manual notes."""
     updates = 0
@@ -3440,6 +3612,19 @@ def _update_legs_nondestructively(
         else:
             pname = str(leg.get("player") or "").strip()
             ang = str(leg.get("angle") or "").strip()
+
+        if sport == "A-League" and ev is not None:
+            al_live = _evaluate_aleague_live_angle(match_obj, {"player": pname, "angle": ang}, ev, is_final=is_final)
+            if al_live is not None:
+                al_state, al_stat = al_live
+                if leg.get("liveStat") != al_stat:
+                    leg["liveStat"] = al_stat
+                    updates += 1
+                if not locked_manual and cur_state != al_state:
+                    leg["liveState"] = al_state
+                    updates += 1
+                continue
+
         eval_res = _eval_live_leg_stat(sport, pname, ang, player_map)
         if not eval_res:
             continue
@@ -3657,7 +3842,7 @@ def run_live_stats_update(
         active_st = stages.get(st_key) or stages.get("confirmed") or stages.get("early")
         leg_updates = 0
         if isinstance(active_st, dict) and isinstance(active_st.get("reads"), list):
-            leg_updates = _update_legs_nondestructively(sport, active_st["reads"], player_map, is_editor=False, is_final=is_final)
+            leg_updates = _update_legs_nondestructively(sport, active_st["reads"], player_map, is_editor=False, is_final=is_final, match_obj=m, ev=ev)
 
         # Also update any matching pending Editor's Pick for the same fixture
         team_a = _norm_token(str(m.get("teamA") or ""))
@@ -3672,7 +3857,7 @@ def run_live_stats_update(
                     ep["liveNote"] = live_note
                     ep["liveUpdatedAt"] = now_iso
                 ep_legs = ep.get("legs") or []
-                leg_updates += _update_legs_nondestructively(sport, ep_legs, player_map, is_editor=True, is_final=is_final)
+                leg_updates += _update_legs_nondestructively(sport, ep_legs, player_map, is_editor=True, is_final=is_final, match_obj=m, ev=ev)
 
         notes.append(f"{slug}: '{live_note or 'live'}' (leg updates={leg_updates}, players_found={len(player_map)})")
 
@@ -3836,6 +4021,51 @@ def apply_single_match_update(
     return candidate
 
 
+def build_single_settle_prompt(now_syd: dt.datetime, target_match: dict) -> str:
+    """Lean Gemini prompt to settle ONE finished match into a results entry."""
+    slug = str(target_match.get("slug") or "")
+    sport = str(target_match.get("sport") or "")
+    team_a = str(target_match.get("teamA") or "")
+    team_b = str(target_match.get("teamB") or "")
+    start_iso = str(target_match.get("startIso") or "")
+    venue = str(target_match.get("venue") or "")
+    read_type = str(target_match.get("readType") or "same-game")
+    stages = target_match.get("stages") or {}
+    st_key = "confirmed" if (is_match_confirmed(target_match) and isinstance(stages.get("confirmed"), dict) and stages["confirmed"].get("reads")) else "early"
+    reads = (stages.get(st_key) or {}).get("reads") or []
+    reads_json = json.dumps(reads, ensure_ascii=False)
+    live_note = str(target_match.get("liveNote") or "").strip()
+    live_ctx = f"\nLIVE SCORE SNAPSHOT: {live_note}" if live_note else ""
+
+    return f"""Settle ONE completed GameScript match into a final result object right now ({now_syd.strftime('%a %-d %b %Y, %-I:%M %p %Z')}).
+
+MATCH: {team_a} vs {team_b} ({sport}, slug: "{slug}")
+START: {start_iso} | VENUE: {venue} | READ TYPE: {read_type}{live_ctx}
+READS TO SETTLE: {reads_json}
+
+INSTRUCTIONS:
+1. Use web search to verify the OFFICIAL final score and every single leg stat (including 1st-half goals, corners, cards, player boxscores, or DNP/void status).
+2. If a player did not play / did not bat / did not face a ball, mark that leg {{"text": "...", "hit": false, "void": true, "voidReason": "Did not play"}} (or "Did not bat" for cricket).
+3. Zero wagering, promotional, or bookmaker phrasing — strictly factual sports stats only.
+4. Compute exact active hits/legCount (excluding void legs) and outcome ("Hit", "1 Leg Short", "X Legs Short", or "Void" if all legs voided).
+5. Return ONLY valid JSON (no markdown fences, no extra prose) matching:
+{{
+  "id": "{slug}",
+  "startIso": "{start_iso}",
+  "league": "{sport}",
+  "readType": "{read_type}",
+  "match": "{team_a} vs {team_b}",
+  "venue": "{venue}",
+  "hits": 0,
+  "legCount": 0,
+  "outcome": "Hit | 1 Leg Short | X Legs Short | Void",
+  "note": "Short final scoreline + factual summary",
+  "legs": [
+    {{"text": "Player/Team (Angle) — Exact final stat", "hit": true}}
+  ]
+}}"""
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="GameScript matches.json updater")
     parser.add_argument("--validate-only", action="store_true")
@@ -3844,6 +4074,7 @@ def main() -> int:
     parser.add_argument("--match-slug", default="", help="Update a single active match by slug")
     parser.add_argument("--lineup-hint", default="", help="Optional confirmed XI / batting order hint")
     parser.add_argument("--live-stats", action="store_true", help="Zero-token live score & player stats fetch")
+    parser.add_argument("--settle-slug", default="", help="Settle a single active match into results (ESPN first, Gemini fallback)")
     args = parser.parse_args()
 
     if not MATCHES_PATH.exists():
@@ -3876,6 +4107,83 @@ def main() -> int:
         stats = generate_static_pages(candidate, Path("."))
         print(
             f"Live stats complete (0 tokens): updated {touched} match(es); "
+            f"rebuilt {stats['match_pages']} match page(s), {stats['sitemap_urls']} sitemap URL(s).",
+            flush=True,
+        )
+        return 0
+
+    if args.settle_slug and args.settle_slug.strip():
+        target_slug = args.settle_slug.strip()
+        target_base = base_match_id(target_slug)
+        now_syd = dt.datetime.now(SYDNEY_TZ)
+        target_match = next(
+            (m for m in (existing.get("matches") or []) if m.get("slug") == target_slug or base_match_id(m.get("slug")) == target_base),
+            None,
+        )
+        if not target_match:
+            finished_ids = {base_match_id(r.get("id")) for r in (existing.get("results") or []) if r.get("id")}
+            if target_base in finished_ids:
+                print(f"Match '{target_slug}' is already settled in results.", flush=True)
+                return 0
+            print(f"ERROR: Active match '{target_slug}' not found in matches.json.", file=sys.stderr, flush=True)
+            return 1
+
+        print(f"Running --settle-slug for '{target_match['slug']}' (0-token ESPN first)...", flush=True)
+        settled_obj = None
+        source_label = "ESPN (0 tokens)"
+        espn_res = espn_auto_settle_matches([target_match], existing.get("results", []), now_syd)
+        if espn_res:
+            settled_obj = espn_res[0]
+        else:
+            api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+            if not api_key:
+                print(
+                    f"ESPN could not settle '{target_match['slug']}' completely and GEMINI_API_KEY is missing.",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                return 1
+            source_label = f"Gemini ({MODEL})"
+            print(f"ESPN skipped '{target_match['slug']}' — running lean single-match Gemini settlement...", flush=True)
+            prompt = build_single_settle_prompt(now_syd, target_match)
+            try:
+                raw_text = call_gemini_rest(prompt, api_key, use_search=True, temperature=0.1, thinking_budget=MAIN_THINKING_BUDGET)
+                settled_obj = parse_json_with_repair(raw_text, api_key)
+                if not isinstance(settled_obj, dict):
+                    raise ValueError("Settlement JSON was not an object")
+                settled_obj["id"] = target_match["slug"]
+                settled_obj["startIso"] = target_match.get("startIso") or settled_obj.get("startIso")
+                settled_obj["league"] = target_match.get("sport") or settled_obj.get("league")
+                settled_obj["match"] = f"{target_match.get('teamA', '')} vs {target_match.get('teamB', '')}".strip()
+                settled_obj["venue"] = str(target_match.get("venue") or settled_obj.get("venue") or "")
+                normalize_result(settled_obj)
+                validate_result_item(settled_obj, f"settle_slug[{target_match['slug']}]")
+                check_compliance(settled_obj)
+            except Exception as exc:
+                print(f"SETTLE-SLUG ABORTED (existing matches.json preserved): {exc}", file=sys.stderr, flush=True)
+                return 1
+
+        candidate = copy.deepcopy(existing)
+        candidate["matches"] = [
+            m for m in (candidate.get("matches") or [])
+            if m.get("slug") != target_match["slug"] and base_match_id(m.get("slug")) != target_base
+        ]
+        # Remove any stale entry with same base id and prepend the settled result
+        rem_results = [r for r in (candidate.get("results") or []) if base_match_id(r.get("id")) != target_base]
+        candidate["results"] = [settled_obj] + rem_results
+        try:
+            validate_payload(candidate, existing.get("results", []))
+            check_compliance({"results": [settled_obj]})
+        except Exception as exc:
+            print(f"SETTLE-SLUG VALIDATION FAILED (existing matches.json preserved): {exc}", file=sys.stderr, flush=True)
+            return 1
+
+        candidate["updatedAt"] = now_syd.isoformat()
+        MATCHES_PATH.write_text(json.dumps(candidate, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        stats = generate_static_pages(candidate, Path("."))
+        print(
+            f"Settled '{target_match['slug']}' via {source_label}: {settled_obj.get('outcome')} "
+            f"({settled_obj.get('hits')}/{settled_obj.get('legCount')}); "
             f"rebuilt {stats['match_pages']} match page(s), {stats['sitemap_urls']} sitemap URL(s).",
             flush=True,
         )
