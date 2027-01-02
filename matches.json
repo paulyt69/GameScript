@@ -1891,7 +1891,8 @@
           "match": "Sydney Thunder vs Perth Scorchers",
           "text": "David Warner — 15+ Runs",
           "hit": false,
-          "liveState": "live"
+          "liveState": "miss",
+          "liveStat": "🦆"
         },
         {
           "sport": "BBL",
@@ -1938,7 +1939,7 @@
       ],
       "liveUpdates": true,
       "liveNote": "",
-      "liveUpdatedAt": "2027-01-02T08:17:21.063Z"
+      "liveUpdatedAt": "2027-01-02T08:21:00.971Z"
     },
     {
       "id": "ed-bbl-heat-hurricanes-2027-01-01",
