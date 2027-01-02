@@ -2,85 +2,6 @@
   "slateDate": "Sat 2 Jan 2027",
   "matches": [
     {
-      "slug": "bbl-thunder-scorchers",
-      "sport": "BBL",
-      "leagueLabel": "BBL|16",
-      "readType": "same-game",
-      "teamA": "Sydney Thunder",
-      "teamB": "Perth Scorchers",
-      "shortA": "THU",
-      "shortB": "SCO",
-      "startIso": "2027-01-02T19:15:00+11:00",
-      "venue": "ENGIE Stadium, Sydney",
-      "defaultStage": "confirmed",
-      "statusGroup": "confirmed",
-      "isSample": false,
-      "anglePreview": "Top-order aggression meets express pace at ENGIE Stadium",
-      "stages": {
-        "early": {
-          "badgeText": "Early Read",
-          "updated": "Updated 00:12 AEDT",
-          "diffNote": null,
-          "script": "With Jhye Richardson rested and Joel Paris returning for Perth, both sides still boast frontline pace to strike alongside veteran top-order batters.",
-          "conditions": [
-            {
-              "label": "Bat Flip",
-              "value": "18:45 AEDT (30m pre-start)"
-            },
-            {
-              "label": "Squad Note",
-              "value": "Paris in, Richardson rested (PER)"
-            }
-          ],
-          "reads": [
-            {
-              "player": "David Warner",
-              "team": "Sydney Thunder",
-              "angle": "20+ Runs",
-              "rationale": "Skipper opens in strong touch with high powerplay strike rate.",
-              "form": "BBL|16: 102 runs in 3 inns · HS 76*",
-              "liveState": "miss",
-              "liveStat": "0 runs"
-            },
-            {
-              "player": "Lockie Ferguson",
-              "team": "Sydney Thunder",
-              "angle": "1+ Wicket",
-              "rationale": "Frontline pace option bowling key middle and death overs.",
-              "form": "",
-              "liveState": "hit",
-              "liveStat": "1 wkt"
-            },
-            {
-              "player": "Zak Crawley",
-              "team": "Perth Scorchers",
-              "angle": "20+ Runs",
-              "rationale": "Tall top-order batter suited to true bounce at ENGIE Stadium.",
-              "form": "",
-              "liveState": "hit",
-              "liveStat": "28 runs"
-            },
-            {
-              "player": "Lance Morris",
-              "team": "Perth Scorchers",
-              "angle": "1+ Wicket",
-              "rationale": "Express pace threat with Richardson rested for this trip.",
-              "form": "",
-              "liveState": "miss",
-              "liveStat": "0 wkt"
-            }
-          ]
-        }
-      },
-      "updatedAt": "Updated 6:47 pm AEDT",
-      "manualUpdateAt": "2027-01-02T18:47:08.810480+11:00",
-      "postTossVerified": true,
-      "confirmationNote": "Post-toss confirmed: no changes, read stands.",
-      "liveUpdates": false,
-      "liveNote": "ST 160/8 · PS 72 (13/20 ov, target 161) · Final",
-      "liveUpdatedAt": "2027-01-02T22:07:20.833000+11:00"
-    },
-    {
       "slug": "nba-cavaliers-hornets",
       "sport": "NBA",
       "leagueLabel": "NBA",
@@ -495,6 +416,36 @@
     }
   ],
   "results": [
+    {
+      "id": "bbl-thunder-scorchers",
+      "startIso": "2027-01-02T19:15:00+11:00",
+      "league": "BBL",
+      "readType": "same-game",
+      "match": "Sydney Thunder vs Perth Scorchers",
+      "venue": "ENGIE Stadium, Sydney",
+      "hits": 2,
+      "legCount": 4,
+      "outcome": "2 Legs Short",
+      "note": "Sydney Thunder 160/8 (20 ov) def. Perth Scorchers 72 all out (13 ov) by 88 runs.",
+      "legs": [
+        {
+          "text": "David Warner (20+ Runs) — 0 runs (4 balls)",
+          "hit": false
+        },
+        {
+          "text": "Lockie Ferguson (1+ Wicket) — 3/13 (3 ov)",
+          "hit": true
+        },
+        {
+          "text": "Zak Crawley (20+ Runs) — 28 runs (22 balls)",
+          "hit": true
+        },
+        {
+          "text": "Lance Morris (1+ Wicket) — 0/27 (3 ov)",
+          "hit": false
+        }
+      ]
+    },
     {
       "id": "aleague-sydney-roar",
       "startIso": "2027-01-02T19:40:00+11:00",
@@ -2722,5 +2673,5 @@
       "round": "Round 6"
     }
   ],
-  "updatedAt": "2027-01-02T22:00:05.017003+11:00"
+  "updatedAt": "2027-01-02T22:19:52.475658+11:00"
 }
