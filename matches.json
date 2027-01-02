@@ -39,7 +39,8 @@
               "angle": "20+ Runs",
               "rationale": "Skipper opens in strong touch with high powerplay strike rate.",
               "form": "BBL|16: 102 runs in 3 inns · HS 76*",
-              "liveState": "live"
+              "liveState": "miss",
+              "liveStat": "🦆"
             },
             {
               "player": "Lockie Ferguson",
@@ -73,8 +74,8 @@
       "postTossVerified": true,
       "confirmationNote": "Post-toss confirmed: no changes, read stands.",
       "liveUpdates": true,
-      "liveNote": "",
-      "liveUpdatedAt": "2027-01-02T08:16:23.454Z"
+      "liveNote": "1/2 off 1.",
+      "liveUpdatedAt": "2027-01-02T08:20:27.359Z"
     },
     {
       "slug": "aleague-sydney-roar",
