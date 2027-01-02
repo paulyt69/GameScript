@@ -4303,6 +4303,37 @@ def apply_single_match_update(
         if conf_note:
             updated["confirmationNote"] = conf_note
 
+    # Sync stale timestamps & STATUS condition boxes so UI never contradicts updatedAt
+    time_short = now_syd.strftime("%-I:%M %p %Z").replace("AM", "am").replace("PM", "pm")
+    is_cricket_bb = str(updated.get("sport") or "") in ("BBL", "WBBL")
+    fresh_status_val = (
+        f"Confirmed post-toss (updated {time_short})"
+        if is_cricket_bb
+        else f"Lineups confirmed (updated {time_short})"
+    )
+    stale_status_tokens = ("xis due", "xi due", "due ~", "bat flip due", "pre-match", "pending (~", "pending (")
+    for st_key in ("confirmed", "early"):
+        st_obj = stages.get(st_key)
+        if not isinstance(st_obj, dict):
+            continue
+        if st_key == "confirmed" or (st_key == "early" and not stages.get("confirmed")):
+            st_obj["updated"] = syd_stamp
+        conds = st_obj.get("conditions")
+        if isinstance(conds, list):
+            for c_item in conds:
+                if not isinstance(c_item, dict):
+                    continue
+                lbl_up = str(c_item.get("label") or "").strip().upper()
+                val_low = str(c_item.get("value") or "").strip().lower()
+                if lbl_up == "STATUS" and any(tok in val_low for tok in stale_status_tokens):
+                    c_item["value"] = fresh_status_val
+    updated["stages"] = stages
+
+    # Refresh liveNote if it only holds a stale "Updated <time>" string
+    raw_ln = str(updated.get("liveNote") or "").strip()
+    if raw_ln and re.match(r"^updated\s+\d{1,2}:\d{2}\b", raw_ln, flags=re.I):
+        updated["liveNote"] = syd_stamp
+
     new_matches = [
         updated if m.get("slug") == slug else copy.deepcopy(m)
         for m in (existing.get("matches") or [])
