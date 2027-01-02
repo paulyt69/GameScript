@@ -390,6 +390,10 @@
 
       function findParentMatchSlug(ep) {
         if (!ep) return "";
+        const lg = String(ep.league || "");
+        if (lg === "Combined" || lg === "Cross-Match") return "";
+        if (Array.isArray(ep.legs) && ep.legs.some((l) => l && l.sport && l.match)) return "";
+        if (!ep) return "";
         if (ep.matchSlug && String(ep.matchSlug).trim()) return String(ep.matchSlug).trim();
         const norm = function (s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); };
         const epName = norm(ep.match || "");
@@ -568,7 +572,8 @@
         const legsHtml = legs.map(function (leg, i) {
           const st = String(leg.liveState || "pending").toLowerCase();
           const stat = leg.liveStat || "";
-          const name = isEditor ? (leg.text || leg.player || `Leg ${i + 1}`) : `${leg.player || ""} (${leg.team || ""})`;
+          const legGrp = isEditor && leg.sport && leg.match ? `${leg.sport} · ${leg.match} — ` : "";
+          const name = isEditor ? (legGrp + (leg.text || leg.player || `Leg ${i + 1}`)) : `${leg.player || ""} (${leg.team || ""})`;
           const angle = !isEditor && leg.angle ? `<span class="leg-angle">${esc(leg.angle)}</span>` : "";
           const btns = LEG_STATES.map(function (s) {
             return `<button type="button" class="state-btn ${st === s ? "active" : ""}" data-leg-idx="${i}" data-state="${s}">${s}</button>`;
