@@ -112,10 +112,10 @@
       "shortB": "NEW",
       "startIso": "2027-01-02T15:00:00+11:00",
       "venue": "Hnry Stadium, Wellington",
-      "defaultStage": "early",
-      "statusGroup": "early",
+      "defaultStage": "confirmed",
+      "statusGroup": "confirmed",
       "isSample": false,
-      "anglePreview": "Home territorial control and midfield friction in Wellington",
+      "anglePreview": "Wellington control vs Jets defense",
       "stages": {
         "early": {
           "badgeText": "Early Read",
@@ -155,8 +155,53 @@
               "form": ""
             }
           ]
+        },
+        "confirmed": {
+          "badgeText": "Confirmed",
+          "updated": "Updated 2:32 pm AEDT",
+          "script": "League leaders Wellington Phoenix host bottom-placed Newcastle Jets at Hnry Stadium, with the Nix aiming to dictate play despite Kazuki Nagasawa's suspension. Newcastle arrive having conceded four goals last time out, leaving plenty of attacking avenues open for the hosts.",
+          "conditions": [
+            {
+              "label": "Kick-off",
+              "value": "15:00 AEDT"
+            },
+            {
+              "label": "Status",
+              "value": "Confirmed XIs pending (~30m pre-kickoff)"
+            },
+            {
+              "label": "Key Absences",
+              "value": "WEL: K. Nagasawa (susp), F. Conchie (inj) | NEW: J. Delianov (inj), W. Kennedy (inj)"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Wellington Phoenix",
+              "team": "Wellington Phoenix",
+              "angle": "Team 1+ Goal",
+              "rationale": "Wellington lead the A-League with 19 goals scored in 9 matches and face a Newcastle side sitting bottom of the table.",
+              "form": ""
+            },
+            {
+              "player": "Match",
+              "team": "Match",
+              "angle": "Over 2.5 Goals",
+              "rationale": "Wellington's attack ranks first in the league, while Newcastle lost 4-2 in their previous outing against Western Sydney Wanderers.",
+              "form": ""
+            },
+            {
+              "player": "Wellington Phoenix",
+              "team": "Wellington Phoenix",
+              "angle": "Match Result: Wellington Phoenix",
+              "rationale": "Top-versus-bottom clash with Wellington holding 19 points from 9 games and a 3-0 win in their previous head-to-head meeting.",
+              "form": ""
+            }
+          ]
         }
-      }
+      },
+      "updatedAt": "Updated 2:32 pm AEDT",
+      "whatChanged": "Replaced outdated player prop reads with team and match angles reflecting top-of-the-table Wellington Phoenix hosting bottom-placed Newcastle Jets.",
+      "confirmationNote": "Team/match angles updated for rule compliance ahead of kick-off (Kazuki Nagasawa suspended for Wellington)."
     },
     {
       "slug": "bbl-thunder-scorchers",
