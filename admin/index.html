@@ -625,8 +625,9 @@
                 <label class="label" for="lineupHintInput">Confirmed XI / batting order (optional — auto-searches if blank)</label>
                 <textarea id="lineupHintInput" class="input" rows="3" placeholder="e.g. Heat batting 1st. XI: Bryant, McSweeney, ..."></textarea>
                 <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                  <button type="button" class="btn" id="btnDispatchMatch" style="flex:1;min-width:165px;background:rgba(59,130,246,0.18);border-color:rgba(96,165,250,0.5);color:#bfdbfe;">Update This Match (~1-2¢)</button>
-                  <button type="button" class="btn" id="btnLiveStatsMatch" style="flex:1;min-width:165px;background:rgba(16,185,129,0.16);border-color:rgba(52,211,153,0.45);color:#a7f3d0;">Auto-Fetch Live Stats (0 tokens)</button>
+                  <button type="button" class="btn" id="btnDispatchMatch" style="flex:1;min-width:140px;background:rgba(59,130,246,0.18);border-color:rgba(96,165,250,0.5);color:#bfdbfe;">Update This Match (~1-2¢)</button>
+                  <button type="button" class="btn" id="btnLiveStatsMatch" style="flex:1;min-width:140px;background:rgba(16,185,129,0.16);border-color:rgba(52,211,153,0.45);color:#a7f3d0;">Auto-Fetch Live Stats (0 tokens)</button>
+                  <button type="button" class="btn" id="btnSettleMatch" style="flex:1;min-width:140px;background:rgba(245,158,11,0.16);border-color:rgba(251,191,36,0.48);color:#fde68a;">Settle This Match</button>
                 </div>
                 <div id="dispatchStatus" style="margin-top:8px;"></div>
               </div>
@@ -718,6 +719,13 @@
           liveMatchBtn.addEventListener("click", function () {
             const target = isEditor ? findParentMatchSlug(obj) : obj.slug;
             triggerLiveStatsWorkflow(target);
+          });
+        }
+
+        const settleMatchBtn = document.getElementById("btnSettleMatch");
+        if (settleMatchBtn) {
+          settleMatchBtn.addEventListener("click", function () {
+            triggerSettleMatchWorkflow(obj.slug);
           });
         }
       }
@@ -827,6 +835,44 @@
           });
           if (res.status === 204) {
             statusEl.innerHTML = `<div class="banner banner-ok" style="margin-bottom:0;">Triggered! Starting in ~5–10s.</div>`;
+          } else if (res.status === 403) {
+            statusEl.innerHTML = `<div class="banner banner-warn" style="margin-bottom:0;">Permission denied (403). Add <strong>Actions: Read and write</strong> to your fine-grained token at <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener" style="color:#fde68a;text-decoration:underline;">GitHub Token Settings</a>.</div>`;
+          } else {
+            statusEl.innerHTML = `<div class="banner banner-err" style="margin-bottom:0;">Dispatch failed (HTTP ${res.status}). Check your token and repo settings.</div>`;
+          }
+        } catch (err) {
+          statusEl.innerHTML = `<div class="banner banner-err" style="margin-bottom:0;">Network error: ${esc(err && err.message ? err.message : String(err))}</div>`;
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      async function triggerSettleMatchWorkflow(matchSlug) {
+        const statusEl = document.getElementById("dispatchStatus");
+        const btn = document.getElementById("btnSettleMatch");
+        if (!statusEl || !btn) return;
+        btn.disabled = true;
+        statusEl.innerHTML = `<div class="banner" style="margin-bottom:0;">Triggering single-match settlement…</div>`;
+        try {
+          const url = `https://api.github.com/repos/${REPO}/actions/workflows/update-matches.yml/dispatches`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: {
+              "Accept": "application/vnd.github+json",
+              "Authorization": `Bearer ${ghToken}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              ref: BRANCH,
+              inputs: {
+                settle_slug: matchSlug,
+                settle_only: false,
+                live_stats_only: false
+              }
+            })
+          });
+          if (res.status === 204) {
+            statusEl.innerHTML = `<div class="banner banner-ok" style="margin-bottom:0;">Settlement triggered! ESPN 0-token first, Gemini fallback (~1¢) in ~5–10s.</div>`;
           } else if (res.status === 403) {
             statusEl.innerHTML = `<div class="banner banner-warn" style="margin-bottom:0;">Permission denied (403). Add <strong>Actions: Read and write</strong> to your fine-grained token at <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener" style="color:#fde68a;text-decoration:underline;">GitHub Token Settings</a>.</div>`;
           } else {
