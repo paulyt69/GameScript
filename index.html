@@ -2974,6 +2974,41 @@
         return "";
       }
 
+      function isCombinedEditorPick(ep) {
+        if (!ep) return false;
+        const lg = String(ep.league || "");
+        if (lg === "Combined" || lg === "Cross-Match") return true;
+        return Array.isArray(ep.legs) && ep.legs.some((l) => l && l.sport && l.match);
+      }
+
+      function renderPendingEditorLegsGrouped(legs) {
+        const arr = Array.isArray(legs) ? legs : [];
+        if (!arr.length) return "";
+        let html = "";
+        let lastKey = "";
+        for (const l of arr) {
+          const s = String((l && l.sport) || "").trim();
+          const m = String((l && l.match) || "").trim();
+          const key = s && m ? `${s}::${m}` : "";
+          if (key && key !== lastKey) {
+            html += `<div style="font-size:0.66rem;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;color:#94a3b8;margin:${lastKey ? "8px" : "2px"} 0 3px;">${escapeHtml(s)} &middot; ${escapeHtml(m)}</div>`;
+            lastKey = key;
+          }
+          const st = String((l && l.liveState) || "").toLowerCase();
+          const statTxt = String((l && l.liveStat) || "").trim();
+          const statCls = st === "hit" ? "is-hit" : (st === "miss" ? "is-miss" : "");
+          const pillHtml = statTxt
+            ? `<span class="card-ep-leg-stat ${statCls}">${escapeHtml(statTxt)}</span>`
+            : (st === "hit"
+                ? `<span class="card-ep-leg-stat is-hit">Hit</span>`
+                : (st === "miss"
+                    ? `<span class="card-ep-leg-stat is-miss">Miss</span>`
+                    : (st === "void" ? `<span class="card-ep-leg-stat">Void</span>` : "")));
+          html += `<div class="card-ep-leg-row"><span>${escapeHtml((l && l.text) || "")}</span>${pillHtml}</div>`;
+        }
+        return `<div class="card-ep-legs">${html}</div>`;
+      }
+
       function findPendingEditorPicksForMatch(m) {
         if (!Array.isArray(EDITOR_PICKS) || !EDITOR_PICKS.length) return [];
         const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -2981,6 +3016,7 @@
         const b = norm(m.teamB);
         const mDay = getDayKeyAndLabel(m.startIso).key;
         return EDITOR_PICKS.filter((ep) => {
+          if (isCombinedEditorPick(ep)) return false;
           if (ep.outcome !== "Pending") return false;
           const epMatch = norm(ep.match);
           const epDay = getDayKeyAndLabel(ep.startIso).key;
@@ -3027,6 +3063,7 @@
 
             ${renderLiveNoteBar(ep, ep.legs)}
             ${ep.note ? `<div class="angle-preview">${escapeHtml(ep.note)}</div>` : ""}
+            ${isCombinedEditorPick(ep) ? renderPendingEditorLegsGrouped(ep.legs) : ""}
 
             <div class="card-footer">
               <span>${totalLegs}-Leg Editor&rsquo;s Pick</span>
@@ -3246,9 +3283,18 @@
               </button>
               <div class="result-legs">
                 <div style="font-size: 0.72rem; color: var(--muted); margin-bottom: 6px;">${escapeHtml(r.note)}</div>
-                ${(r.legs || [])
-                  .map(
-                    (leg) => isLegVoid(leg)
+                ${(() => {
+                  let lastGrpKey = "";
+                  return (r.legs || []).map((leg) => {
+                    const gs = String((leg && leg.sport) || "").trim();
+                    const gm = String((leg && leg.match) || "").trim();
+                    const gk = gs && gm ? `${gs}::${gm}` : "";
+                    let hdr = "";
+                    if (gk && gk !== lastGrpKey) {
+                      hdr = `<div style="font-size:0.68rem;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;color:#94a3b8;margin:${lastGrpKey ? "10px" : "4px"} 0 4px;">${escapeHtml(gs)} &middot; ${escapeHtml(gm)}</div>`;
+                      lastGrpKey = gk;
+                    }
+                    return hdr + (isLegVoid(leg)
                       ? `
                   <div class="result-leg-row void">
                     <span class="void-icon" aria-label="Void">&#8856;</span>
@@ -3274,8 +3320,9 @@
                     <span>${escapeHtml(leg.text)}</span>
                   </div>
                 `
-                  )
-                  .join("")}
+                  );
+                  }).join("");
+                })()}
                 <a class="result-page-link" href="./matches/${escapeHtml(r._isEditor ? editorPickSlug(r) : datedMatchSlug(r))}/">Open full result page &rarr;</a>
               </div>
             </div>
