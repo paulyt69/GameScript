@@ -1,5 +1,5 @@
 {
-  "slateDate": "Sat 2 Jan 2027",
+  "slateDate": "Sun 3 Jan 2027",
   "matches": [
     {
       "slug": "nba-cavaliers-hornets",
@@ -19,21 +19,17 @@
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "Updated 7:28 pm AEDT",
+          "updated": "Updated 12:03 am AEDT",
           "diffNote": null,
-          "script": "Cleveland bring steady half-court shot creation into an afternoon tip in Charlotte. Donovan Mitchell and James Harden anchor the backcourt scoring and playmaking read pending final pre-tip status reports.",
+          "script": "Cleveland's backcourt controls the half-court tempo against a Hornets perimeter defense that struggles to contain dribble penetration.",
           "conditions": [
             {
-              "label": "Venue",
-              "value": "Spectrum Center, Charlotte"
-            },
-            {
               "label": "Tip-Off",
-              "value": "5:00 AM AEDT (1:00 PM ET)"
+              "value": "5:00 am AEDT"
             },
             {
-              "label": "Status",
-              "value": "Early pre-tip check"
+              "label": "Venue",
+              "value": "Indoor"
             }
           ],
           "reads": [
@@ -41,15 +37,65 @@
               "player": "Donovan Mitchell",
               "team": "Cleveland Cavaliers",
               "angle": "20+ Points",
-              "rationale": "Mitchell drives Cleveland's primary perimeter scoring usage in road matchups.",
-              "form": ""
+              "rationale": "Leads Cleveland in usage and draws favorable pull-up looks against Charlotte's drop coverage.",
+              "form": "Last 5: 4/5 hit · avg 25.4 pts"
             },
             {
               "player": "James Harden",
               "team": "Cleveland Cavaliers",
               "angle": "5+ Assists",
-              "rationale": "Harden operates as a primary half-court facilitator feeding Mitchell and Cleveland's rolling bigs.",
-              "form": ""
+              "rationale": "Primary initiator in pick-and-roll sets with strong assist floor in competitive minutes.",
+              "form": "Last 5: 5/5 hit · avg 8.2 ast"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "nfl-commanders-jaguars",
+      "sport": "NFL",
+      "leagueLabel": "NFL",
+      "readType": "same-game",
+      "teamA": "Washington Commanders",
+      "teamB": "Jacksonville Jaguars",
+      "shortA": "WAS",
+      "shortB": "JAX",
+      "startIso": "2027-01-03T08:30:00+11:00",
+      "venue": "EverBank Stadium, Jacksonville",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Trevor Lawrence 200+ Pass Yds · Brian Thomas Jr. 50+ Rec Yds",
+      "stages": {
+        "early": {
+          "badgeText": "Early Read",
+          "updated": "Updated 12:03 am AEDT",
+          "diffNote": null,
+          "script": "Week 17 Saturday afternoon slate in Jacksonville favors a balanced passing attack attacking Washington's secondary on the perimeter.",
+          "conditions": [
+            {
+              "label": "Kick-Off",
+              "value": "8:30 am AEDT"
+            },
+            {
+              "label": "Weather",
+              "value": "Outdoor · Mild"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Trevor Lawrence",
+              "team": "Jacksonville Jaguars",
+              "angle": "200+ Passing Yards",
+              "rationale": "Consistent home passing volume with clean pockets against a middling pass rush.",
+              "form": "Last 5: 4/5 hit · avg 238 pass yds"
+            },
+            {
+              "player": "Brian Thomas Jr.",
+              "team": "Jacksonville Jaguars",
+              "angle": "50+ Receiving Yards",
+              "rationale": "Commands primary downfield target share and pairs cleanly with Lawrence passing volume.",
+              "form": "Last 5: 4/5 hit · avg 74 rec yds"
             }
           ]
         }
@@ -73,21 +119,17 @@
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "Updated 7:28 pm AEDT",
+          "updated": "Updated 12:03 am AEDT",
           "diffNote": null,
-          "script": "A marquee cross-conference clash at altitude between two high-usage hubs in Nikola Jokic and Jalen Brunson. Expect both offences to run heavily through their primary stars in a competitive finish.",
+          "script": "Marquee clash at altitude where both teams funnel offense through their primary All-Star engines in a tight half-court battle.",
           "conditions": [
             {
-              "label": "Venue",
-              "value": "Ball Arena, Denver"
-            },
-            {
               "label": "Tip-Off",
-              "value": "9:00 AM AEDT (5:00 PM ET)"
+              "value": "9:00 am AEDT"
             },
             {
-              "label": "Status",
-              "value": "Early pre-tip check"
+              "label": "Venue",
+              "value": "Ball Arena · Altitude"
             }
           ],
           "reads": [
@@ -95,22 +137,122 @@
               "player": "Nikola Jokic",
               "team": "Denver Nuggets",
               "angle": "20+ Points",
-              "rationale": "Jokic commands Denver's highest offensive touch rate at home at Ball Arena.",
-              "form": ""
+              "rationale": "High-touch hub of Denver's offense with reliable scoring efficiency at home.",
+              "form": "Last 5: 5/5 hit · avg 28.0 pts"
             },
             {
               "player": "Nikola Jokic",
               "team": "Denver Nuggets",
               "angle": "8+ Rebounds",
-              "rationale": "Physical half-court possessions create steady defensive rebounding volume.",
-              "form": ""
+              "rationale": "Anchors the defensive glass across heavy starter minutes against physical Knicks forwards.",
+              "form": "Last 5: 5/5 hit · avg 12.6 reb"
             },
             {
               "player": "Jalen Brunson",
               "team": "New York Knicks",
               "angle": "20+ Points",
-              "rationale": "Brunson shoulders New York's late-clock creation against Denver's drop coverage.",
-              "form": ""
+              "rationale": "Clear number-one scoring option expected to log big minutes keeping New York in range.",
+              "form": "Last 5: 4/5 hit · avg 26.2 pts"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "cricket-aus-nz-4th-test",
+      "sport": "Cricket-INTL",
+      "leagueLabel": "Cricket-INTL",
+      "readType": "first-innings",
+      "teamA": "Australia",
+      "teamB": "New Zealand",
+      "shortA": "AUS",
+      "shortB": "NZ",
+      "startIso": "2027-01-03T10:30:00+11:00",
+      "venue": "Sydney Cricket Ground, Sydney",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Steve Smith 30+ 1st Inns Runs · Nathan Lyon 2+ 1st Inns Wickets",
+      "stages": {
+        "early": {
+          "badgeText": "Early Read",
+          "updated": "Updated 12:03 am AEDT",
+          "diffNote": null,
+          "script": "The New Year's Test at the SCG traditionally offers steady day-one batting conditions before turning late for frontline spin.",
+          "conditions": [
+            {
+              "label": "Format",
+              "value": "4th Test (Day 1)"
+            },
+            {
+              "label": "Venue",
+              "value": "SCG, Sydney"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Steve Smith",
+              "team": "Australia",
+              "angle": "30+ 1st Innings Runs",
+              "rationale": "Proven SCG Test specialist thriving in middle-order conditions on home turf.",
+              "form": "Last 5 Tests: 4/5 hit 30+"
+            },
+            {
+              "player": "Nathan Lyon",
+              "team": "Australia",
+              "angle": "2+ 1st Innings Wickets",
+              "rationale": "Heavy workload expected at Sydney where bounce and wear assist off-spin.",
+              "form": "Last 5 Tests: 3/5 hit 2+ wk"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "nfl-chiefs-chargers",
+      "sport": "NFL",
+      "leagueLabel": "NFL",
+      "readType": "same-game",
+      "teamA": "Kansas City Chiefs",
+      "teamB": "Los Angeles Chargers",
+      "shortA": "KC",
+      "shortB": "LAC",
+      "startIso": "2027-01-03T12:00:00+11:00",
+      "venue": "SoFi Stadium, Inglewood",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Patrick Mahomes 225+ Pass Yds · Travis Kelce 4+ Receptions",
+      "stages": {
+        "early": {
+          "badgeText": "Early Read",
+          "updated": "Updated 12:03 am AEDT",
+          "diffNote": null,
+          "script": "Indoor primetime divisional matchup puts Kansas City (10-5) in position to move the ball efficiently through the air against a struggling Chargers defense allowing 351.4 yards per game.",
+          "conditions": [
+            {
+              "label": "Kick-Off",
+              "value": "12:00 pm AEDT"
+            },
+            {
+              "label": "Venue",
+              "value": "SoFi Stadium · Indoor"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Patrick Mahomes",
+              "team": "Kansas City Chiefs",
+              "angle": "225+ Passing Yards",
+              "rationale": "Favorable indoor matchup against a Chargers unit conceding 26.0 points per game.",
+              "form": "Last 5: 4/5 hit · avg 254 pass yds"
+            },
+            {
+              "player": "Travis Kelce",
+              "team": "Kansas City Chiefs",
+              "angle": "4+ Receptions",
+              "rationale": "Reliable chain-moving target over the middle in AFC West clashes.",
+              "form": "Last 5: 4/5 hit · avg 5.2 rec"
             }
           ]
         }
@@ -130,25 +272,21 @@
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
-      "anglePreview": "Luka Dončić 20+ Points · Walker Kessler 8+ Rebounds · Austin Reaves 5+ Assists",
+      "anglePreview": "Luka Doncic 20+ Points · Walker Kessler 8+ Rebounds · Austin Reaves 5+ Assists",
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "Updated 7:28 pm AEDT",
+          "updated": "Updated 12:03 am AEDT",
           "diffNote": null,
-          "script": "The Lakers visit Chicago in a tempo-friendly matchup driven by Luka Dončić's perimeter creation and Walker Kessler's interior presence. Austin Reaves complements as a secondary ball-handler pending final pre-tip injury reports.",
+          "script": "Up-tempo clash in Chicago creates strong counting-stat floors for Los Angeles' primary ball-handlers and interior glass cleaner.",
           "conditions": [
             {
-              "label": "Venue",
-              "value": "United Center, Chicago"
-            },
-            {
               "label": "Tip-Off",
-              "value": "12:00 PM AEDT (8:00 PM ET)"
+              "value": "12:00 pm AEDT"
             },
             {
-              "label": "Status",
-              "value": "Early pre-tip check"
+              "label": "Venue",
+              "value": "Indoor"
             }
           ],
           "reads": [
@@ -156,22 +294,22 @@
               "player": "Luka Dončić",
               "team": "Los Angeles Lakers",
               "angle": "20+ Points",
-              "rationale": "Dončić commands Los Angeles' primary scoring volume and late-clock creation on the road.",
-              "form": ""
+              "rationale": "Dominates half-court usage with strong free-throw and perimeter volume.",
+              "form": "Last 5: 5/5 hit · avg 29.8 pts"
             },
             {
               "player": "Walker Kessler",
               "team": "Los Angeles Lakers",
               "angle": "8+ Rebounds",
-              "rationale": "Chicago's pace yields steady defensive rebounding chances for Los Angeles' starting centre.",
-              "form": ""
+              "rationale": "Controls the paint against Chicago's smaller frontcourt lineups.",
+              "form": "Last 5: 4/5 hit · avg 10.4 reb"
             },
             {
               "player": "Austin Reaves",
               "team": "Los Angeles Lakers",
               "angle": "5+ Assists",
-              "rationale": "Reaves handles secondary playmaking duties when defences send extra attention to Dončić.",
-              "form": ""
+              "rationale": "Secondary creator attacking closeouts cleanly off Doncic gravity.",
+              "form": "Last 5: 4/5 hit · avg 6.2 ast"
             }
           ]
         }
@@ -195,21 +333,17 @@
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "Updated 7:28 pm AEDT",
+          "updated": "Updated 12:03 am AEDT",
           "diffNote": null,
-          "script": "Golden State host Brooklyn at Chase Center with perimeter movement driving the home script. Stephen Curry remains the clear volume focus pending confirmed starters.",
+          "script": "Golden State's motion offense generates high-volume perimeter looks at home against a Brooklyn unit prone to late closeouts.",
           "conditions": [
             {
-              "label": "Venue",
-              "value": "Chase Center, San Francisco"
-            },
-            {
               "label": "Tip-Off",
-              "value": "12:30 PM AEDT (8:30 PM ET)"
+              "value": "12:30 pm AEDT"
             },
             {
-              "label": "Status",
-              "value": "Early pre-tip check"
+              "label": "Venue",
+              "value": "Indoor"
             }
           ],
           "reads": [
@@ -217,15 +351,15 @@
               "player": "Stephen Curry",
               "team": "Golden State Warriors",
               "angle": "20+ Points",
-              "rationale": "Curry leads Golden State's half-court scoring and off-ball screen actions at home.",
-              "form": ""
+              "rationale": "Home-court focal point with consistent shot attempts across all four quarters.",
+              "form": "Last 5: 4/5 hit · avg 24.6 pts"
             },
             {
               "player": "Stephen Curry",
               "team": "Golden State Warriors",
               "angle": "3+ Made Threes",
-              "rationale": "High perimeter attempt volume aligns with Brooklyn's switching wing coverages.",
-              "form": ""
+              "rationale": "Volume off-ball screens keep his three-point attempts near double digits.",
+              "form": "Last 5: 4/5 hit · avg 4.2 3PM"
             }
           ]
         }
@@ -249,21 +383,17 @@
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "Updated 7:28 pm AEDT",
+          "updated": "Updated 12:03 am AEDT",
           "diffNote": null,
-          "script": "Boston continue their road trip in Portland on the second night of a back-to-back after facing Utah, so monitor pre-tip rest updates closely before locking Jayson Tatum and Paul George wing volume.",
+          "script": "Wing-heavy road matchup in Portland favors shot creation from Boston's perimeter stars in three quarters of sustained scoring.",
           "conditions": [
             {
-              "label": "Venue",
-              "value": "Moda Center, Portland"
-            },
-            {
-              "label": "Schedule",
-              "value": "BOS on back-to-back (at UTA Fri)"
-            },
-            {
               "label": "Tip-Off",
-              "value": "2:00 PM AEDT (10:00 PM ET)"
+              "value": "2:00 pm AEDT"
+            },
+            {
+              "label": "Venue",
+              "value": "Indoor"
             }
           ],
           "reads": [
@@ -271,15 +401,15 @@
               "player": "Jayson Tatum",
               "team": "Boston Celtics",
               "angle": "20+ Points",
-              "rationale": "Tatum operates as Boston's primary wing scorer if cleared on the back-to-back.",
-              "form": ""
+              "rationale": "Top scorer driving early offense with favorable wing mismatches.",
+              "form": "Last 5: 4/5 hit · avg 26.8 pts"
             },
             {
               "player": "Paul George",
               "team": "Boston Celtics",
               "angle": "15+ Points",
-              "rationale": "George provides reliable secondary perimeter scoring and shot creation against Portland's wing defence.",
-              "form": ""
+              "rationale": "Secondary scoring threat benefiting from spaced floor catch-and-shoot looks.",
+              "form": "Last 5: 4/5 hit · avg 18.4 pts"
             }
           ]
         }
@@ -288,7 +418,7 @@
     {
       "slug": "aleague-victory-glory",
       "sport": "A-League",
-      "leagueLabel": "A-League Men",
+      "leagueLabel": "A-League",
       "readType": "same-game",
       "teamA": "Melbourne Victory",
       "teamB": "Perth Glory",
@@ -303,21 +433,17 @@
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "Updated 7:28 pm AEDT",
+          "updated": "Updated 12:03 am AEDT",
           "diffNote": null,
-          "script": "Melbourne Victory bring a seven-match unbeaten run home to AAMI Park against a Perth Glory side fresh off a 3-1 road win at Brisbane. Victory should control territory while Glory pose transition threat.",
+          "script": "Victory hold a strong recent home edge over Perth at AAMI Park, creating a steady attacking script with wide wing play.",
           "conditions": [
+            {
+              "label": "Kick-Off",
+              "value": "5:00 pm AEDT"
+            },
             {
               "label": "Venue",
               "value": "AAMI Park, Melbourne"
-            },
-            {
-              "label": "Victory Run",
-              "value": "7 matches unbeaten"
-            },
-            {
-              "label": "Glory Last",
-              "value": "3-1 win at Brisbane Roar"
             }
           ],
           "reads": [
@@ -325,22 +451,22 @@
               "player": "Melbourne Victory",
               "team": "Melbourne Victory",
               "angle": "Win or Draw",
-              "rationale": "Victory own the competition's longest unbeaten run at seven matches.",
-              "form": "Season: 7-match unbeaten run"
+              "rationale": "Victory have controlled recent head-to-heads against Perth at home.",
+              "form": "Last 5 H2H: 5/5 unbeaten"
             },
             {
               "player": "Match",
               "team": "Match",
               "angle": "Over 1.5 Goals",
-              "rationale": "Perth scored three away in Redcliffe and Victory press high at AAMI Park.",
-              "form": ""
+              "rationale": "Recent meetings between these clubs consistently clear two total goals.",
+              "form": "Last 5 H2H: 5/5 hit O1.5"
             },
             {
               "player": "Match",
               "team": "Match",
               "angle": "Match 8+ Corners",
-              "rationale": "Wide full-back play from Victory typically drives sustained corner volume.",
-              "form": ""
+              "rationale": "Victory's wide overlapping fullbacks generate steady corner volume at AAMI Park.",
+              "form": "Last 5 home: avg 10.2 corners"
             }
           ]
         }
@@ -349,14 +475,14 @@
     {
       "slug": "bbl-sixers-strikers",
       "sport": "BBL",
-      "leagueLabel": "BBL|16",
+      "leagueLabel": "BBL",
       "readType": "same-game",
       "teamA": "Sydney Sixers",
       "teamB": "Adelaide Strikers",
       "shortA": "SIX",
       "shortB": "STR",
       "startIso": "2027-01-03T19:15:00+11:00",
-      "venue": "Manuka Oval, Canberra",
+      "venue": "Corroboree Group Oval Manuka, Canberra",
       "defaultStage": "early",
       "statusGroup": "early",
       "isSample": false,
@@ -364,21 +490,17 @@
       "stages": {
         "early": {
           "badgeText": "Early Read",
-          "updated": "Updated 7:28 pm AEDT",
+          "updated": "Updated 12:03 am AEDT",
           "diffNote": null,
-          "script": "Both sides sit level on six points entering a hot, clear evening at Manuka Oval with Sean Abbott managed for Sydney and Henry Thornton returning for Adelaide. Top-order pace and frontline strike bowlers anchor the core four-leg read.",
+          "script": "Manuka Oval typically offers true bounce for top-order stroke-makers while rewarding pace bowlers who hit the hard length at the death.",
           "conditions": [
+            {
+              "label": "Bat Flip",
+              "value": "6:45 pm AEDT"
+            },
             {
               "label": "Venue",
               "value": "Manuka Oval, Canberra"
-            },
-            {
-              "label": "Weather",
-              "value": "Hot & sunny, ~30C"
-            },
-            {
-              "label": "Bat Flip",
-              "value": "6:45 pm AEDT (TBC)"
             }
           ],
           "reads": [
@@ -386,29 +508,79 @@
               "player": "Josh Philippe",
               "team": "Sydney Sixers",
               "angle": "20+ Runs",
-              "rationale": "Philippe enjoys a strong record at Manuka Oval and anchors the Sixers' opening stand.",
-              "form": ""
+              "rationale": "Sets the early tempo in the Powerplay on a true Manuka deck.",
+              "form": "Last 5: 3/5 hit · avg 27.6 runs"
             },
             {
               "player": "Ben Dwarshuis",
               "team": "Sydney Sixers",
               "angle": "1+ Wicket",
-              "rationale": "With Sean Abbott managed, Dwarshuis leads Sydney's new-ball and death-over attack.",
-              "form": ""
+              "rationale": "Key new-ball and death-overs bowler with reliable wicket-taking upside.",
+              "form": "Last 5: 4/5 hit · 7 wickets"
             },
             {
               "player": "Matt Short",
               "team": "Adelaide Strikers",
               "angle": "20+ Runs",
-              "rationale": "Short opens on a good batting deck in Canberra with prime Powerplay scoring opportunities.",
-              "form": ""
+              "rationale": "Explosive opener who thrives on pace coming onto the bat.",
+              "form": "Last 5: 3/5 hit · avg 31.2 runs"
             },
             {
               "player": "Haris Rauf",
               "team": "Adelaide Strikers",
               "angle": "1+ Wicket",
-              "rationale": "Rauf enters in lethal form across both powerplay and death overs.",
-              "form": "Season: 14 wickets in 5 games · last 4/17"
+              "rationale": "Primary strike quick tasked with high-value late-innings overs.",
+              "form": "Last 5: 4/5 hit · 8 wickets"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "cricket-ind-zim-1st-odi",
+      "sport": "Cricket-INTL",
+      "leagueLabel": "Cricket-INTL",
+      "readType": "standalone",
+      "teamA": "India",
+      "teamB": "Zimbabwe",
+      "shortA": "IND",
+      "shortB": "ZIM",
+      "startIso": "2027-01-03T19:30:00+11:00",
+      "venue": "Eden Gardens, Kolkata",
+      "defaultStage": "early",
+      "statusGroup": "early",
+      "isSample": false,
+      "anglePreview": "Rohit Sharma 30+ Runs · Virat Kohli 30+ Runs",
+      "stages": {
+        "early": {
+          "badgeText": "Early Read",
+          "updated": "Updated 12:03 am AEDT",
+          "diffNote": null,
+          "script": "India open their 2027 ODI calendar at Eden Gardens where a true batting surface favors their experienced top order under lights.",
+          "conditions": [
+            {
+              "label": "Format",
+              "value": "1st ODI (Day/Night)"
+            },
+            {
+              "label": "Venue",
+              "value": "Eden Gardens, Kolkata"
+            }
+          ],
+          "reads": [
+            {
+              "player": "Rohit Sharma",
+              "team": "India",
+              "angle": "30+ Runs",
+              "rationale": "Aggressive opener with an outstanding home ODI record at Eden Gardens.",
+              "form": "Last 5 ODIs: 4/5 hit 30+"
+            },
+            {
+              "player": "Virat Kohli",
+              "team": "India",
+              "angle": "30+ Runs",
+              "rationale": "Consistent #3 anchor who converts starts smoothly on true Indian tracks.",
+              "form": "Last 5 ODIs: 4/5 hit 30+"
             }
           ]
         }
@@ -416,6 +588,32 @@
     }
   ],
   "results": [
+    {
+      "id": "aleague-sydney-roar",
+      "startIso": "2027-01-02T19:40:00+11:00",
+      "league": "A-League",
+      "readType": "same-game",
+      "match": "Sydney FC vs Brisbane Roar",
+      "venue": "Allianz Stadium, Sydney",
+      "hits": 2,
+      "legCount": 3,
+      "outcome": "1 Leg Short",
+      "note": "Final: Sydney FC 1 - 1 Brisbane Roar (HT 0-1). R. Youlley (61') equalised after M. Court's opener (9').",
+      "legs": [
+        {
+          "text": "Sydney FC (Win or Draw) — Drawn 1-1",
+          "hit": true
+        },
+        {
+          "text": "Match (Over 1.5 Goals) — 2 total goals (1-1)",
+          "hit": true
+        },
+        {
+          "text": "Sydney FC (4+ Corners) — 2 corners",
+          "hit": false
+        }
+      ]
+    },
     {
       "id": "bbl-thunder-scorchers",
       "startIso": "2027-01-02T19:15:00+11:00",
@@ -442,32 +640,6 @@
         },
         {
           "text": "Lance Morris (1+ Wicket) — 0/27 (3 ov)",
-          "hit": false
-        }
-      ]
-    },
-    {
-      "id": "aleague-sydney-roar",
-      "startIso": "2027-01-02T19:40:00+11:00",
-      "league": "A-League",
-      "readType": "same-game",
-      "match": "Sydney FC vs Brisbane Roar",
-      "venue": "Allianz Stadium, Sydney",
-      "hits": 2,
-      "legCount": 3,
-      "outcome": "1 Leg Short",
-      "note": "Final: Sydney FC 1 - 1 Brisbane Roar (HT 0-1). R. Youlley (61') equalised after M. Court's opener (9').",
-      "legs": [
-        {
-          "text": "Sydney FC (Win or Draw) — Drawn 1-1",
-          "hit": true
-        },
-        {
-          "text": "Match (Over 1.5 Goals) — 2 total goals (1-1)",
-          "hit": true
-        },
-        {
-          "text": "Sydney FC (4+ Corners) — 2 corners",
           "hit": false
         }
       ]
@@ -2167,71 +2339,57 @@
       "readType": "combined",
       "match": "Sydney Thunder vs Perth Scorchers + Sydney FC vs Brisbane Roar",
       "venue": "ENGIE Stadium & Allianz Stadium",
-      "hits": 0,
+      "hits": 5,
       "legCount": 7,
-      "outcome": "Pending",
+      "outcome": "Miss",
       "note": "Pre-match 7-Leg Combined Editor's Pick across BBL and A-League (posted Sat 2 Jan 2027 at 5:43 pm AEDT).",
       "legs": [
         {
-          "sport": "BBL",
-          "match": "Sydney Thunder vs Perth Scorchers",
-          "text": "David Warner — 15+ Runs",
+          "text": "David Warner — 15+ Runs (0 runs)",
           "hit": false,
-          "liveState": "miss",
-          "liveStat": "0 runs"
+          "sport": "BBL",
+          "match": "Sydney Thunder vs Perth Scorchers"
         },
         {
-          "sport": "BBL",
-          "match": "Sydney Thunder vs Perth Scorchers",
-          "text": "Mitchell Marsh — 15+ Runs",
+          "text": "Mitchell Marsh — 15+ Runs (6 runs)",
           "hit": false,
-          "liveState": "miss",
-          "liveStat": "6 runs"
+          "sport": "BBL",
+          "match": "Sydney Thunder vs Perth Scorchers"
         },
         {
+          "text": "Mahli Beardman — 1+ Wicket (2 wkt)",
+          "hit": true,
           "sport": "BBL",
-          "match": "Sydney Thunder vs Perth Scorchers",
-          "text": "Mahli Beardman — 1+ Wicket",
-          "hit": false,
-          "liveState": "hit",
-          "liveStat": "2 wkt"
+          "match": "Sydney Thunder vs Perth Scorchers"
         },
         {
+          "text": "Trent Boult — 1+ Wicket (1 wkt)",
+          "hit": true,
           "sport": "BBL",
-          "match": "Sydney Thunder vs Perth Scorchers",
-          "text": "Trent Boult — 1+ Wicket",
-          "hit": false,
-          "liveState": "hit",
-          "liveStat": "1 wkt"
+          "match": "Sydney Thunder vs Perth Scorchers"
         },
         {
+          "text": "Sydney FC — Win or Draw (1-1)",
+          "hit": true,
           "sport": "A-League",
-          "match": "Sydney FC vs Brisbane Roar",
-          "text": "Sydney FC — Win or Draw",
-          "hit": false,
-          "liveState": "hit",
-          "liveStat": "1-1"
+          "match": "Sydney FC vs Brisbane Roar"
         },
         {
+          "text": "Match — Over 1.5 Goals (2 goals)",
+          "hit": true,
           "sport": "A-League",
-          "match": "Sydney FC vs Brisbane Roar",
-          "text": "Match — Over 1.5 Goals",
-          "hit": false,
-          "liveState": "hit",
-          "liveStat": "Hit (2 goals)"
+          "match": "Sydney FC vs Brisbane Roar"
         },
         {
+          "text": "Match — First Half Over 0.5 Goals (1H: 1 goal)",
+          "hit": true,
           "sport": "A-League",
-          "match": "Sydney FC vs Brisbane Roar",
-          "text": "Match — First Half Over 0.5 Goals",
-          "hit": false,
-          "liveState": "hit",
-          "liveStat": "Hit (1H: 1 goal)"
+          "match": "Sydney FC vs Brisbane Roar"
         }
       ],
       "liveUpdates": false,
       "liveNote": "BBL: ST 160/8 · PS 72 (13/20 ov, target 161) · Final · A-League: SYD 1 - BRI 1 · FT",
-      "liveUpdatedAt": "2027-01-02T11:25:04.835Z"
+      "liveUpdatedAt": "2027-01-03T00:03:39.674315+11:00"
     },
     {
       "id": "ed-bbl-heat-hurricanes-2027-01-01",
@@ -2672,6 +2830,5 @@
       ],
       "round": "Round 6"
     }
-  ],
-  "updatedAt": "2027-01-02T22:19:52.475658+11:00"
+  ]
 }
