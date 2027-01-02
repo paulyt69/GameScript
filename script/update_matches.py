@@ -34,7 +34,7 @@ try:
 except ValueError:
     MAIN_THINKING_BUDGET = 1024
 
-ALLOWED_SPORTS = {"BBL", "WBBL", "Cricket-INTL", "Test", "ODI", "T20I", "NRL", "NRLW", "AFL", "A-League", "NFL", "NBA"}
+ALLOWED_SPORTS = {"BBL", "WBBL", "Cricket-INTL", "Test", "ODI", "T20I", "NRL", "NRLW", "AFL", "A-League", "NFL", "NBA", "Combined", "Cross-Match"}
 SPORT_CASE_MAP = {
     "bbl": "BBL",
     "wbbl": "WBBL",
@@ -2412,7 +2412,20 @@ def generate_static_pages(data: dict, out_dir: Path = Path(".")) -> dict[str, in
                 f'<span>{esc(leg.get("text"))}</span>'
                 f'</div>'
             )
-        legs_markup = "".join(_arch_leg_html(leg) for leg in (r.get("legs") or []))
+        _legs_list = r.get("legs") or []
+        _has_grp = any(isinstance(lg_i, dict) and lg_i.get("sport") and lg_i.get("match") for lg_i in _legs_list)
+        if _has_grp:
+            _parts = []
+            _last_grp = None
+            for _lg_i in _legs_list:
+                _gk = (str(_lg_i.get("sport") or ""), str(_lg_i.get("match") or "")) if isinstance(_lg_i, dict) else ("", "")
+                if _gk[0] and _gk[1] and _gk != _last_grp:
+                    _parts.append(f'<div style="font-size:0.7rem;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;color:#94a3b8;margin:8px 0 4px;">{esc(_gk[0])} &middot; {esc(_gk[1])}</div>')
+                    _last_grp = _gk
+                _parts.append(_arch_leg_html(_lg_i))
+            legs_markup = "".join(_parts)
+        else:
+            legs_markup = "".join(_arch_leg_html(leg) for leg in _legs_list)
         ep_pill_html = '<span class="editor-pick-pill">Editor&#39;s Pick</span>' if source == "editor" else ""
         return (
             f'<div class="archive-card sport-card-accent {sc}" '
@@ -3745,82 +3758,162 @@ def _parse_ep_leg_parts(raw_text: str) -> tuple[str, str]:
     return pname, ang
 
 
+def _split_match_teams(match_str: str) -> tuple[str, str] | None:
+    parts = re.split(r"\s+vs\s+", str(match_str or ""), maxsplit=1, flags=re.I)
+    if len(parts) != 2:
+        return None
+    ta, tb = parts[0].strip(), parts[1].strip()
+    return (ta, tb) if (ta and tb) else None
+
+
+def _get_cached_espn_fixture(
+    sport: str,
+    match_str: str,
+    start_iso: str | None,
+    scoreboard_cache: dict[tuple[str, str], list[dict]],
+    fixture_cache: dict[tuple[str, str], dict | None],
+) -> dict | None:
+    """Fetch & cache ESPN event + summary + player_map once per (sport, match)."""
+    if sport not in ESPN_LIVE_PATHS:
+        return None
+    key = (sport, _norm_token(match_str))
+    if key in fixture_cache:
+        return fixture_cache[key]
+    teams = _split_match_teams(match_str)
+    if not teams:
+        fixture_cache[key] = None
+        return None
+    pseudo_match = {
+        "sport": sport,
+        "teamA": teams[0],
+        "teamB": teams[1],
+        "startIso": start_iso,
+    }
+    ev = _espn_find_live_or_post_event(pseudo_match, scoreboard_cache)
+    if not ev:
+        fixture_cache[key] = None
+        return None
+    ev_state = str(((ev.get("status") or {}).get("type") or {}).get("state") or "").lower()
+    is_final = ev_state == "post"
+    ev_id = str(ev.get("id") or "").strip()
+    summary = None
+    player_map: dict[str, dict[str, float]] = {}
+    if ev_id:
+        summary = fetch_espn_json(
+            f"/apis/site/v2/sports/{ESPN_LIVE_PATHS[sport]}/summary?event={ev_id}",
+            timeout=12,
+        )
+        if summary:
+            player_map = _extract_generic_live_stats(sport, summary)
+    entry = {
+        "sport": sport,
+        "match": match_str,
+        "teamA": teams[0],
+        "teamB": teams[1],
+        "ev": ev,
+        "ev_state": ev_state,
+        "is_final": is_final,
+        "summary": summary,
+        "player_map": player_map,
+        "live_note": _format_live_note_from_event(sport, ev),
+    }
+    fixture_cache[key] = entry
+    return entry
+
+
 def espn_auto_settle_editor_picks(
     editor_picks: list[dict],
     now_syd: dt.datetime,
+    fixture_cache: dict[tuple[str, str], dict | None] | None = None,
 ) -> tuple[list[dict], int]:
-    """Zero-token settlement pass for pending editorPicks using public ESPN feeds.
+    """Zero-token settlement pass for pending editorPicks (single-match AND combined cross-match).
 
-    Never modifies already-settled editorPicks. Only settles a pending pick when
-    the ESPN event is final (state == 'post') and EVERY leg resolves reliably.
+    - Reuses ESPN fixture lookups via fixture_cache so each fixture is fetched once per run.
+    - For combined picks: keeps outcome == 'Pending' until ALL referenced fixtures are final
+      (state == 'post') and every leg resolves cleanly. Never voids unstarted fixture legs.
+    - Never modifies already-settled editorPicks.
     """
     if not isinstance(editor_picks, list) or not editor_picks:
         return copy.deepcopy(editor_picks or []), 0
 
     out = copy.deepcopy(editor_picks)
     scoreboard_cache: dict[tuple[str, str], list[dict]] = {}
+    f_cache: dict[tuple[str, str], dict | None] = fixture_cache if fixture_cache is not None else {}
     settled_count = 0
 
     for ep in out:
         if not isinstance(ep, dict) or str(ep.get("outcome") or "") != "Pending":
             continue
-        sport = str(ep.get("league") or "").strip()
-        if sport not in ESPN_LIVE_PATHS:
-            continue
-        match_str = str(ep.get("match") or "")
-        parts = re.split(r"\s+vs\s+", match_str, maxsplit=1, flags=re.I)
-        if len(parts) != 2:
-            continue
-        pseudo_match = {
-            "sport": sport,
-            "teamA": parts[0].strip(),
-            "teamB": parts[1].strip(),
-            "startIso": ep.get("startIso"),
-        }
-        ev = _espn_find_live_or_post_event(pseudo_match, scoreboard_cache)
-        if not ev:
-            continue
-        ev_state = str(((ev.get("status") or {}).get("type") or {}).get("state") or "").lower()
-        if ev_state != "post":
-            continue
-        ev_id = str(ev.get("id") or "").strip()
-        if not ev_id:
-            continue
-        summary = fetch_espn_json(
-            f"/apis/site/v2/sports/{ESPN_LIVE_PATHS[sport]}/summary?event={ev_id}",
-            timeout=12,
-        )
-        if not summary:
-            continue
-        player_map = _extract_generic_live_stats(sport, summary)
-        if not player_map:
-            continue
-
         orig_legs = ep.get("legs") or []
         if not orig_legs:
             continue
-        settled_legs: list[dict] = []
+        ep_league = str(ep.get("league") or "").strip()
+        ep_match = str(ep.get("match") or "").strip()
+
+        is_combined = any(isinstance(l, dict) and l.get("sport") and l.get("match") for l in orig_legs) or ep_league in ("Combined", "Cross-Match")
+        if not is_combined and ep_league not in ESPN_LIVE_PATHS:
+            continue
+
+        all_final = True
         all_ok = True
+        settled_legs: list[dict] = []
+        note_parts: list[str] = []
+        seen_notes: set[str] = set()
+
         for leg in orig_legs:
             if not isinstance(leg, dict):
                 all_ok = False
                 break
+            leg_sport = str(leg.get("sport") or ep_league).strip()
+            leg_match = str(leg.get("match") or ep_match).strip()
+            fx = _get_cached_espn_fixture(leg_sport, leg_match, ep.get("startIso"), scoreboard_cache, f_cache)
+            if not fx:
+                all_final = False
+                all_ok = False
+                break
+            if fx.get("live_note") and fx["live_note"] not in seen_notes:
+                seen_notes.add(fx["live_note"])
+                note_parts.append(f"{leg_sport}: {fx['live_note']}" if is_combined else fx["live_note"])
+            if not fx.get("is_final"):
+                all_final = False
+                break
+
             pname, ang = _parse_ep_leg_parts(leg.get("text") or "")
             if not pname or not ang:
                 all_ok = False
                 break
-            res = _eval_live_leg_stat(sport, pname, ang, player_map)
-            if res is None:
+
+            eval_res: tuple[bool, str] | None = None
+            if leg_sport == "A-League":
+                al_live = _evaluate_aleague_live_angle(
+                    {"teamA": fx["teamA"], "teamB": fx["teamB"]},
+                    {"player": pname, "angle": ang},
+                    fx["ev"],
+                    is_final=True,
+                    summary=fx["summary"],
+                )
+                if al_live is not None and al_live[0] in ("hit", "miss"):
+                    t_hit = (al_live[0] == "hit")
+                    t_stat = re.sub(r"^Hit\s*\((.*)\)$", r"\1", al_live[1]).strip()
+                    eval_res = (t_hit, t_stat)
+            if eval_res is None:
+                eval_res = _eval_live_leg_stat(leg_sport, pname, ang, fx["player_map"])
+            if eval_res is None:
                 all_ok = False
                 break
-            is_hit, stat_txt = res
-            base_txt = re.sub(r"\s*\([^)]*\)\s*$", "", str(leg.get("text") or "").strip()) if "—" in str(leg.get("text") or "") and str(leg.get("text") or "").strip().endswith(")") and "Runs)" in str(leg.get("text") or "") else str(leg.get("text") or "").strip()
-            settled_legs.append({
+            is_hit, stat_txt = eval_res
+            base_txt = str(leg.get("text") or "").strip()
+            new_leg = {
                 "text": f"{base_txt} ({stat_txt})",
                 "hit": bool(is_hit),
-            })
+            }
+            if leg.get("sport"):
+                new_leg["sport"] = leg["sport"]
+            if leg.get("match"):
+                new_leg["match"] = leg["match"]
+            settled_legs.append(new_leg)
 
-        if not all_ok or not settled_legs:
+        if not all_final or not all_ok or len(settled_legs) != len(orig_legs):
             continue
 
         active_legs = [l for l in settled_legs if not l.get("void")]
@@ -3832,7 +3925,7 @@ def espn_auto_settle_editor_picks(
         ep["legCount"] = active_total
         ep["outcome"] = outcome
         ep["liveUpdates"] = False
-        ep["liveNote"] = _format_live_note_from_event(sport, ev)
+        ep["liveNote"] = " · ".join(note_parts) if note_parts else ""
         ep["liveUpdatedAt"] = now_syd.isoformat()
         settled_count += 1
         print(f"ESPN auto-settled Editor's Pick '{ep.get('id')}': {outcome} ({hits}/{active_total})", flush=True)
@@ -3955,6 +4048,79 @@ def run_live_stats_update(
                 leg_updates += _update_legs_nondestructively(sport, ep_legs, player_map, is_editor=True, is_final=is_final, match_obj=m, ev=ev, summary=summary)
 
         notes.append(f"{slug}: '{live_note or 'live'}' (leg updates={leg_updates}, players_found={len(player_map)})")
+
+    # Update any pending combined/cross-match Editor's Picks using shared fixture cache
+    fixture_cache: dict[tuple[str, str], dict | None] = {}
+    for m in matches:
+        m_sport = str(m.get("sport") or "").strip()
+        m_name = f"{m.get('teamA', '')} vs {m.get('teamB', '')}".strip()
+        if m_sport in ESPN_LIVE_PATHS and m_name:
+            ev = _espn_find_live_or_post_event(m, scoreboard_cache)
+            if ev:
+                ev_state = str(((ev.get("status") or {}).get("type") or {}).get("state") or "").lower()
+                ev_id = str(ev.get("id") or "").strip()
+                summ = None
+                pmap: dict[str, dict[str, float]] = {}
+                if ev_id:
+                    summ = fetch_espn_json(
+                        f"/apis/site/v2/sports/{ESPN_LIVE_PATHS[m_sport]}/summary?event={ev_id}",
+                        timeout=12,
+                    )
+                    if summ:
+                        pmap = _extract_generic_live_stats(m_sport, summ)
+                fixture_cache[(m_sport, _norm_token(m_name))] = {
+                    "sport": m_sport,
+                    "match": m_name,
+                    "teamA": str(m.get("teamA") or ""),
+                    "teamB": str(m.get("teamB") or ""),
+                    "ev": ev,
+                    "ev_state": ev_state,
+                    "is_final": (ev_state == "post"),
+                    "summary": summ,
+                    "player_map": pmap,
+                    "live_note": _format_live_note_from_event(m_sport, ev),
+                }
+
+    for ep in editor_picks:
+        if str(ep.get("outcome") or "") != "Pending":
+            continue
+        ep_legs = ep.get("legs") or []
+        is_combined = any(isinstance(l, dict) and l.get("sport") and l.get("match") for l in ep_legs) or str(ep.get("league") or "") in ("Combined", "Cross-Match")
+        if not is_combined:
+            continue
+        any_live = False
+        any_not_final = False
+        ep_notes: list[str] = []
+        seen_ep_notes: set[str] = set()
+        ep_leg_updates = 0
+        for leg in ep_legs:
+            if not isinstance(leg, dict):
+                continue
+            lsport = str(leg.get("sport") or "").strip()
+            lmatch = str(leg.get("match") or "").strip()
+            if not lsport or not lmatch:
+                continue
+            fx = _get_cached_espn_fixture(lsport, lmatch, ep.get("startIso"), scoreboard_cache, fixture_cache)
+            if not fx:
+                any_not_final = True
+                continue
+            any_live = True
+            if not fx["is_final"]:
+                any_not_final = True
+            if fx["live_note"] and fx["live_note"] not in seen_ep_notes:
+                seen_ep_notes.add(fx["live_note"])
+                ep_notes.append(f"{lsport}: {fx['live_note']}")
+            ep_leg_updates += _update_legs_nondestructively(
+                lsport, [leg], fx["player_map"], is_editor=True, is_final=fx["is_final"],
+                match_obj={"teamA": fx["teamA"], "teamB": fx["teamB"]}, ev=fx["ev"], summary=fx["summary"],
+            )
+        if any_live:
+            ep["liveUpdates"] = any_not_final
+            if ep_notes:
+                ep["liveNote"] = " · ".join(ep_notes)
+            ep["liveUpdatedAt"] = now_iso
+            touched += 1
+            notes.append(f"{ep.get('id')}: combined Editor's Pick updated ({ep_leg_updates} leg updates)")
 
     return candidate, touched, notes
 
