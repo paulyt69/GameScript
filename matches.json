@@ -82,7 +82,7 @@
               "rationale": "Top-versus-bottom clash with Wellington holding 19 points from 9 games (6W-1D-2L) and a 3-0 win in their previous head-to-head meeting, against a Newcastle side with 3 points from 7 matches.",
               "form": "",
               "liveState": "live",
-              "liveStat": "Match currently drawn."
+              "liveStat": "Currently missing. Newcastle leads."
             },
             {
               "player": "Match",
@@ -90,8 +90,8 @@
               "angle": "Over 2.5 Goals",
               "rationale": "Wellington lead the A-League with 19 goals scored in 9 matches, while Newcastle conceded four in a 4-2 away defeat to Western Sydney Wanderers last time out.",
               "form": "",
-              "liveState": "live",
-              "liveStat": "2 goals as of 30'"
+              "liveState": "hit",
+              "liveStat": "3 match goals as of 47'"
             },
             {
               "player": "Match",
@@ -109,8 +109,8 @@
       "confirmationNote": "Pre-kickoff rebuild: reads updated to 3 non-overlapping categories (Result, Scoring, First Half Goals).",
       "whatChanged": "Replaced the redundant Wellington 1+ Goal angle with First Half Over 0.5 Goals so all three reads cover distinct match categories.",
       "liveUpdates": true,
-      "liveNote": "WEL 1 - NEW 1 · HALFTIME",
-      "liveUpdatedAt": "2027-01-02T04:53:22.738Z"
+      "liveNote": "WEL 1 - NEW 2 · 49'",
+      "liveUpdatedAt": "2027-01-02T05:08:33.378Z"
     },
     {
       "slug": "bbl-thunder-scorchers",
