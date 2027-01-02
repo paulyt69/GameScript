@@ -97,7 +97,7 @@
             },
             {
               "label": "Status",
-              "value": "Starting XIs due ~60m pre-kickoff"
+              "value": "Lineups confirmed (updated 7:11 pm AEDT)"
             }
           ],
           "reads": [
@@ -126,7 +126,7 @@
         },
         "confirmed": {
           "badgeText": "Confirmed",
-          "updated": "Updated 6:21 pm AEDT",
+          "updated": "Updated 7:11 pm AEDT",
           "script": "Unbeaten at home this season and across the last four meetings with Brisbane, Sydney FC look to control possession at Allianz Stadium against a Roar side missing the suspended Sabit Ngor. Brisbane won their first three away fixtures but enter off a 3-1 loss to Perth Glory.",
           "conditions": [
             {
@@ -135,7 +135,7 @@
             },
             {
               "label": "Status",
-              "value": "Pre-match (XIs due ~18:40 AEDT)"
+              "value": "Lineups confirmed (updated 7:11 pm AEDT)"
             },
             {
               "label": "Venue",
@@ -171,8 +171,8 @@
           ]
         }
       },
-      "updatedAt": "Updated 7:06 pm AEDT",
-      "manualUpdateAt": "2027-01-02T19:06:11.726049+11:00",
+      "updatedAt": "Updated 7:11 pm AEDT",
+      "manualUpdateAt": "2027-01-02T19:11:11.271687+11:00",
       "postTossVerified": true,
       "confirmationNote": "Starting XIs confirmed: no changes, read stands."
     }
