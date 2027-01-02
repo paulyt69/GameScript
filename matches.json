@@ -12,8 +12,8 @@
       "shortB": "SCO",
       "startIso": "2027-01-02T19:15:00+11:00",
       "venue": "ENGIE Stadium, Sydney",
-      "defaultStage": "early",
-      "statusGroup": "early",
+      "defaultStage": "confirmed",
+      "statusGroup": "confirmed",
       "isSample": false,
       "anglePreview": "Top-order aggression meets express pace at ENGIE Stadium",
       "stages": {
@@ -63,7 +63,11 @@
             }
           ]
         }
-      }
+      },
+      "updatedAt": "Updated 6:47 pm AEDT",
+      "manualUpdateAt": "2027-01-02T18:47:08.810480+11:00",
+      "postTossVerified": true,
+      "confirmationNote": "Post-toss confirmed: no changes, read stands."
     },
     {
       "slug": "aleague-sydney-roar",
