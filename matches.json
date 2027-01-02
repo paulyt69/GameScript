@@ -40,7 +40,7 @@
               "rationale": "Skipper opens in strong touch with high powerplay strike rate.",
               "form": "BBL|16: 102 runs in 3 inns · HS 76*",
               "liveState": "miss",
-              "liveStat": "Out for a duck."
+              "liveStat": "0 runs"
             },
             {
               "player": "Lockie Ferguson",
@@ -64,7 +64,8 @@
               "angle": "1+ Wicket",
               "rationale": "Express pace threat with Richardson rested for this trip.",
               "form": "",
-              "liveState": "live"
+              "liveState": "live",
+              "liveStat": "0 wkt"
             }
           ]
         }
@@ -74,8 +75,8 @@
       "postTossVerified": true,
       "confirmationNote": "Post-toss confirmed: no changes, read stands.",
       "liveUpdates": true,
-      "liveNote": "Thunder 1/32 (3.2)",
-      "liveUpdatedAt": "2027-01-02T08:32:05.234Z"
+      "liveNote": "ST 63/2 (6.5/20 ov)",
+      "liveUpdatedAt": "2027-01-02T19:45:21.981669+11:00"
     },
     {
       "slug": "aleague-sydney-roar",
@@ -2305,7 +2306,7 @@
           "text": "David Warner — 15+ Runs",
           "hit": false,
           "liveState": "miss",
-          "liveStat": "Out for a quack quack."
+          "liveStat": "0 runs"
         },
         {
           "sport": "BBL",
@@ -2320,7 +2321,7 @@
           "text": "Mahli Beardman — 1+ Wicket",
           "hit": false,
           "liveState": "hit",
-          "liveStat": "Got Warner."
+          "liveStat": "1 wkt"
         },
         {
           "sport": "BBL",
@@ -2352,8 +2353,8 @@
         }
       ],
       "liveUpdates": true,
-      "liveNote": "",
-      "liveUpdatedAt": "2027-01-02T08:32:38.020Z"
+      "liveNote": "BBL: ST 63/2 (6.5/20 ov)",
+      "liveUpdatedAt": "2027-01-02T19:45:21.981669+11:00"
     },
     {
       "id": "ed-bbl-heat-hurricanes-2027-01-01",
