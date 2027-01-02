@@ -115,7 +115,7 @@
       "defaultStage": "confirmed",
       "statusGroup": "confirmed",
       "isSample": false,
-      "anglePreview": "Wellington control vs Jets defense",
+      "anglePreview": "Nix Win, Over 2.5, 1H Goal",
       "stages": {
         "early": {
           "badgeText": "Early Read",
@@ -158,8 +158,8 @@
         },
         "confirmed": {
           "badgeText": "Confirmed",
-          "updated": "Updated 2:32 pm AEDT",
-          "script": "League leaders Wellington Phoenix host bottom-placed Newcastle Jets at Hnry Stadium, with the Nix aiming to dictate play despite Kazuki Nagasawa's suspension. Newcastle arrive having conceded four goals last time out, leaving plenty of attacking avenues open for the hosts.",
+          "updated": "Updated 2:48 pm AEDT",
+          "script": "League leaders Wellington Phoenix host bottom-placed Newcastle Jets at Hnry Stadium, with the Nix aiming to dictate play despite Kazuki Nagasawa's suspension. Newcastle arrive having conceded four goals last time out, while Wellington struck twice in the opening 13 minutes of their 2-1 win at Melbourne Victory.",
           "conditions": [
             {
               "label": "Kick-off",
@@ -167,40 +167,41 @@
             },
             {
               "label": "Status",
-              "value": "Confirmed XIs pending (~30m pre-kickoff)"
+              "value": "Pre-kickoff update (~12m to kick-off)"
             },
             {
               "label": "Key Absences",
-              "value": "WEL: K. Nagasawa (susp), F. Conchie (inj) | NEW: J. Delianov (inj), W. Kennedy (inj)"
+              "value": "WEL: K. Nagasawa (susp), F. Conchie (inj), A. Kelly-Heald (inj) | NEW: J. Delianov (inj), W. Kennedy (inj)"
             }
           ],
           "reads": [
             {
               "player": "Wellington Phoenix",
               "team": "Wellington Phoenix",
-              "angle": "Team 1+ Goal",
-              "rationale": "Wellington lead the A-League with 19 goals scored in 9 matches and face a Newcastle side sitting bottom of the table.",
+              "angle": "Win",
+              "rationale": "Top-versus-bottom clash with Wellington holding 19 points from 9 games (6W-1D-2L) and a 3-0 win in their previous head-to-head meeting, against a Newcastle side with 3 points from 7 matches.",
               "form": ""
             },
             {
               "player": "Match",
               "team": "Match",
               "angle": "Over 2.5 Goals",
-              "rationale": "Wellington's attack ranks first in the league, while Newcastle lost 4-2 in their previous outing against Western Sydney Wanderers.",
+              "rationale": "Wellington lead the A-League with 19 goals scored in 9 matches, while Newcastle conceded four in a 4-2 away defeat to Western Sydney Wanderers last time out.",
               "form": ""
             },
             {
-              "player": "Wellington Phoenix",
-              "team": "Wellington Phoenix",
-              "angle": "Match Result: Wellington Phoenix",
-              "rationale": "Top-versus-bottom clash with Wellington holding 19 points from 9 games and a 3-0 win in their previous head-to-head meeting.",
+              "player": "Match",
+              "team": "Match",
+              "angle": "First Half Over 0.5 Goals",
+              "rationale": "Wellington scored twice inside the opening 13 minutes of their previous outing at Melbourne Victory and face a Newcastle defence coming off a four-goal concession.",
               "form": ""
             }
           ]
         }
       },
-      "updatedAt": "Updated 2:44 pm AEDT",
-      "confirmationNote": "Starting XIs still pending (~15m pre-kickoff): no late changes reported, read stands."
+      "updatedAt": "Updated 2:48 pm AEDT",
+      "confirmationNote": "Pre-kickoff rebuild: reads updated to 3 non-overlapping categories (Result, Scoring, First Half Goals).",
+      "whatChanged": "Replaced the redundant Wellington 1+ Goal angle with First Half Over 0.5 Goals so all three reads cover distinct match categories."
     },
     {
       "slug": "bbl-thunder-scorchers",
