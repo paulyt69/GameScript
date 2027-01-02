@@ -106,8 +106,8 @@
       "confirmationNote": "Pre-kickoff rebuild: reads updated to 3 non-overlapping categories (Result, Scoring, First Half Goals).",
       "whatChanged": "Replaced the redundant Wellington 1+ Goal angle with First Half Over 0.5 Goals so all three reads cover distinct match categories.",
       "liveUpdates": true,
-      "liveNote": "WEL 1 - NEW 0 · 28'",
-      "liveUpdatedAt": "2027-01-02T04:29:10.525Z"
+      "liveNote": "WEL 1 - NEW 1 · 30'",
+      "liveUpdatedAt": "2027-01-02T04:30:37.528Z"
     },
     {
       "slug": "bbl-thunder-scorchers",
