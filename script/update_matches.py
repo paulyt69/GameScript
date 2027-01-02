@@ -17,6 +17,7 @@ import html as html_lib
 import gzip
 import argparse
 import json
+import unicodedata
 import os
 import re
 import sys
@@ -315,7 +316,7 @@ Sport-by-Sport Analysis Playbooks (public-safe wording only; apply strictly when
 - BBL & WBBL: Bat flip is 30 minutes before scheduled start time (e.g., 6:45 pm AEDT for a 7:15 pm AEDT match, with final playing XIs confirmed ~25 min before start / ~6:50 pm AEDT). NEVER claim 18:30 / 45 minutes early. ALWAYS a 4-leg player core (1 batter + 1 bowler per team). Full-match stats only (e.g., "15+ Runs", "20+ Runs", "1+ Wicket"). NO match totals, NO phase-specific props (Powerplay/Power Surge/overs ranges). Evaluate boundary dimensions (<60m square = boundary risk), pitch/new-ball swing (fade openers vs swing/green deck; target openers on flat decks; watch #3 squeeze), venue-specific player splits ("course & distance"), dew/humidity for 2nd innings, frontline death-over bowlers (overs 16-20) over economical middle-overs finger-spinners, never lower-order batters (#5-7), and no H2H double-dipping.
 - NFL: 2-4 positively correlated legs riding ONE clear game script (avoid contradictory RB smash + inflated same-team passing unless chasing). Check Friday status report and official 90-min inactives. Check dome vs outdoor wind (15-20+ mph compresses passing/kicking and boosts rushing/short routes). Prioritize target share, route participation, snap %, red-zone touches, opponent defensive splits (rush yds/gm vs pass yds/gm allowed — don't force RB rushing volume into a top run defense), and major O-line injuries (shift to quick checkdowns/RB receptions).
 - NBA: 2-4 correlated legs built around 1-2 high-usage players and ONE clear game script (avoid stacking competing volume on 3+ stars on the same team). Check early injury/back-to-back rest status and confirmed starters / late scratches (~30 min pre-tip). Factor on/off usage boosts, pace + opponent defensive profile (rim protection, perimeter 3PT allowed, rebounding), and blowout risk (10+ pt spreads = avoid late-game full-match overs for stars who may sit the 4th quarter; watch back-to-back / 3-in-4 travel fatigue).
-- A-League: 3-5 positively correlated legs built around ONE clear script (shootout vs dominant control). When within 70 minutes of kickoff, actively run targeted searches for official lineups (`aleagues.com.au "<Team A>" "<Team B>" "starting XI"` or `espn.com.au "<Team A>" "<Team B>" lineups`). Check confirmed starting XIs (~60 min pre-kickoff), missing CBs/GKs/#6s, set-piece/penalty takers, ACL/travel fatigue (Perth/NZ flights), 30°C+ heat (slower 1H, open 2H), rain/wind, last 5 home/away xG/xGA (not misleading scorelines), 2nd-half goal skew, referee/derby friction, and per-90 Shots/SoT & Fouls (last 5-10 starts only, avoiding players subbed at ~60'). ONLY use standard, reliably published box-score stats: shots, shots on target, goals, assists, fouls/cards, and saves. NEVER pick hard-to-verify niche stats such as "chances created", "key passes", "big chances", "tackles won", "interceptions", or "progressive passes".
+- A-League: 3-4 positively correlated TEAM/MATCH angles ONLY (NO player props — eliminates DNP/squad voids completely!). Set "player" to "Match" (for match-level angles) or the exact team name (for team-level angles). Use verifiable team/match angles only: "Over 1.5 Goals", "Over 2.5 Goals", "Under 3.5 Goals", "Both Teams to Score", "1+ Goal" (team), "Match Corners" (e.g., "8+ Corners" / "9+ Corners"), or factual match-result angles ("Win", "Win or Draw", "Double Chance" phrasing strictly analytical). Base the script on confirmed team news, missing CBs/GKs/#6s, travel/heat conditions, and last 5 home/away xG/xGA and scoring trends.
 - NRL: Anytime Try Scorer, H2H / Pick Your Own Line, Pick Your Own Over Total, plus optional "projectedScorelines" array (Top 5). ZERO Try Assists, Run Metres, or Tackles.
 - NRLW: 70-minute format, no 6-again rule. Anytime Try Scorer + H2H / Line only. ZERO match totals and ZERO projectedScorelines.
 - "sport" and "league" MUST use exact case: "BBL", "WBBL", "Cricket-INTL", "NRL", "NRLW", "AFL", "A-League", "NFL", "NBA".
@@ -2627,7 +2628,9 @@ def fetch_espn_json(path: str, timeout: int = 15) -> dict | None:
 
 
 def _norm_token(s: str) -> str:
-    return re.sub(r"[^a-z0-9]+", " ", str(s or "").lower()).strip()
+    decomposed = unicodedata.normalize("NFKD", str(s or ""))
+    ascii_only = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+    return re.sub(r"[^a-z0-9]+", " ", ascii_only.lower()).strip()
 
 
 def _team_matches(team_name: str, espn_team: dict) -> bool:
@@ -2974,6 +2977,68 @@ def _format_score_line(ev: dict) -> str:
     return " - ".join(parts)
 
 
+def _evaluate_aleague_team_angle(m: dict, rd: dict, ev: dict) -> tuple[bool, str] | None:
+    """Evaluate A-League team/match angles directly from the ESPN final score."""
+    comps = ev.get("competitions") or []
+    if not comps:
+        return None
+    competitors = comps[0].get("competitors") or []
+    if len(competitors) < 2:
+        return None
+    scores_by_team: list[tuple[dict, int]] = []
+    for c in competitors:
+        try:
+            sc = int(float(str(c.get("score") or "0").strip()))
+        except Exception:
+            return None
+        scores_by_team.append((c.get("team") or {}, sc))
+    total_goals = scores_by_team[0][1] + scores_by_team[1][1]
+    both_scored = scores_by_team[0][1] >= 1 and scores_by_team[1][1] >= 1
+
+    ang = str(rd.get("angle") or "").strip().lower()
+    subject = str(rd.get("player") or "").strip()
+
+    def _subject_score() -> tuple[int, int] | None:
+        for idx_t, (tm, sc) in enumerate(scores_by_team):
+            if _team_matches(subject, tm):
+                opp_sc = scores_by_team[1 - idx_t][1]
+                return sc, opp_sc
+        return None
+
+    # Both Teams to Score
+    if "both teams to score" in ang or ang == "btts" or "btts yes" in ang:
+        return both_scored, f"{scores_by_team[0][1]}-{scores_by_team[1][1]} (BTTS {'Yes' if both_scored else 'No'})"
+
+    # Over / Under X.5 Goals
+    m_ou = re.search(r"\b(over|under)\s+(\d+(?:\.\d+)?)\s*goal", ang)
+    if m_ou:
+        direction, line = m_ou.group(1), float(m_ou.group(2))
+        hit = (total_goals > line) if direction == "over" else (total_goals < line)
+        return hit, f"{total_goals} total goals"
+
+    # Team X+ Goals
+    m_tg = re.search(r"(\d+)\s*\+\s*goal", ang)
+    if m_tg and _norm_token(subject) != "match":
+        thresh = int(m_tg.group(1))
+        sc_pair = _subject_score()
+        if sc_pair is not None:
+            return (sc_pair[0] >= thresh), f"{sc_pair[0]} goal{'s' if sc_pair[0] != 1 else ''}"
+
+    # Win or Draw / Double Chance
+    if "win or draw" in ang or "double chance" in ang:
+        sc_pair = _subject_score()
+        if sc_pair is not None:
+            return (sc_pair[0] >= sc_pair[1]), f"{sc_pair[0]}-{sc_pair[1]}"
+
+    # Draw No Bet / Win (analytical result)
+    if ang in ("win", "to win", "match win"):
+        sc_pair = _subject_score()
+        if sc_pair is not None:
+            return (sc_pair[0] > sc_pair[1]), f"{sc_pair[0]}-{sc_pair[1]}"
+
+    return None
+
+
 def espn_auto_settle_matches(
     existing_matches: list[dict],
     existing_results: list[dict],
@@ -3022,6 +3087,16 @@ def espn_auto_settle_matches(
         active_matched = 0
         boxscore_populated = len(player_map) >= 10
         for rd in reads:
+            if sport == "A-League":
+                team_eval = _evaluate_aleague_team_angle(m, rd, ev)
+                if team_eval is not None:
+                    t_hit, t_stat = team_eval
+                    active_matched += 1
+                    legs.append({
+                        "text": f"{rd['player']} ({rd['angle']}) — {t_stat}",
+                        "hit": t_hit,
+                    })
+                    continue
             pstats = _lookup_player_stats(rd.get("player", ""), player_map)
             if pstats is None:
                 if boxscore_populated:
@@ -3335,6 +3410,7 @@ def _update_legs_nondestructively(
     legs: list[dict],
     player_map: dict[str, dict[str, float]],
     is_editor: bool = False,
+    is_final: bool = False,
 ) -> int:
     """Update liveStat/liveState without ever downgrading manual hit/miss/void or wiping manual notes."""
     updates = 0
@@ -3359,11 +3435,159 @@ def _update_legs_nondestructively(
             leg["liveStat"] = stat_text
             updates += 1
         if not locked_manual:
-            new_state = "hit" if is_hit else "live"
+            new_state = "hit" if is_hit else ("miss" if is_final else "live")
             if cur_state != new_state:
                 leg["liveState"] = new_state
                 updates += 1
     return updates
+
+
+
+
+def _parse_ep_leg_parts(raw_text: str) -> tuple[str, str]:
+    """Extract (player_name, angle) from an Editor's Pick leg text."""
+    txt = str(raw_text or "").strip()
+    parts = re.split(r"\s+[—–-]\s+", txt, maxsplit=1)
+    pname = re.sub(r"\s*\([^)]*\)\s*$", "", parts[0]).strip() if parts else ""
+    ang = parts[1].strip() if len(parts) > 1 else ""
+    return pname, ang
+
+
+def espn_auto_settle_editor_picks(
+    editor_picks: list[dict],
+    now_syd: dt.datetime,
+) -> tuple[list[dict], int]:
+    """Zero-token settlement pass for pending editorPicks using public ESPN feeds.
+
+    Never modifies already-settled editorPicks. Only settles a pending pick when
+    the ESPN event is final (state == 'post') and EVERY leg resolves reliably.
+    """
+    if not isinstance(editor_picks, list) or not editor_picks:
+        return copy.deepcopy(editor_picks or []), 0
+
+    out = copy.deepcopy(editor_picks)
+    scoreboard_cache: dict[tuple[str, str], list[dict]] = {}
+    settled_count = 0
+
+    for ep in out:
+        if not isinstance(ep, dict) or str(ep.get("outcome") or "") != "Pending":
+            continue
+        sport = str(ep.get("league") or "").strip()
+        if sport not in ESPN_LIVE_PATHS:
+            continue
+        match_str = str(ep.get("match") or "")
+        parts = re.split(r"\s+vs\s+", match_str, maxsplit=1, flags=re.I)
+        if len(parts) != 2:
+            continue
+        pseudo_match = {
+            "sport": sport,
+            "teamA": parts[0].strip(),
+            "teamB": parts[1].strip(),
+            "startIso": ep.get("startIso"),
+        }
+        ev = _espn_find_live_or_post_event(pseudo_match, scoreboard_cache)
+        if not ev:
+            continue
+        ev_state = str(((ev.get("status") or {}).get("type") or {}).get("state") or "").lower()
+        if ev_state != "post":
+            continue
+        ev_id = str(ev.get("id") or "").strip()
+        if not ev_id:
+            continue
+        summary = fetch_espn_json(
+            f"/apis/site/v2/sports/{ESPN_LIVE_PATHS[sport]}/summary?event={ev_id}",
+            timeout=12,
+        )
+        if not summary:
+            continue
+        player_map = _extract_generic_live_stats(sport, summary)
+        if not player_map:
+            continue
+
+        orig_legs = ep.get("legs") or []
+        if not orig_legs:
+            continue
+        settled_legs: list[dict] = []
+        all_ok = True
+        for leg in orig_legs:
+            if not isinstance(leg, dict):
+                all_ok = False
+                break
+            pname, ang = _parse_ep_leg_parts(leg.get("text") or "")
+            if not pname or not ang:
+                all_ok = False
+                break
+            res = _eval_live_leg_stat(sport, pname, ang, player_map)
+            if res is None:
+                all_ok = False
+                break
+            is_hit, stat_txt = res
+            base_txt = re.sub(r"\s*\([^)]*\)\s*$", "", str(leg.get("text") or "").strip()) if "—" in str(leg.get("text") or "") and str(leg.get("text") or "").strip().endswith(")") and "Runs)" in str(leg.get("text") or "") else str(leg.get("text") or "").strip()
+            settled_legs.append({
+                "text": f"{base_txt} ({stat_txt})",
+                "hit": bool(is_hit),
+            })
+
+        if not all_ok or not settled_legs:
+            continue
+
+        active_legs = [l for l in settled_legs if not l.get("void")]
+        hits = sum(1 for l in active_legs if l.get("hit") is True)
+        active_total = len(active_legs)
+        outcome = "Void" if active_total == 0 else ("Hit" if hits == active_total else "Miss")
+        ep["legs"] = settled_legs
+        ep["hits"] = hits
+        ep["legCount"] = active_total
+        ep["outcome"] = outcome
+        ep["liveUpdates"] = False
+        ep["liveNote"] = _format_live_note_from_event(sport, ev)
+        ep["liveUpdatedAt"] = now_syd.isoformat()
+        settled_count += 1
+        print(f"ESPN auto-settled Editor's Pick '{ep.get('id')}': {outcome} ({hits}/{active_total})", flush=True)
+
+    return out, settled_count
+
+
+def merge_editor_picks(existing_eps: list[dict], incoming_settled: list[dict] | None) -> list[dict]:
+    """Merge Gemini-settled Editor's Picks strictly into Pending items only; never alter settled picks."""
+    out = copy.deepcopy(existing_eps or [])
+    if not isinstance(incoming_settled, list) or not incoming_settled:
+        return out
+    by_id = {str(ep.get("id") or ""): ep for ep in out if isinstance(ep, dict) and ep.get("id")}
+    for inc in incoming_settled:
+        if not isinstance(inc, dict):
+            continue
+        ep_id = str(inc.get("id") or "").strip()
+        target = by_id.get(ep_id)
+        if not target or str(target.get("outcome") or "") != "Pending":
+            continue
+        legs = inc.get("legs")
+        if not isinstance(legs, list) or not legs:
+            continue
+        outcome = str(inc.get("outcome") or "").strip()
+        if outcome not in ("Hit", "Miss", "Void"):
+            continue
+        cleaned_legs = []
+        for l in legs:
+            if not isinstance(l, dict) or not str(l.get("text") or "").strip():
+                cleaned_legs = []
+                break
+            entry = {"text": str(l["text"]).strip(), "hit": bool(l.get("hit"))}
+            if l.get("void"):
+                entry["void"] = True
+                entry["voidReason"] = str(l.get("voidReason") or "Did not play").strip()
+            cleaned_legs.append(entry)
+        if not cleaned_legs:
+            continue
+        active_legs = [l for l in cleaned_legs if not l.get("void")]
+        hits = sum(1 for l in active_legs if l.get("hit") is True)
+        target["legs"] = cleaned_legs
+        target["hits"] = hits
+        target["legCount"] = len(active_legs)
+        target["outcome"] = "Void" if not active_legs else ("Hit" if hits == len(active_legs) else "Miss")
+        target["liveUpdates"] = False
+        print(f"Merged settled Editor's Pick '{ep_id}': {target['outcome']} ({hits}/{len(active_legs)})", flush=True)
+    return out
 
 
 def run_live_stats_update(
@@ -3396,9 +3620,11 @@ def run_live_stats_update(
             if target_slug:
                 notes.append(f"{slug}: no live/in-progress ESPN event found yet.")
             continue
+        ev_state = str(((ev.get("status") or {}).get("type") or {}).get("state") or "").lower()
+        is_final = ev_state == "post"
         live_note = _format_live_note_from_event(sport, ev)
         if live_note:
-            m["liveUpdates"] = True
+            m["liveUpdates"] = not is_final
             m["liveNote"] = live_note
             m["liveUpdatedAt"] = now_iso
             touched += 1
@@ -3418,7 +3644,7 @@ def run_live_stats_update(
         active_st = stages.get(st_key) or stages.get("confirmed") or stages.get("early")
         leg_updates = 0
         if isinstance(active_st, dict) and isinstance(active_st.get("reads"), list):
-            leg_updates = _update_legs_nondestructively(sport, active_st["reads"], player_map, is_editor=False)
+            leg_updates = _update_legs_nondestructively(sport, active_st["reads"], player_map, is_editor=False, is_final=is_final)
 
         # Also update any matching pending Editor's Pick for the same fixture
         team_a = _norm_token(str(m.get("teamA") or ""))
@@ -3429,11 +3655,11 @@ def run_live_stats_update(
             ep_match = _norm_token(str(ep.get("match") or ""))
             if team_a and team_b and team_a in ep_match and team_b in ep_match:
                 if live_note:
-                    ep["liveUpdates"] = True
+                    ep["liveUpdates"] = not is_final
                     ep["liveNote"] = live_note
                     ep["liveUpdatedAt"] = now_iso
                 ep_legs = ep.get("legs") or []
-                leg_updates += _update_legs_nondestructively(sport, ep_legs, player_map, is_editor=True)
+                leg_updates += _update_legs_nondestructively(sport, ep_legs, player_map, is_editor=True, is_final=is_final)
 
         notes.append(f"{slug}: '{live_note or 'live'}' (leg updates={leg_updates}, players_found={len(player_map)})")
 
@@ -3489,7 +3715,7 @@ STRICT RULES:
 1. Update ONLY this one match. Do NOT output duplicate pre-toss and post-toss stages.
 2. Zero gambling, betting, wagering, bookmaker, odds, stake, payout, multi, SGM, parlay, TAB, bonus, promo, or "no ads" terms anywhere. Use factual sports stats wording only.
 3. For BBL/WBBL, NEVER use team totals, match sixes/fours totals, or phase/powerplay totals.
-4. For A-League, stick to core stats (shots, shots on target, goals, assists, cards, saves).
+4. For A-League, use TEAM/MATCH angles ONLY (NO player props): Over/Under Goals, Both Teams to Score, Team 1+ Goal, Match Corners, or analytical result angles. Set "player" to "Match" or the team name.
 5. If NO legs, picks, or batting-order angle actually need to change, return the LEAN unchanged response:
    {{"changed": false, "confirmationNote": "{confirm_label}"}}
 6. Only if a leg/pick or batting-order angle ACTUALLY changed due to toss/XI/injury/lineup news, return:
@@ -3707,7 +3933,11 @@ def main() -> int:
             existing.get("results", []),
             now_syd,
         )
-        if not espn_new_results:
+        updated_eps, ep_settled_n = espn_auto_settle_editor_picks(
+            existing.get("editorPicks") or [],
+            now_syd,
+        )
+        if not espn_new_results and ep_settled_n == 0:
             stats = generate_static_pages(existing, Path("."))
             print(
                 f"Settle-only: 0 new ESPN results (0 tokens). matches.json untouched; "
@@ -3726,8 +3956,8 @@ def main() -> int:
             "matches": remaining_matches,
             "results": merged_results,
         }
-        if isinstance(existing.get("editorPicks"), list) and existing["editorPicks"]:
-            candidate["editorPicks"] = copy.deepcopy(existing["editorPicks"])
+        if updated_eps:
+            candidate["editorPicks"] = updated_eps
         try:
             validate_payload(candidate, existing.get("results", []))
             check_compliance(candidate)
@@ -3752,13 +3982,17 @@ def main() -> int:
     now_syd = dt.datetime.now(SYDNEY_TZ)
     print(f"Running GameScript update for {now_syd.isoformat()} using model={MODEL}", flush=True)
 
-    # Zero-token ESPN first pass for finished NBA, NFL, and A-League matches
+    # Zero-token ESPN first pass for finished matches AND pending Editor's Picks
     espn_new_results = espn_auto_settle_matches(
         existing.get("matches", []),
         existing.get("results", []),
         now_syd,
     )
-    print(f"ESPN auto-settled {len(espn_new_results)} match(es) (0 tokens).", flush=True)
+    working_eps, ep_espn_n = espn_auto_settle_editor_picks(
+        existing.get("editorPicks") or [],
+        now_syd,
+    )
+    print(f"ESPN auto-settled {len(espn_new_results)} match(es), {ep_espn_n} Editor's Pick(s) (0 tokens).", flush=True)
 
     espn_settled_ids = {base_match_id(r.get("id")) for r in espn_new_results if r.get("id")}
     working_existing = {
@@ -3770,7 +4004,22 @@ def main() -> int:
         "results": merge_results(existing.get("results", []), espn_new_results),
     }
 
+    pending_eps = [
+        ep for ep in working_eps
+        if isinstance(ep, dict) and str(ep.get("outcome") or "") == "Pending"
+    ]
     prompt = build_prompt(now_syd, working_existing)
+    if pending_eps:
+        ep_compact = json.dumps(
+            [{"id": ep.get("id"), "league": ep.get("league"), "match": ep.get("match"), "startIso": ep.get("startIso"), "legs": ep.get("legs")} for ep in pending_eps],
+            ensure_ascii=False,
+        )
+        prompt += (
+            f"\n\nPENDING EDITOR'S PICKS TO SETTLE (if and ONLY if the match has officially FINISHED):\n"
+            f"{ep_compact}\n"
+            f'Include optional key "settledEditorPicks": [{{"id": "...", "outcome": "Hit"|"Miss"|"Void", "legs": [{{"text": "... (verified stat)", "hit": true|false, "void": true (only if DNP/DNB), "voidReason": "Did not bat"|"Did not play"}}]}}] '
+            f"for any finished pick above. Omit unfinished picks. Use verified official boxscore stats only; mark DNB/DNP as void.\n"
+        )
     try:
         raw_text = call_gemini_rest(prompt, api_key, use_search=True, temperature=0.15, thinking_budget=MAIN_THINKING_BUDGET)
         model_delta = parse_json_with_repair(raw_text, api_key)
@@ -3808,8 +4057,8 @@ def main() -> int:
             "matches": merged_matches,
             "results": merged_results,
         }
-        if isinstance(existing.get("editorPicks"), list) and existing["editorPicks"]:
-            candidate["editorPicks"] = copy.deepcopy(existing["editorPicks"])
+        if working_eps:
+            candidate["editorPicks"] = merge_editor_picks(working_eps, model_delta.get("settledEditorPicks"))
         validate_payload(candidate, existing.get("results", []))
     except Exception as exc:
         print(f"UPDATE ABORTED (existing matches.json preserved): {exc}", file=sys.stderr, flush=True)
