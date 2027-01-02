@@ -39,7 +39,7 @@
               "angle": "20+ Runs",
               "rationale": "Skipper opens in strong touch with high powerplay strike rate.",
               "form": "BBL|16: 102 runs in 3 inns · HS 76*",
-              "liveState": "pending"
+              "liveState": "live"
             },
             {
               "player": "Lockie Ferguson",
@@ -47,7 +47,7 @@
               "angle": "1+ Wicket",
               "rationale": "Frontline pace option bowling key middle and death overs.",
               "form": "",
-              "liveState": "pending"
+              "liveState": "live"
             },
             {
               "player": "Zak Crawley",
@@ -55,7 +55,7 @@
               "angle": "20+ Runs",
               "rationale": "Tall top-order batter suited to true bounce at ENGIE Stadium.",
               "form": "",
-              "liveState": "pending"
+              "liveState": "live"
             },
             {
               "player": "Lance Morris",
@@ -63,7 +63,7 @@
               "angle": "1+ Wicket",
               "rationale": "Express pace threat with Richardson rested for this trip.",
               "form": "",
-              "liveState": "pending"
+              "liveState": "live"
             }
           ]
         }
@@ -74,7 +74,7 @@
       "confirmationNote": "Post-toss confirmed: no changes, read stands.",
       "liveUpdates": true,
       "liveNote": "",
-      "liveUpdatedAt": "2027-01-02T08:14:51.642Z"
+      "liveUpdatedAt": "2027-01-02T08:16:23.454Z"
     },
     {
       "slug": "aleague-sydney-roar",
