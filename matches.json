@@ -48,7 +48,8 @@
               "angle": "1+ Wicket",
               "rationale": "Frontline pace option bowling key middle and death overs.",
               "form": "",
-              "liveState": "live"
+              "liveState": "hit",
+              "liveStat": "1 wkt"
             },
             {
               "player": "Zak Crawley",
@@ -56,7 +57,8 @@
               "angle": "20+ Runs",
               "rationale": "Tall top-order batter suited to true bounce at ENGIE Stadium.",
               "form": "",
-              "liveState": "live"
+              "liveState": "live",
+              "liveStat": "9 runs"
             },
             {
               "player": "Lance Morris",
@@ -75,8 +77,8 @@
       "postTossVerified": true,
       "confirmationNote": "Post-toss confirmed: no changes, read stands.",
       "liveUpdates": true,
-      "liveNote": "ST 160/8 (20 ov)",
-      "liveUpdatedAt": "2027-01-02T10:03:18.847Z"
+      "liveNote": "ST 160/8 · PS 31/3 (6.3/20 ov, target 161)",
+      "liveUpdatedAt": "2027-01-02T21:32:37.913253+11:00"
     },
     {
       "slug": "aleague-sydney-roar",
@@ -2367,8 +2369,8 @@
         }
       ],
       "liveUpdates": true,
-      "liveNote": "BBL: ST 160/8 · PS 17/3 (5/20 ov, target 161) · A-League: SYD 1 - BRI 1 · 81'",
-      "liveUpdatedAt": "2027-01-02T21:26:05.415624+11:00"
+      "liveNote": "BBL: ST 160/8 · PS 31/3 (6.3/20 ov, target 161) · A-League: SYD 1 - BRI 1 · 88'",
+      "liveUpdatedAt": "2027-01-02T21:32:37.913253+11:00"
     },
     {
       "id": "ed-bbl-heat-hurricanes-2027-01-01",
