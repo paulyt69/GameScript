@@ -3990,10 +3990,15 @@ def run_live_stats_update(
     notes: list[str] = []
 
     target_base = base_match_id(target_slug) if target_slug else ""
+    finished_ids = {base_match_id(r.get("id")) for r in (candidate.get("results") or []) if isinstance(r, dict) and r.get("id")}
 
     for m in matches:
         slug = str(m.get("slug") or "")
         if target_slug and slug != target_slug and base_match_id(slug) != target_base:
+            continue
+        if base_match_id(slug) in finished_ids:
+            if target_slug:
+                notes.append(f"{slug}: already settled in results — skipping live stats.")
             continue
         sport = str(m.get("sport") or "").strip()
         if sport not in ESPN_LIVE_PATHS:
@@ -4190,6 +4195,34 @@ STRICT RULES:
 Output ONLY valid JSON with no markdown fences or extra prose."""
 
 
+def _is_recently_manually_updated(
+    m: dict,
+    now_syd: dt.datetime,
+    window_minutes: int = 90,
+) -> str | None:
+    """Return a skip reason if an upcoming match was manually updated recently or post-toss verified.
+
+    Finished/past-kickoff matches return None so scheduled settlement still runs normally.
+    """
+    if not isinstance(m, dict):
+        return None
+    start_dt = parse_iso_timestamp(str(m.get("startIso") or ""))
+    # Only skip pre-match refreshes; once past kickoff (or > 0h past start), never block settlement
+    if start_dt is not None and start_dt <= now_syd:
+        return None
+    manual_raw = str(m.get("manualUpdateAt") or "").strip()
+    if manual_raw:
+        manual_dt = parse_iso_timestamp(manual_raw)
+        if manual_dt is not None:
+            age_secs = (now_syd - manual_dt).total_seconds()
+            if 0 <= age_secs <= window_minutes * 60:
+                local_lbl = manual_dt.astimezone(SYDNEY_TZ).strftime("%-I:%M %p %Z").replace("AM", "am").replace("PM", "pm")
+                return f"manually updated at {local_lbl}"
+    if m.get("postTossVerified") is True and start_dt is not None and start_dt > now_syd:
+        return "already post-toss verified pre-match"
+    return None
+
+
 def apply_single_match_update(
     existing: dict,
     target_match: dict,
@@ -4208,6 +4241,8 @@ def apply_single_match_update(
 
     syd_stamp = now_syd.strftime("Updated %-I:%M %p %Z").replace("AM", "am").replace("PM", "pm")
     updated["updatedAt"] = syd_stamp
+    updated["manualUpdateAt"] = now_syd.isoformat()
+    updated["postTossVerified"] = True
     conf_note = str(delta.get("confirmationNote") or "").strip()
 
     stages = copy.deepcopy(updated.get("stages") or {})
@@ -4378,15 +4413,15 @@ def main() -> int:
         target_slug = args.settle_slug.strip()
         target_base = base_match_id(target_slug)
         now_syd = dt.datetime.now(SYDNEY_TZ)
+        finished_ids = {base_match_id(r.get("id")) for r in (existing.get("results") or []) if isinstance(r, dict) and r.get("id")}
+        if target_base in finished_ids:
+            print(f"Match '{target_slug}' is already settled in results — refusing to overwrite.", flush=True)
+            return 0
         target_match = next(
             (m for m in (existing.get("matches") or []) if m.get("slug") == target_slug or base_match_id(m.get("slug")) == target_base),
             None,
         )
         if not target_match:
-            finished_ids = {base_match_id(r.get("id")) for r in (existing.get("results") or []) if r.get("id")}
-            if target_base in finished_ids:
-                print(f"Match '{target_slug}' is already settled in results.", flush=True)
-                return 0
             print(f"ERROR: Active match '{target_slug}' not found in matches.json.", file=sys.stderr, flush=True)
             return 1
 
@@ -4595,19 +4630,56 @@ def main() -> int:
     print(f"ESPN auto-settled {len(espn_new_results)} match(es), {ep_espn_n} Editor's Pick(s) (0 tokens).", flush=True)
 
     espn_settled_ids = {base_match_id(r.get("id")) for r in espn_new_results if r.get("id")}
-    working_existing = {
-        "slateDate": existing.get("slateDate"),
-        "matches": [
-            m for m in existing.get("matches", [])
-            if base_match_id(m.get("slug")) not in espn_settled_ids
-        ],
-        "results": merge_results(existing.get("results", []), espn_new_results),
-    }
+    active_after_espn = [
+        m for m in existing.get("matches", [])
+        if base_match_id(m.get("slug")) not in espn_settled_ids
+    ]
+    skipped_manual_slugs: set[str] = set()
+    matches_to_refresh: list[dict] = []
+    for m in active_after_espn:
+        skip_reason = _is_recently_manually_updated(m, now_syd)
+        if skip_reason:
+            skipped_manual_slugs.add(str(m.get("slug") or ""))
+            print(f"Skipping '{m.get('slug')}' ({skip_reason}) — 0 tokens.", flush=True)
+        else:
+            matches_to_refresh.append(m)
 
     pending_eps = [
         ep for ep in working_eps
         if isinstance(ep, dict) and str(ep.get("outcome") or "") == "Pending"
     ]
+    # Check if any pending Editor's Pick is past kickoff (could need Gemini settlement)
+    pending_eps_past_start = [
+        ep for ep in pending_eps
+        if (parse_iso_timestamp(str(ep.get("startIso") or "")) or now_syd) <= now_syd
+    ]
+
+    if active_after_espn and not matches_to_refresh and not pending_eps_past_start:
+        print(
+            f"All {len(active_after_espn)} active match(es) were already updated manually/verified "
+            f"and no pending Editor's Picks are past kickoff — skipping Gemini call (0 tokens).",
+            flush=True,
+        )
+        if espn_new_results or ep_espn_n > 0:
+            candidate = copy.deepcopy(existing)
+            candidate["matches"] = active_after_espn
+            candidate["results"] = merge_results(existing.get("results", []), espn_new_results)
+            candidate["editorPicks"] = working_eps
+            candidate["updatedAt"] = now_syd.isoformat()
+            MATCHES_PATH.write_text(json.dumps(candidate, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            stats = generate_static_pages(candidate, Path("."))
+            print(
+                f"Saved ESPN auto-settle results (0 tokens); rebuilt {stats['match_pages']} match page(s), {stats['sitemap_urls']} sitemap URL(s).",
+                flush=True,
+            )
+        return 0
+
+    working_existing = {
+        "slateDate": existing.get("slateDate"),
+        "matches": matches_to_refresh,
+        "results": merge_results(existing.get("results", []), espn_new_results),
+    }
+
     prompt = build_prompt(now_syd, working_existing)
     if pending_eps:
         ep_compact = json.dumps(
