@@ -2,111 +2,6 @@
   "slateDate": "Sat 2 Jan 2027",
   "matches": [
     {
-      "slug": "nba-76ers-bucks",
-      "sport": "NBA",
-      "leagueLabel": "NBA",
-      "readType": "same-game",
-      "teamA": "Philadelphia 76ers",
-      "teamB": "Milwaukee Bucks",
-      "shortA": "PHI",
-      "shortB": "MIL",
-      "startIso": "2027-01-02T12:00:00+11:00",
-      "venue": "Fiserv Forum, Milwaukee",
-      "defaultStage": "early",
-      "statusGroup": "early",
-      "isSample": false,
-      "anglePreview": "Two-way star scoring clash in Milwaukee",
-      "stages": {
-        "early": {
-          "badgeText": "Early Read",
-          "updated": "Updated 00:12 AEDT",
-          "diffNote": null,
-          "script": "High-usage duel with Giannis attacking the rim and Maxey carrying Philadelphia's perimeter scoring load.",
-          "conditions": [
-            {
-              "label": "Tip-off",
-              "value": "12:00 AEDT"
-            },
-            {
-              "label": "Status",
-              "value": "Pre-tip check pending (~30m out)"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Giannis Antetokounmpo",
-              "team": "Milwaukee Bucks",
-              "angle": "25+ Points",
-              "rationale": "Relentless paint pressure and primary scorer for Milwaukee.",
-              "form": ""
-            },
-            {
-              "player": "Tyrese Maxey",
-              "team": "Philadelphia 76ers",
-              "angle": "20+ Points",
-              "rationale": "High shot volume and transition speed against the Bucks.",
-              "form": "",
-              "liveStat": "28 pts",
-              "liveState": "hit"
-            }
-          ]
-        }
-      },
-      "liveUpdates": false,
-      "liveNote": "MIL 101 - PHI 113 · Final",
-      "liveUpdatedAt": "2027-01-02T14:50:50.865563+11:00"
-    },
-    {
-      "slug": "nba-mavericks-rockets",
-      "sport": "NBA",
-      "leagueLabel": "NBA",
-      "readType": "same-game",
-      "teamA": "Dallas Mavericks",
-      "teamB": "Houston Rockets",
-      "shortA": "DAL",
-      "shortB": "HOU",
-      "startIso": "2027-01-02T12:30:00+11:00",
-      "venue": "Toyota Center, Houston",
-      "defaultStage": "early",
-      "statusGroup": "early",
-      "isSample": false,
-      "anglePreview": "Sengun interior hub against Dallas in Texas rivalry",
-      "stages": {
-        "early": {
-          "badgeText": "Early Read",
-          "updated": "Updated 00:12 AEDT",
-          "diffNote": null,
-          "script": "Houston anchors its half-court offense through Sengun in the post and on the offensive glass at home.",
-          "conditions": [
-            {
-              "label": "Tip-off",
-              "value": "12:30 AEDT"
-            },
-            {
-              "label": "Status",
-              "value": "Pre-tip check pending (~30m out)"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Alperen Sengun",
-              "team": "Houston Rockets",
-              "angle": "15+ Points",
-              "rationale": "Key post scorer and short-roll finisher for Houston.",
-              "form": ""
-            },
-            {
-              "player": "Alperen Sengun",
-              "team": "Houston Rockets",
-              "angle": "8+ Rebounds",
-              "rationale": "Consistent rebounding anchor in extended minutes.",
-              "form": ""
-            }
-          ]
-        }
-      }
-    },
-    {
       "slug": "aleague-phoenix-jets",
       "sport": "A-League",
       "leagueLabel": "A-League Men",
@@ -331,6 +226,50 @@
     }
   ],
   "results": [
+    {
+      "id": "nba-mavericks-rockets",
+      "startIso": "2027-01-02T12:30:00+11:00",
+      "league": "NBA",
+      "match": "Dallas Mavericks vs Houston Rockets",
+      "venue": "Toyota Center, Houston",
+      "hits": 1,
+      "legCount": 2,
+      "outcome": "1 Leg Short",
+      "note": "HOU 104 - DAL 114 — 1/2 legs hit (1 Leg Short).",
+      "legs": [
+        {
+          "text": "Alperen Sengun (15+ Points) — 21 pts",
+          "hit": true
+        },
+        {
+          "text": "Alperen Sengun (8+ Rebounds) — 7 reb",
+          "hit": false
+        }
+      ]
+    },
+    {
+      "id": "nba-76ers-bucks",
+      "startIso": "2027-01-02T12:00:00+11:00",
+      "league": "NBA",
+      "match": "Philadelphia 76ers vs Milwaukee Bucks",
+      "venue": "Fiserv Forum, Milwaukee",
+      "hits": 1,
+      "legCount": 1,
+      "outcome": "Hit",
+      "note": "MIL 101 - PHI 113 — All 1 active legs hit cleanly (1 Void).",
+      "legs": [
+        {
+          "text": "Giannis Antetokounmpo (25+ Points) — Did not play",
+          "hit": false,
+          "void": true,
+          "voidReason": "Did not play"
+        },
+        {
+          "text": "Tyrese Maxey (20+ Points) — 28 pts",
+          "hit": true
+        }
+      ]
+    },
     {
       "id": "nba-clippers-raptors",
       "startIso": "2027-01-02T11:30:00+11:00",
