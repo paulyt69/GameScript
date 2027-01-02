@@ -57,8 +57,8 @@
               "angle": "20+ Runs",
               "rationale": "Tall top-order batter suited to true bounce at ENGIE Stadium.",
               "form": "",
-              "liveState": "live",
-              "liveStat": "9 runs"
+              "liveState": "hit",
+              "liveStat": "28 runs"
             },
             {
               "player": "Lance Morris",
@@ -76,9 +76,9 @@
       "manualUpdateAt": "2027-01-02T18:47:08.810480+11:00",
       "postTossVerified": true,
       "confirmationNote": "Post-toss confirmed: no changes, read stands.",
-      "liveUpdates": true,
-      "liveNote": "ST 160/8 · PS 31/3 (6.3/20 ov, target 161)",
-      "liveUpdatedAt": "2027-01-02T21:32:37.913253+11:00"
+      "liveUpdates": false,
+      "liveNote": "ST 160/8 · PS 72 (13/20 ov, target 161) · Final",
+      "liveUpdatedAt": "2027-01-02T22:07:20.833000+11:00"
     },
     {
       "slug": "nba-cavaliers-hornets",
@@ -2234,7 +2234,7 @@
           "match": "Sydney Thunder vs Perth Scorchers",
           "text": "Mitchell Marsh — 15+ Runs",
           "hit": false,
-          "liveState": "live",
+          "liveState": "miss",
           "liveStat": "6 runs"
         },
         {
@@ -2258,8 +2258,8 @@
           "match": "Sydney FC vs Brisbane Roar",
           "text": "Sydney FC — Win or Draw",
           "hit": false,
-          "liveState": "live",
-          "liveStat": "Drawn 1-1"
+          "liveState": "hit",
+          "liveStat": "1-1"
         },
         {
           "sport": "A-League",
@@ -2278,9 +2278,9 @@
           "liveStat": "Hit (1H: 1 goal)"
         }
       ],
-      "liveUpdates": true,
-      "liveNote": "BBL: ST 160/8 · PS 31/3 (6.3/20 ov, target 161) · A-League: SYD 1 - BRI 1 · 88'",
-      "liveUpdatedAt": "2027-01-02T21:32:37.913253+11:00"
+      "liveUpdates": false,
+      "liveNote": "BBL: ST 160/8 · PS 72 (13/20 ov, target 161) · Final · A-League: SYD 1 - BRI 1 · FT",
+      "liveUpdatedAt": "2027-01-02T22:07:20.833000+11:00"
     },
     {
       "id": "ed-bbl-heat-hurricanes-2027-01-01",
