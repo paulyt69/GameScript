@@ -99,7 +99,8 @@
               "angle": "First Half Over 0.5 Goals",
               "rationale": "Wellington scored twice inside the opening 13 minutes of their previous outing at Melbourne Victory and face a Newcastle defence coming off a four-goal concession.",
               "form": "",
-              "liveState": "hit"
+              "liveState": "hit",
+              "liveStat": "Hit after 19 minutes."
             }
           ]
         }
@@ -109,7 +110,7 @@
       "whatChanged": "Replaced the redundant Wellington 1+ Goal angle with First Half Over 0.5 Goals so all three reads cover distinct match categories.",
       "liveUpdates": true,
       "liveNote": "WEL 1 - NEW 1 · 30'",
-      "liveUpdatedAt": "2027-01-02T04:31:28.012Z"
+      "liveUpdatedAt": "2027-01-02T04:33:51.420Z"
     },
     {
       "slug": "bbl-thunder-scorchers",
