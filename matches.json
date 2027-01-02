@@ -81,122 +81,6 @@
       "liveUpdatedAt": "2027-01-02T21:32:37.913253+11:00"
     },
     {
-      "slug": "aleague-sydney-roar",
-      "sport": "A-League",
-      "leagueLabel": "A-League Men",
-      "readType": "same-game",
-      "teamA": "Sydney FC",
-      "teamB": "Brisbane Roar",
-      "shortA": "SYD",
-      "shortB": "BRI",
-      "startIso": "2027-01-02T19:40:00+11:00",
-      "venue": "Allianz Stadium, Sydney",
-      "defaultStage": "confirmed",
-      "statusGroup": "confirmed",
-      "isSample": false,
-      "anglePreview": "Sydney double chance, goals, corners",
-      "stages": {
-        "early": {
-          "badgeText": "Early Read",
-          "updated": "Updated 00:12 AEDT",
-          "diffNote": null,
-          "script": "Sydney FC expects to dominate territory and create box entries at Allianz Stadium, while Brisbane looks to Waddingham for direct counters.",
-          "conditions": [
-            {
-              "label": "Kick-off",
-              "value": "19:40 AEDT"
-            },
-            {
-              "label": "Status",
-              "value": "Lineups confirmed (updated 7:11 pm AEDT)"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Joe Lolley",
-              "team": "Sydney FC",
-              "angle": "1+ Shot on Target",
-              "rationale": "Primary wide creator cutting inside to test the keeper.",
-              "form": ""
-            },
-            {
-              "player": "Patryk Klimala",
-              "team": "Sydney FC",
-              "angle": "2+ Shots",
-              "rationale": "Focal point in the penalty area for Sydney's home pressure.",
-              "form": ""
-            },
-            {
-              "player": "Thomas Waddingham",
-              "team": "Brisbane Roar",
-              "angle": "1+ Shot",
-              "rationale": "Lead striker carrying Brisbane's transition threat.",
-              "form": ""
-            }
-          ]
-        },
-        "confirmed": {
-          "badgeText": "Confirmed",
-          "updated": "Updated 7:11 pm AEDT",
-          "script": "Unbeaten at home this season and across the last four meetings with Brisbane, Sydney FC look to control possession at Allianz Stadium against a Roar side missing the suspended Sabit Ngor. Brisbane won their first three away fixtures but enter off a 3-1 loss to Perth Glory.",
-          "conditions": [
-            {
-              "label": "Kick-off",
-              "value": "19:40 AEDT"
-            },
-            {
-              "label": "Status",
-              "value": "Lineups confirmed (updated 7:11 pm AEDT)"
-            },
-            {
-              "label": "Venue",
-              "value": "Allianz Stadium, Sydney"
-            },
-            {
-              "label": "Suspension",
-              "value": "Sabit Ngor (BRI, yellow cards)"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Sydney FC",
-              "team": "Sydney FC",
-              "angle": "Win or Draw",
-              "rationale": "Sydney FC are unbeaten at home this season and across their past four meetings with Brisbane Roar, holding a 4-4-1 league record.",
-              "form": "Last 10: 4W 4D 2L, 0.9 GA/game",
-              "liveStat": "Drawn 1-1",
-              "liveState": "live"
-            },
-            {
-              "player": "Match",
-              "team": "Match",
-              "angle": "Over 1.5 Goals",
-              "rationale": "Sydney average 1.3 goals scored and 0.9 conceded over their last 10 league games, while Brisbane enter off a 3-1 defeat to Perth Glory.",
-              "form": "",
-              "liveStat": "Hit (2 goals)",
-              "liveState": "hit"
-            },
-            {
-              "player": "Sydney FC",
-              "team": "Sydney FC",
-              "angle": "4+ Corners",
-              "rationale": "Sydney FC average 55.0% possession and 5.0 corners per match over their last 10 A-League outings.",
-              "form": "Last 10: 5.0 corners/game",
-              "liveState": "live",
-              "liveStat": "2 corners"
-            }
-          ]
-        }
-      },
-      "updatedAt": "Updated 7:11 pm AEDT",
-      "manualUpdateAt": "2027-01-02T19:11:11.271687+11:00",
-      "postTossVerified": true,
-      "confirmationNote": "Starting XIs confirmed: no changes, read stands.",
-      "liveUpdates": true,
-      "liveNote": "SYD 1 - BRI 1 · 81'",
-      "liveUpdatedAt": "2027-01-02T21:26:05.415624+11:00"
-    },
-    {
       "slug": "nba-cavaliers-hornets",
       "sport": "NBA",
       "leagueLabel": "NBA",
@@ -611,6 +495,32 @@
     }
   ],
   "results": [
+    {
+      "id": "aleague-sydney-roar",
+      "startIso": "2027-01-02T19:40:00+11:00",
+      "league": "A-League",
+      "readType": "same-game",
+      "match": "Sydney FC vs Brisbane Roar",
+      "venue": "Allianz Stadium, Sydney",
+      "hits": 2,
+      "legCount": 3,
+      "outcome": "1 Leg Short",
+      "note": "Final: Sydney FC 1 - 1 Brisbane Roar (HT 0-1). R. Youlley (61') equalised after M. Court's opener (9').",
+      "legs": [
+        {
+          "text": "Sydney FC (Win or Draw) — Drawn 1-1",
+          "hit": true
+        },
+        {
+          "text": "Match (Over 1.5 Goals) — 2 total goals (1-1)",
+          "hit": true
+        },
+        {
+          "text": "Sydney FC (4+ Corners) — 2 corners",
+          "hit": false
+        }
+      ]
+    },
     {
       "id": "aleague-phoenix-jets",
       "startIso": "2027-01-02T15:00:00+11:00",
@@ -2811,5 +2721,6 @@
       ],
       "round": "Round 6"
     }
-  ]
+  ],
+  "updatedAt": "2027-01-02T22:00:05.017003+11:00"
 }
