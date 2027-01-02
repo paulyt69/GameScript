@@ -33,6 +33,11 @@ on:
         required: false
         type: string
         default: ""
+      settle_slug:
+        description: "Optional single match slug to settle (ESPN 0-token first, Gemini fallback)"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -65,8 +70,16 @@ jobs:
             python script/update_matches.py --live-stats
           fi
 
+      - name: Run single-match settlement
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.settle_only != true && github.event.inputs.settle_only != 'true' && inputs.live_stats_only != true && github.event.inputs.live_stats_only != 'true' && inputs.settle_slug != '' && inputs.settle_slug != null }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-helium
+          SETTLE_SLUG: ${{ inputs.settle_slug }}
+        run: python script/update_matches.py --settle-slug "$SETTLE_SLUG"
+
       - name: Run single-match update
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.settle_only != true && github.event.inputs.settle_only != 'true' && inputs.live_stats_only != true && github.event.inputs.live_stats_only != 'true' && inputs.match_slug != '' && inputs.match_slug != null }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.settle_only != true && github.event.inputs.settle_only != 'true' && inputs.live_stats_only != true && github.event.inputs.live_stats_only != 'true' && (inputs.settle_slug == '' || inputs.settle_slug == null) && inputs.match_slug != '' && inputs.match_slug != null }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: gemini-helium
@@ -75,7 +88,7 @@ jobs:
         run: python script/update_matches.py --match-slug "$MATCH_SLUG" --lineup-hint "$LINEUP_HINT"
 
       - name: Run matches.json auto-updater
-        if: ${{ github.event.schedule != '0 5 * * *' && inputs.settle_only != true && github.event.inputs.settle_only != 'true' && inputs.live_stats_only != true && github.event.inputs.live_stats_only != 'true' && (github.event_name != 'workflow_dispatch' || inputs.match_slug == '' || inputs.match_slug == null) }}
+        if: ${{ github.event.schedule != '0 5 * * *' && inputs.settle_only != true && github.event.inputs.settle_only != 'true' && inputs.live_stats_only != true && github.event.inputs.live_stats_only != 'true' && (github.event_name != 'workflow_dispatch' || ((inputs.match_slug == '' || inputs.match_slug == null) && (inputs.settle_slug == '' || inputs.settle_slug == null))) }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: gemini-helium
