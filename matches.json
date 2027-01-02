@@ -2,113 +2,6 @@
   "slateDate": "Sat 2 Jan 2027",
   "matches": [
     {
-      "slug": "aleague-phoenix-jets",
-      "sport": "A-League",
-      "leagueLabel": "A-League Men",
-      "readType": "same-game",
-      "teamA": "Wellington Phoenix",
-      "teamB": "Newcastle Jets",
-      "shortA": "WEL",
-      "shortB": "NEW",
-      "startIso": "2027-01-02T15:00:00+11:00",
-      "venue": "Hnry Stadium, Wellington",
-      "defaultStage": "confirmed",
-      "statusGroup": "confirmed",
-      "isSample": false,
-      "anglePreview": "Nix Win, Over 2.5, 1H Goal",
-      "stages": {
-        "early": {
-          "badgeText": "Early Read",
-          "updated": "Updated 00:12 AEDT",
-          "diffNote": null,
-          "script": "Wellington pushes forward at home while Newcastle looks to counter through direct transitions, creating shots and midfield fouls.",
-          "conditions": [
-            {
-              "label": "Kick-off",
-              "value": "15:00 AEDT"
-            },
-            {
-              "label": "Status",
-              "value": "Starting XIs due ~60m pre-kickoff"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Kosta Barbarouses",
-              "team": "Wellington Phoenix",
-              "angle": "1+ Shot on Target",
-              "rationale": "Leads Wellington's attacking runs inside the box at home.",
-              "form": ""
-            },
-            {
-              "player": "Alex Rufer",
-              "team": "Wellington Phoenix",
-              "angle": "1+ Foul Committed",
-              "rationale": "Central screening midfielder breaking up Newcastle counters.",
-              "form": ""
-            },
-            {
-              "player": "Lachlan Rose",
-              "team": "Newcastle Jets",
-              "angle": "1+ Shot",
-              "rationale": "Active wide outlet likely to test Wellington in transition.",
-              "form": ""
-            }
-          ]
-        },
-        "confirmed": {
-          "badgeText": "Confirmed",
-          "updated": "Updated 2:48 pm AEDT",
-          "script": "League leaders Wellington Phoenix host bottom-placed Newcastle Jets at Hnry Stadium, with the Nix aiming to dictate play despite Kazuki Nagasawa's suspension. Newcastle arrive having conceded four goals last time out, while Wellington struck twice in the opening 13 minutes of their 2-1 win at Melbourne Victory.",
-          "conditions": [
-            {
-              "label": "Kick-off",
-              "value": "15:00 AEDT"
-            },
-            {
-              "label": "Status",
-              "value": "Pre-kickoff update (~12m to kick-off)"
-            },
-            {
-              "label": "Key Absences",
-              "value": "WEL: K. Nagasawa (susp), F. Conchie (inj), A. Kelly-Heald (inj) | NEW: J. Delianov (inj), W. Kennedy (inj)"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Wellington Phoenix",
-              "team": "Wellington Phoenix",
-              "angle": "Win",
-              "rationale": "Top-versus-bottom clash with Wellington holding 19 points from 9 games (6W-1D-2L) and a 3-0 win in their previous head-to-head meeting, against a Newcastle side with 3 points from 7 matches.",
-              "form": "",
-              "liveState": "miss"
-            },
-            {
-              "player": "Match",
-              "team": "Match",
-              "angle": "Over 2.5 Goals",
-              "rationale": "Wellington lead the A-League with 19 goals scored in 9 matches, while Newcastle conceded four in a 4-2 away defeat to Western Sydney Wanderers last time out.",
-              "form": "",
-              "liveState": "hit"
-            },
-            {
-              "player": "Match",
-              "team": "Match",
-              "angle": "First Half Over 0.5 Goals",
-              "rationale": "Wellington scored twice inside the opening 13 minutes of their previous outing at Melbourne Victory and face a Newcastle defence coming off a four-goal concession.",
-              "form": "",
-              "liveState": "hit"
-            }
-          ]
-        }
-      },
-      "updatedAt": "Updated 4:58 pm AEDT",
-      "confirmationNote": "Starting XIs confirmed: no changes, read stands.",
-      "liveUpdates": true,
-      "liveNote": "WEL 2 - NEW 3 · FT",
-      "liveUpdatedAt": "2027-01-02T06:03:09.339Z"
-    },
-    {
       "slug": "bbl-thunder-scorchers",
       "sport": "BBL",
       "leagueLabel": "BBL|16",
@@ -231,6 +124,33 @@
     }
   ],
   "results": [
+    {
+      "id": "aleague-phoenix-jets",
+      "startIso": "2027-01-02T15:00:00+11:00",
+      "league": "A-League",
+      "match": "Wellington Phoenix vs Newcastle Jets",
+      "venue": "Hnry Stadium, Wellington",
+      "hits": 1,
+      "legCount": 2,
+      "outcome": "1 Leg Short",
+      "note": "WEL 2 - NEW 3 — 1/2 legs hit (1 Void) (1 Leg Short).",
+      "legs": [
+        {
+          "text": "Wellington Phoenix (Win) — 2-3",
+          "hit": false
+        },
+        {
+          "text": "Match (Over 2.5 Goals) — 5 total goals",
+          "hit": true
+        },
+        {
+          "text": "Match (First Half Over 0.5 Goals) — Did not play",
+          "hit": false,
+          "void": true,
+          "voidReason": "Did not play"
+        }
+      ]
+    },
     {
       "id": "nba-mavericks-rockets",
       "startIso": "2027-01-02T12:30:00+11:00",
