@@ -2,110 +2,6 @@
   "slateDate": "Sat 2 Jan 2027",
   "matches": [
     {
-      "slug": "nba-clippers-raptors",
-      "sport": "NBA",
-      "leagueLabel": "NBA",
-      "readType": "same-game",
-      "teamA": "LA Clippers",
-      "teamB": "Toronto Raptors",
-      "shortA": "LAC",
-      "shortB": "TOR",
-      "startIso": "2027-01-02T11:30:00+11:00",
-      "venue": "Scotiabank Arena, Toronto",
-      "defaultStage": "early",
-      "statusGroup": "early",
-      "isSample": false,
-      "anglePreview": "Harden playmaking paired with Barnes scoring volume",
-      "stages": {
-        "early": {
-          "badgeText": "Early Read",
-          "updated": "Updated 00:12 AEDT",
-          "diffNote": null,
-          "script": "Both teams lean heavily on their primary creators in half-court sets, keeping playmaking and scoring usage concentrated.",
-          "conditions": [
-            {
-              "label": "Tip-off",
-              "value": "11:30 AEDT"
-            },
-            {
-              "label": "Status",
-              "value": "Pre-tip check pending (~30m out)"
-            }
-          ],
-          "reads": [
-            {
-              "player": "James Harden",
-              "team": "LA Clippers",
-              "angle": "6+ Assists",
-              "rationale": "Leads Clippers ball-handling and pick-and-roll creation.",
-              "form": ""
-            },
-            {
-              "player": "Scottie Barnes",
-              "team": "Toronto Raptors",
-              "angle": "15+ Points",
-              "rationale": "Central scoring focal point for Toronto at home.",
-              "form": ""
-            }
-          ]
-        }
-      },
-      "liveUpdates": false,
-      "liveNote": ""
-    },
-    {
-      "slug": "nba-magic-pistons",
-      "sport": "NBA",
-      "leagueLabel": "NBA",
-      "readType": "same-game",
-      "teamA": "Orlando Magic",
-      "teamB": "Detroit Pistons",
-      "shortA": "ORL",
-      "shortB": "DET",
-      "startIso": "2027-01-02T11:30:00+11:00",
-      "venue": "Little Caesars Arena, Detroit",
-      "defaultStage": "early",
-      "statusGroup": "early",
-      "isSample": false,
-      "anglePreview": "Star-centric half-court battle in Detroit",
-      "stages": {
-        "early": {
-          "badgeText": "Early Read",
-          "updated": "Updated 00:12 AEDT",
-          "diffNote": null,
-          "script": "Physical Eastern Conference matchup where Orlando leans on Banchero's scoring and Detroit runs everything through Cunningham.",
-          "conditions": [
-            {
-              "label": "Tip-off",
-              "value": "11:30 AEDT"
-            },
-            {
-              "label": "Status",
-              "value": "Pre-tip check pending (~30m out)"
-            }
-          ],
-          "reads": [
-            {
-              "player": "Paolo Banchero",
-              "team": "Orlando Magic",
-              "angle": "20+ Points",
-              "rationale": "High-volume shot creator with steady free-throw generation.",
-              "form": ""
-            },
-            {
-              "player": "Cade Cunningham",
-              "team": "Detroit Pistons",
-              "angle": "6+ Assists",
-              "rationale": "Dominates Detroit's touch time and half-court distribution.",
-              "form": ""
-            }
-          ]
-        }
-      },
-      "liveUpdates": false,
-      "liveNote": ""
-    },
-    {
       "slug": "nba-76ers-bucks",
       "sport": "NBA",
       "leagueLabel": "NBA",
@@ -385,6 +281,56 @@
     }
   ],
   "results": [
+    {
+      "id": "nba-clippers-raptors",
+      "startIso": "2027-01-02T11:30:00+11:00",
+      "league": "NBA",
+      "match": "LA Clippers vs Toronto Raptors",
+      "venue": "Scotiabank Arena, Toronto",
+      "hits": 0,
+      "legCount": 0,
+      "outcome": "Void",
+      "note": "TOR 130 - LAC 95 — All 2 leg(s) voided.",
+      "legs": [
+        {
+          "text": "James Harden (6+ Assists) — Did not play",
+          "hit": false,
+          "void": true,
+          "voidReason": "Did not play"
+        },
+        {
+          "text": "Scottie Barnes (15+ Points) — Did not play",
+          "hit": false,
+          "void": true,
+          "voidReason": "Did not play"
+        }
+      ]
+    },
+    {
+      "id": "nba-magic-pistons",
+      "startIso": "2027-01-02T11:30:00+11:00",
+      "league": "NBA",
+      "match": "Orlando Magic vs Detroit Pistons",
+      "venue": "Little Caesars Arena, Detroit",
+      "hits": 0,
+      "legCount": 0,
+      "outcome": "Void",
+      "note": "DET 119 - ORL 104 — All 2 leg(s) voided.",
+      "legs": [
+        {
+          "text": "Paolo Banchero (20+ Points) — Did not play",
+          "hit": false,
+          "void": true,
+          "voidReason": "Did not play"
+        },
+        {
+          "text": "Cade Cunningham (6+ Assists) — Did not play",
+          "hit": false,
+          "void": true,
+          "voidReason": "Did not play"
+        }
+      ]
+    },
     {
       "id": "nba-spurs-wizards",
       "startIso": "2027-01-02T09:00:00+11:00",
